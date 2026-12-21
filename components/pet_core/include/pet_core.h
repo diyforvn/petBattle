@@ -1,0 +1,89 @@
+// pet_core — logic game thuần (không phụ thuộc ESP-IDF/LVGL) => chạy test trên máy.
+// Tầng "core" theo kiến trúc hal/core/app: mọi hằng số lấy từ game_data_gen.h (sinh từ data/*.json).
+#pragma once
+#include <stdint.h>
+#include <stddef.h>
+#include "game_data_gen.h"
+
+namespace lt {
+
+enum Phase : uint8_t { PH_NONE = 0, PH_EGG = 1, PH_PET = 2 };
+enum Need { N_HUNGER = 0, N_HAPPY, N_ENERGY, N_CLEAN, N_HEALTH, N_COUNT };
+enum Result : uint8_t { R_OK = 0, R_NO_PET, R_SLEEPING, R_SICK, R_TOO_SOON, R_NO_ENERGY, R_HUNGRY, R_FULL, R_NO_ITEM, R_NO_COINS, R_BAD_ARG, R_CAP };
+
+struct SkillSlot { uint8_t id; uint8_t m; uint16_t mxp; };       // m = mastery 0..3
+
+// Trạng thái lưu NVS (blob). Needs lưu ×60 (điểm-phút) để cộng trừ nguyên theo phút.
+struct PetSave {
+  uint16_t ver;                 // = kSaveVer
+  uint8_t phase, egg_type;
+  int32_t hatch_left_s;
+  char name[17];
+  uint8_t species, lvl;
+  uint32_t xp, xp_milli;
+  uint8_t iv[6], tp[6];
+  uint8_t nature, bond;
+  SkillSlot slots[4]; uint8_t nslots;
+  uint64_t learned;             // bit i = đã học skill id i
+  int32_t need[N_COUNT];        // 0..kNeedMax*60
+  uint8_t sleeping, sleep_forced, sick;
+  int32_t forced_min;           // số phút ngủ chủ động đã trôi qua
+  int64_t last_tick, last_train, born_at;
+  uint32_t coins;
+  uint8_t inv[kItemCount + 1];
+  uint8_t bond_today, warm_today; int32_t day_key;
+  uint16_t wins, losses;
+  uint32_t rng;
+};
+
+// Cấu trúc lưu nhiều con thú (tối đa 6 - 1 cho mỗi hệ)
+constexpr int kMaxPets = 6;
+
+struct MultiPetSave {
+  uint16_t ver;                 // = kMultiSaveVer
+  PetSave pets[kMaxPets];       // Mảng 6 con thú
+  int8_t active_pet;            // Index của con đang hoạt động (-1 = chưa có)
+  uint32_t coins;               // Tinh Quang chung
+  uint8_t inv[kItemCount + 1];  // Kho vật phẩm chung
+};
+constexpr uint16_t kSaveVer = 1;
+constexpr uint16_t kMultiSaveVer = 2;
+
+struct TickResult {
+  bool offline_gap = false, hatched = false, leveled = false, evolved = false, fell_asleep = false, woke = false, got_sick = false;
+  uint8_t new_skills[4] = {0, 0, 0, 0}; uint8_t n_new = 0;
+  int minutes = 0;
+};
+
+// ---- công thức (khớp server/lib/pet.js, kiểm bằng test_vectors_gen.h) ----
+uint32_t xp_total(int lvl);
+uint32_t xp_to_next(int lvl);
+uint32_t session_xp(int lvl);
+int stage_for_level(int lvl);
+void calc_stats(const PetSave& p, int out[6]);
+
+// ---- vòng đời ----
+void new_game(PetSave& p, uint32_t seed);
+bool start_egg(PetSave& p, int type, int64_t now);
+TickResult tick(PetSave& p, int64_t now);                         // gọi định kỳ (vài giây/lần); tự tính theo phút
+Result warm_egg(PetSave& p, int64_t now);
+// ---- hành động ----
+Result use_item(PetSave& p, int item_id, int64_t now);            // tiêu 1 vật phẩm trong kho
+Result buy_item(PetSave& p, int item_id, int qty);
+Result play(PetSave& p);
+Result train_stat(PetSave& p, int stat, int mult_x100, int64_t now, TickResult* out = nullptr);
+Result train_skill(PetSave& p, int slot, int mult_x100, int64_t now, TickResult* out = nullptr);
+Result put_to_sleep(PetSave& p);
+Result wake_up(PetSave& p, int64_t now);
+Result equip_skill(PetSave& p, int slot, int skill_id);
+void apply_battle_result(PetSave& p, int xp, int coins, bool won, TickResult* out = nullptr);
+void debug_set_level(PetSave& p, int lvl, TickResult* out = nullptr);  // chỉ dùng cho test/menu dev
+bool local_is_night(int64_t t);                                   // 22:00–06:00 theo giờ địa phương
+bool local_is_nap(int64_t t);
+const SpeciesDef* species_def(int id);
+const SkillDef* skill_def(int id);
+const ItemDef* item_def(int id);
+// ---- tuần tự hóa ----
+size_t to_battle_json(const PetSave& p, char* buf, size_t cap); // BattlePet theo schema/pet.schema.json
+inline int need_pts(const PetSave& p, int n) { return p.need[n] / 60; }
+}  // namespace lt

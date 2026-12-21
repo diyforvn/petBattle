@@ -1,0 +1,688 @@
+{
+ "v": 1,
+ "stats": [
+  "hp",
+  "atk",
+  "def",
+  "mag",
+  "res",
+  "spd"
+ ],
+ "stage_levels": [
+  1,
+  16,
+  36
+ ],
+ "lines": {
+  "fire": {
+   "learnset": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     5
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     14,
+     7
+    ],
+    [
+     20,
+     3
+    ],
+    [
+     24,
+     8
+    ],
+    [
+     30,
+     4
+    ],
+    [
+     36,
+     9
+    ]
+   ]
+  },
+  "water": {
+   "learnset": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     10
+    ],
+    [
+     5,
+     11
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     14,
+     12
+    ],
+    [
+     20,
+     3
+    ],
+    [
+     24,
+     13
+    ],
+    [
+     30,
+     4
+    ],
+    [
+     36,
+     14
+    ]
+   ]
+  },
+  "wood": {
+   "learnset": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     15
+    ],
+    [
+     5,
+     16
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     14,
+     17
+    ],
+    [
+     20,
+     3
+    ],
+    [
+     24,
+     18
+    ],
+    [
+     30,
+     4
+    ],
+    [
+     36,
+     19
+    ]
+   ]
+  },
+  "electric": {
+   "learnset": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     20
+    ],
+    [
+     5,
+     21
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     14,
+     22
+    ],
+    [
+     20,
+     3
+    ],
+    [
+     24,
+     23
+    ],
+    [
+     30,
+     4
+    ],
+    [
+     36,
+     24
+    ]
+   ]
+  },
+  "earth": {
+   "learnset": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     25
+    ],
+    [
+     5,
+     26
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     14,
+     27
+    ],
+    [
+     20,
+     3
+    ],
+    [
+     24,
+     28
+    ],
+    [
+     30,
+     4
+    ],
+    [
+     36,
+     29
+    ]
+   ]
+  },
+  "wind": {
+   "learnset": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     30
+    ],
+    [
+     5,
+     31
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     14,
+     32
+    ],
+    [
+     20,
+     3
+    ],
+    [
+     24,
+     33
+    ],
+    [
+     30,
+     4
+    ],
+    [
+     36,
+     34
+    ]
+   ]
+  }
+ },
+ "species": [
+  {
+   "id": 1,
+   "key": "fire_1",
+   "name": "Embi",
+   "title": "Cáo fire giai đoạn 1",
+   "line": "fire",
+   "animal": "fox",
+   "stage": 1,
+   "type": 0,
+   "evolves_to": 2,
+   "evolve_lvl": 16,
+   "base": {
+    "hp": 42,
+    "atk": 46,
+    "def": 36,
+    "mag": 63,
+    "res": 38,
+    "spd": 59
+   },
+   "art": "fire_1",
+   "desc": "Cáo lửa con, đuôi có đốm lửa nhỏ. Sợ lạnh, hay ôm người."
+  },
+  {
+   "id": 2,
+   "key": "fire_2",
+   "name": "Flarix",
+   "title": "Cáo fire giai đoạn 2",
+   "line": "fire",
+   "animal": "fox",
+   "stage": 2,
+   "type": 0,
+   "evolves_to": 3,
+   "evolve_lvl": 36,
+   "base": {
+    "hp": 59,
+    "atk": 66,
+    "def": 51,
+    "mag": 89,
+    "res": 54,
+    "spd": 84
+   },
+   "art": "fire_2",
+   "desc": "Cáo lửa thiếu niên, đuôi tách đôi, chạy nhanh như tia lửa."
+  },
+  {
+   "id": 3,
+   "key": "fire_3",
+   "name": "Pyrofang",
+   "title": "Cáo fire giai đoạn 3",
+   "line": "fire",
+   "animal": "fox",
+   "stage": 3,
+   "type": 0,
+   "evolves_to": 0,
+   "evolve_lvl": 0,
+   "base": {
+    "hp": 72,
+    "atk": 80,
+    "def": 62,
+    "mag": 108,
+    "res": 66,
+    "spd": 102
+   },
+   "art": "fire_3",
+   "desc": "Cáo lửa tối thượng, ba đuôi rực cháy; một mình đủ thắp sáng cả đêm."
+  },
+  {
+   "id": 4,
+   "key": "water_1",
+   "name": "Splashu",
+   "title": "Rái cá water giai đoạn 1",
+   "line": "water",
+   "animal": "otter",
+   "stage": 1,
+   "type": 1,
+   "evolves_to": 5,
+   "evolve_lvl": 16,
+   "base": {
+    "hp": 52,
+    "atk": 41,
+    "def": 44,
+    "mag": 55,
+    "res": 52,
+    "spd": 41
+   },
+   "art": "water_1",
+   "desc": "Rái cá nước con, thích nghịch bong bóng."
+  },
+  {
+   "id": 5,
+   "key": "water_2",
+   "name": "Aquatter",
+   "title": "Rái cá water giai đoạn 2",
+   "line": "water",
+   "animal": "otter",
+   "stage": 2,
+   "type": 1,
+   "evolves_to": 6,
+   "evolve_lvl": 36,
+   "base": {
+    "hp": 74,
+    "atk": 57,
+    "def": 61,
+    "mag": 78,
+    "res": 74,
+    "spd": 57
+   },
+   "art": "water_2",
+   "desc": "Rái cá thiếu niên, lướt sóng giỏi, mang theo viên sỏi may mắn."
+  },
+  {
+   "id": 6,
+   "key": "water_3",
+   "name": "Tidalord",
+   "title": "Rái cá water giai đoạn 3",
+   "line": "water",
+   "animal": "otter",
+   "stage": 3,
+   "type": 1,
+   "evolves_to": 0,
+   "evolve_lvl": 0,
+   "base": {
+    "hp": 90,
+    "atk": 70,
+    "def": 75,
+    "mag": 95,
+    "res": 90,
+    "spd": 70
+   },
+   "art": "water_3",
+   "desc": "Rái cá chúa tể thủy triều, gọi sóng bằng tiếng huýt sáo."
+  },
+  {
+   "id": 7,
+   "key": "wood_1",
+   "name": "Sproutie",
+   "title": "Hươu wood giai đoạn 1",
+   "line": "wood",
+   "animal": "deer",
+   "stage": 1,
+   "type": 2,
+   "evolves_to": 8,
+   "evolve_lvl": 16,
+   "base": {
+    "hp": 55,
+    "atk": 49,
+    "def": 49,
+    "mag": 46,
+    "res": 52,
+    "spd": 32
+   },
+   "art": "wood_1",
+   "desc": "Hươu con mọc chồi non trên đầu, ngủ rất nhiều."
+  },
+  {
+   "id": 8,
+   "key": "wood_2",
+   "name": "Leafawn",
+   "title": "Hươu wood giai đoạn 2",
+   "line": "wood",
+   "animal": "deer",
+   "stage": 2,
+   "type": 2,
+   "evolves_to": 9,
+   "evolve_lvl": 36,
+   "base": {
+    "hp": 78,
+    "atk": 70,
+    "def": 70,
+    "mag": 66,
+    "res": 74,
+    "spd": 45
+   },
+   "art": "wood_2",
+   "desc": "Hươu thiếu niên, gạc nở thành tán lá nhỏ."
+  },
+  {
+   "id": 9,
+   "key": "wood_3",
+   "name": "Sylvarch",
+   "title": "Hươu wood giai đoạn 3",
+   "line": "wood",
+   "animal": "deer",
+   "stage": 3,
+   "type": 2,
+   "evolves_to": 0,
+   "evolve_lvl": 0,
+   "base": {
+    "hp": 95,
+    "atk": 85,
+    "def": 85,
+    "mag": 80,
+    "res": 90,
+    "spd": 55
+   },
+   "art": "wood_3",
+   "desc": "Hươu cổ thụ, gạc là cả một tán rừng thu nhỏ."
+  },
+  {
+   "id": 10,
+   "key": "electric_1",
+   "name": "Voltik",
+   "title": "Nhím electric giai đoạn 1",
+   "line": "electric",
+   "animal": "hedgehog",
+   "stage": 1,
+   "type": 3,
+   "evolves_to": 11,
+   "evolve_lvl": 16,
+   "base": {
+    "hp": 38,
+    "atk": 55,
+    "def": 41,
+    "mag": 55,
+    "res": 38,
+    "spd": 58
+   },
+   "art": "electric_1",
+   "desc": "Nhím điện con, xù gai là xẹt lửa tí tách."
+  },
+  {
+   "id": 11,
+   "key": "electric_2",
+   "name": "Zapquill",
+   "title": "Nhím electric giai đoạn 2",
+   "line": "electric",
+   "animal": "hedgehog",
+   "stage": 2,
+   "type": 3,
+   "evolves_to": 12,
+   "evolve_lvl": 36,
+   "base": {
+    "hp": 53,
+    "atk": 78,
+    "def": 57,
+    "mag": 78,
+    "res": 53,
+    "spd": 82
+   },
+   "art": "electric_2",
+   "desc": "Nhím thiếu niên, gai dài phát sáng khi bực."
+  },
+  {
+   "id": 12,
+   "key": "electric_3",
+   "name": "Stormhedge",
+   "title": "Nhím electric giai đoạn 3",
+   "line": "electric",
+   "animal": "hedgehog",
+   "stage": 3,
+   "type": 3,
+   "evolves_to": 0,
+   "evolve_lvl": 0,
+   "base": {
+    "hp": 65,
+    "atk": 95,
+    "def": 70,
+    "mag": 95,
+    "res": 65,
+    "spd": 100
+   },
+   "art": "electric_3",
+   "desc": "Nhím bão tố, gai kéo mây giông theo sau."
+  },
+  {
+   "id": 13,
+   "key": "earth_1",
+   "name": "Pebbo",
+   "title": "Tê tê earth giai đoạn 1",
+   "line": "earth",
+   "animal": "pangolin",
+   "stage": 1,
+   "type": 4,
+   "evolves_to": 14,
+   "evolve_lvl": 16,
+   "base": {
+    "hp": 58,
+    "atk": 58,
+    "def": 70,
+    "mag": 26,
+    "res": 38,
+    "spd": 35
+   },
+   "art": "earth_1",
+   "desc": "Tê tê đất con, vảy như sỏi, hay cuộn tròn khi sợ."
+  },
+  {
+   "id": 14,
+   "key": "earth_2",
+   "name": "Rocklin",
+   "title": "Tê tê earth giai đoạn 2",
+   "line": "earth",
+   "animal": "pangolin",
+   "stage": 2,
+   "type": 4,
+   "evolves_to": 15,
+   "evolve_lvl": 36,
+   "base": {
+    "hp": 82,
+    "atk": 82,
+    "def": 98,
+    "mag": 37,
+    "res": 53,
+    "spd": 49
+   },
+   "art": "earth_2",
+   "desc": "Tê tê thiếu niên, vảy đá cứng như gạch."
+  },
+  {
+   "id": 15,
+   "key": "earth_3",
+   "name": "Terradon",
+   "title": "Tê tê earth giai đoạn 3",
+   "line": "earth",
+   "animal": "pangolin",
+   "stage": 3,
+   "type": 4,
+   "evolves_to": 0,
+   "evolve_lvl": 0,
+   "base": {
+    "hp": 100,
+    "atk": 100,
+    "def": 120,
+    "mag": 45,
+    "res": 65,
+    "spd": 60
+   },
+   "art": "earth_3",
+   "desc": "Tê tê địa chấn, vảy tinh thể lấp lánh; mỗi bước làm đất rung."
+  },
+  {
+   "id": 16,
+   "key": "wind_1",
+   "name": "Puffwing",
+   "title": "Chim wind giai đoạn 1",
+   "line": "wind",
+   "animal": "bird",
+   "stage": 1,
+   "type": 5,
+   "evolves_to": 17,
+   "evolve_lvl": 16,
+   "base": {
+    "hp": 41,
+    "atk": 55,
+    "def": 32,
+    "mag": 52,
+    "res": 44,
+    "spd": 61
+   },
+   "art": "wind_1",
+   "desc": "Chim non xù lông tròn như cục bông, bay lảo đảo."
+  },
+  {
+   "id": 17,
+   "key": "wind_2",
+   "name": "Gustral",
+   "title": "Chim wind giai đoạn 2",
+   "line": "wind",
+   "animal": "bird",
+   "stage": 2,
+   "type": 5,
+   "evolves_to": 18,
+   "evolve_lvl": 36,
+   "base": {
+    "hp": 57,
+    "atk": 78,
+    "def": 45,
+    "mag": 74,
+    "res": 61,
+    "spd": 86
+   },
+   "art": "wind_2",
+   "desc": "Chim thiếu niên, đuôi dài cuốn gió."
+  },
+  {
+   "id": 18,
+   "key": "wind_3",
+   "name": "Zephyrion",
+   "title": "Chim wind giai đoạn 3",
+   "line": "wind",
+   "animal": "bird",
+   "stage": 3,
+   "type": 5,
+   "evolves_to": 0,
+   "evolve_lvl": 0,
+   "base": {
+    "hp": 70,
+    "atk": 95,
+    "def": 55,
+    "mag": 90,
+    "res": 75,
+    "spd": 105
+   },
+   "art": "wind_3",
+   "desc": "Chim bão tố, một lần vỗ cánh đổi hướng gió."
+  }
+ ],
+ "eggs": [
+  {
+   "type": 0,
+   "key": "egg_fire",
+   "name": "Trứng Lửa"
+  },
+  {
+   "type": 1,
+   "key": "egg_water",
+   "name": "Trứng Nước"
+  },
+  {
+   "type": 2,
+   "key": "egg_wood",
+   "name": "Trứng Mộc"
+  },
+  {
+   "type": 3,
+   "key": "egg_electric",
+   "name": "Trứng Điện"
+  },
+  {
+   "type": 4,
+   "key": "egg_earth",
+   "name": "Trứng Đất"
+  },
+  {
+   "type": 5,
+   "key": "egg_wind",
+   "name": "Trứng Gió"
+  }
+ ]
+}

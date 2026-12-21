@@ -1,0 +1,678 @@
+{
+ "v": 1,
+ "skills": [
+  {
+   "id": 1,
+   "key": "tackle",
+   "name": "Húc",
+   "type": "neutral",
+   "cat": "phys",
+   "power": 40,
+   "acc": 100,
+   "pp": 35,
+   "prio": 0,
+   "crit": 0,
+   "effects": [],
+   "desc": "Lao thẳng vào đối thủ."
+  },
+  {
+   "id": 2,
+   "key": "growl",
+   "name": "Gầm Gừ",
+   "type": "neutral",
+   "cat": "status",
+   "power": 0,
+   "acc": 100,
+   "pp": 30,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "stat",
+     "target": "foe",
+     "stat": "atk",
+     "stages": -1,
+     "chance": 100
+    }
+   ],
+   "desc": "Hù dọa, giảm Công đối thủ."
+  },
+  {
+   "id": 3,
+   "key": "rest_up",
+   "name": "Hồi Sức",
+   "type": "neutral",
+   "cat": "status",
+   "power": 0,
+   "acc": 100,
+   "pp": 5,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "heal",
+     "frac": 0.5
+    }
+   ],
+   "desc": "Hít sâu, hồi 50% HP."
+  },
+  {
+   "id": 4,
+   "key": "focus",
+   "name": "Tập Trung",
+   "type": "neutral",
+   "cat": "status",
+   "power": 0,
+   "acc": 100,
+   "pp": 20,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "stat",
+     "target": "self",
+     "stat": "atk",
+     "stages": 1,
+     "chance": 100
+    },
+    {
+     "k": "stat",
+     "target": "self",
+     "stat": "mag",
+     "stages": 1,
+     "chance": 100
+    }
+   ],
+   "desc": "Tăng Công và Phép."
+  },
+  {
+   "id": 5,
+   "key": "ember_claw",
+   "name": "Cào Lửa",
+   "type": "fire",
+   "cat": "phys",
+   "power": 40,
+   "acc": 100,
+   "pp": 25,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "status",
+     "status": "burn",
+     "chance": 10
+    }
+   ],
+   "desc": "Vuốt nóng rực, có thể gây bỏng."
+  },
+  {
+   "id": 6,
+   "key": "heat_roar",
+   "name": "Gầm Nhiệt",
+   "type": "fire",
+   "cat": "status",
+   "power": 0,
+   "acc": 100,
+   "pp": 20,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "stat",
+     "target": "foe",
+     "stat": "def",
+     "stages": -1,
+     "chance": 100
+    }
+   ],
+   "desc": "Luồng nhiệt làm giảm Thủ đối thủ."
+  },
+  {
+   "id": 7,
+   "key": "blaze_dash",
+   "name": "Lao Hỏa",
+   "type": "fire",
+   "cat": "phys",
+   "power": 70,
+   "acc": 95,
+   "pp": 15,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "recoil",
+     "frac": 0.25
+    }
+   ],
+   "desc": "Biến thành mũi tên lửa, chịu 1/4 sát thương dội lại."
+  },
+  {
+   "id": 8,
+   "key": "fox_fire",
+   "name": "Hồ Ly Hỏa",
+   "type": "fire",
+   "cat": "magic",
+   "power": 55,
+   "acc": 90,
+   "pp": 15,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "status",
+     "status": "burn",
+     "chance": 40
+    }
+   ],
+   "desc": "Ngọn lửa ma trơn, dễ gây bỏng."
+  },
+  {
+   "id": 9,
+   "key": "pyro_nova",
+   "name": "Pyro Nova",
+   "type": "fire",
+   "cat": "magic",
+   "power": 110,
+   "acc": 85,
+   "pp": 5,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "stat",
+     "target": "self",
+     "stat": "mag",
+     "stages": -1,
+     "chance": 100
+    }
+   ],
+   "desc": "Tuyệt kỹ Pyrofang: bùng nổ hỏa cầu."
+  },
+  {
+   "id": 10,
+   "key": "splash_jet",
+   "name": "Tia Nước",
+   "type": "water",
+   "cat": "magic",
+   "power": 40,
+   "acc": 100,
+   "pp": 25,
+   "prio": 0,
+   "crit": 0,
+   "effects": [],
+   "desc": "Phun tia nước áp lực."
+  },
+  {
+   "id": 11,
+   "key": "bubble_guard",
+   "name": "Màng Bọt",
+   "type": "water",
+   "cat": "status",
+   "power": 0,
+   "acc": 100,
+   "pp": 20,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "stat",
+     "target": "self",
+     "stat": "def",
+     "stages": 1,
+     "chance": 100
+    },
+    {
+     "k": "stat",
+     "target": "self",
+     "stat": "res",
+     "stages": 1,
+     "chance": 100
+    }
+   ],
+   "desc": "Màng bọt tăng Thủ và Kháng."
+  },
+  {
+   "id": 12,
+   "key": "wave_whip",
+   "name": "Quật Sóng",
+   "type": "water",
+   "cat": "phys",
+   "power": 65,
+   "acc": 100,
+   "pp": 15,
+   "prio": 0,
+   "crit": 0,
+   "effects": [],
+   "desc": "Quật đuôi tạo sóng."
+  },
+  {
+   "id": 13,
+   "key": "tide_surge",
+   "name": "Triều Dâng",
+   "type": "water",
+   "cat": "magic",
+   "power": 80,
+   "acc": 100,
+   "pp": 10,
+   "prio": 0,
+   "crit": 0,
+   "effects": [],
+   "desc": "Dâng triều cuốn trôi mọi thứ."
+  },
+  {
+   "id": 14,
+   "key": "tidal_crash",
+   "name": "Sóng Thần",
+   "type": "water",
+   "cat": "magic",
+   "power": 110,
+   "acc": 85,
+   "pp": 5,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "stat",
+     "target": "foe",
+     "stat": "spd",
+     "stages": -1,
+     "chance": 100
+    }
+   ],
+   "desc": "Tuyệt kỹ Tidalord: sóng thần, làm chậm đối thủ."
+  },
+  {
+   "id": 15,
+   "key": "vine_lash",
+   "name": "Roi Dây",
+   "type": "wood",
+   "cat": "phys",
+   "power": 40,
+   "acc": 100,
+   "pp": 25,
+   "prio": 0,
+   "crit": 0,
+   "effects": [],
+   "desc": "Quất dây leo."
+  },
+  {
+   "id": 16,
+   "key": "spore_dust",
+   "name": "Phấn Ngủ",
+   "type": "wood",
+   "cat": "status",
+   "power": 0,
+   "acc": 75,
+   "pp": 10,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "status",
+     "status": "sleep",
+     "chance": 100
+    }
+   ],
+   "desc": "Rắc phấn khiến đối thủ ngủ gục."
+  },
+  {
+   "id": 17,
+   "key": "leaf_blade",
+   "name": "Lưỡi Lá",
+   "type": "wood",
+   "cat": "phys",
+   "power": 65,
+   "acc": 100,
+   "pp": 15,
+   "prio": 0,
+   "crit": 1,
+   "effects": [],
+   "desc": "Lá sắc như dao, dễ chí mạng."
+  },
+  {
+   "id": 18,
+   "key": "sap_drain",
+   "name": "Hút Nhựa",
+   "type": "wood",
+   "cat": "magic",
+   "power": 50,
+   "acc": 100,
+   "pp": 15,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "drain",
+     "frac": 0.5
+    }
+   ],
+   "desc": "Hút sinh lực, hồi 50% sát thương gây ra."
+  },
+  {
+   "id": 19,
+   "key": "canopy_fall",
+   "name": "Đại Thụ Giáng",
+   "type": "wood",
+   "cat": "phys",
+   "power": 100,
+   "acc": 90,
+   "pp": 5,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "stat",
+     "target": "self",
+     "stat": "spd",
+     "stages": -1,
+     "chance": 100
+    }
+   ],
+   "desc": "Tuyệt kỹ Sylvarch: cây cổ thụ đổ xuống."
+  },
+  {
+   "id": 20,
+   "key": "static_quill",
+   "name": "Gai Tĩnh Điện",
+   "type": "electric",
+   "cat": "phys",
+   "power": 40,
+   "acc": 100,
+   "pp": 25,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "status",
+     "status": "paralysis",
+     "chance": 10
+    }
+   ],
+   "desc": "Gai nhiễm điện, có thể gây tê liệt."
+  },
+  {
+   "id": 21,
+   "key": "charge_up",
+   "name": "Tích Điện",
+   "type": "electric",
+   "cat": "status",
+   "power": 0,
+   "acc": 100,
+   "pp": 20,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "stat",
+     "target": "self",
+     "stat": "mag",
+     "stages": 1,
+     "chance": 100
+    },
+    {
+     "k": "stat",
+     "target": "self",
+     "stat": "res",
+     "stages": 1,
+     "chance": 100
+    }
+   ],
+   "desc": "Nạp điện tăng Phép và Kháng."
+  },
+  {
+   "id": 22,
+   "key": "spark_bolt",
+   "name": "Tia Sét",
+   "type": "electric",
+   "cat": "magic",
+   "power": 65,
+   "acc": 100,
+   "pp": 15,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "status",
+     "status": "paralysis",
+     "chance": 20
+    }
+   ],
+   "desc": "Tia sét chớp nhoáng."
+  },
+  {
+   "id": 23,
+   "key": "quill_storm",
+   "name": "Mưa Gai",
+   "type": "electric",
+   "cat": "phys",
+   "power": 25,
+   "acc": 95,
+   "pp": 15,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "multi",
+     "min": 2,
+     "max": 4
+    }
+   ],
+   "desc": "Bắn 2-4 phát gai."
+  },
+  {
+   "id": 24,
+   "key": "thunder_core",
+   "name": "Lôi Trụ",
+   "type": "electric",
+   "cat": "magic",
+   "power": 110,
+   "acc": 80,
+   "pp": 5,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "status",
+     "status": "paralysis",
+     "chance": 30
+    }
+   ],
+   "desc": "Tuyệt kỹ Stormhedge: trụ sét giáng xuống."
+  },
+  {
+   "id": 25,
+   "key": "rock_toss",
+   "name": "Ném Đá",
+   "type": "earth",
+   "cat": "phys",
+   "power": 45,
+   "acc": 95,
+   "pp": 25,
+   "prio": 0,
+   "crit": 0,
+   "effects": [],
+   "desc": "Ném đá cuội."
+  },
+  {
+   "id": 26,
+   "key": "curl_up",
+   "name": "Cuộn Tròn",
+   "type": "earth",
+   "cat": "status",
+   "power": 0,
+   "acc": 100,
+   "pp": 20,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "stat",
+     "target": "self",
+     "stat": "def",
+     "stages": 2,
+     "chance": 100
+    }
+   ],
+   "desc": "Cuộn mình, tăng mạnh Thủ."
+  },
+  {
+   "id": 27,
+   "key": "quake_stomp",
+   "name": "Dậm Đất",
+   "type": "earth",
+   "cat": "phys",
+   "power": 70,
+   "acc": 100,
+   "pp": 15,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "stat",
+     "target": "foe",
+     "stat": "spd",
+     "stages": -1,
+     "chance": 20
+    }
+   ],
+   "desc": "Dậm chân rung chuyển mặt đất."
+  },
+  {
+   "id": 28,
+   "key": "scale_polish",
+   "name": "Mài Vảy",
+   "type": "earth",
+   "cat": "status",
+   "power": 0,
+   "acc": 100,
+   "pp": 15,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "stat",
+     "target": "self",
+     "stat": "atk",
+     "stages": 1,
+     "chance": 100
+    },
+    {
+     "k": "stat",
+     "target": "self",
+     "stat": "def",
+     "stages": 1,
+     "chance": 100
+    }
+   ],
+   "desc": "Mài vảy tăng Công và Thủ."
+  },
+  {
+   "id": 29,
+   "key": "terra_break",
+   "name": "Địa Chấn",
+   "type": "earth",
+   "cat": "phys",
+   "power": 105,
+   "acc": 90,
+   "pp": 5,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "stat",
+     "target": "self",
+     "stat": "spd",
+     "stages": -1,
+     "chance": 100
+    }
+   ],
+   "desc": "Tuyệt kỹ Terradon: chẻ đôi mặt đất."
+  },
+  {
+   "id": 30,
+   "key": "gust_peck",
+   "name": "Mổ Gió",
+   "type": "wind",
+   "cat": "phys",
+   "power": 40,
+   "acc": 100,
+   "pp": 25,
+   "prio": 0,
+   "crit": 0,
+   "effects": [],
+   "desc": "Mổ nhanh kèm gió."
+  },
+  {
+   "id": 31,
+   "key": "tail_wind",
+   "name": "Gió Thuận",
+   "type": "wind",
+   "cat": "status",
+   "power": 0,
+   "acc": 100,
+   "pp": 20,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "stat",
+     "target": "self",
+     "stat": "spd",
+     "stages": 1,
+     "chance": 100
+    }
+   ],
+   "desc": "Gió thổi sau lưng, tăng Tốc."
+  },
+  {
+   "id": 32,
+   "key": "wing_slash",
+   "name": "Cánh Gió",
+   "type": "wind",
+   "cat": "magic",
+   "power": 60,
+   "acc": 100,
+   "pp": 15,
+   "prio": 0,
+   "crit": 1,
+   "effects": [],
+   "desc": "Lưỡi gió sắc bén, dễ chí mạng."
+  },
+  {
+   "id": 33,
+   "key": "quick_dive",
+   "name": "Lao Nhanh",
+   "type": "wind",
+   "cat": "phys",
+   "power": 40,
+   "acc": 100,
+   "pp": 20,
+   "prio": 1,
+   "crit": 0,
+   "effects": [],
+   "desc": "Lao xuống cực nhanh, luôn ra đòn trước."
+  },
+  {
+   "id": 34,
+   "key": "storm_edge",
+   "name": "Bão Táp",
+   "type": "wind",
+   "cat": "magic",
+   "power": 100,
+   "acc": 90,
+   "pp": 5,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "stat",
+     "target": "foe",
+     "stat": "spd",
+     "stages": -1,
+     "chance": 30
+    }
+   ],
+   "desc": "Tuyệt kỹ Zephyrion: bão cuốn."
+  }
+ ]
+}

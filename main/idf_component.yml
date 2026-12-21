@@ -1,0 +1,3 @@
+dependencies:
+  idf: ">=6.0"                      # code đã đối chiếu migration guide IDF 6.x (xem docs/IDF6.md); chưa build thật
+  espressif/cjson: "^1.7.19"        # IDF 6 đã xóa component 'json' khỏi lõi

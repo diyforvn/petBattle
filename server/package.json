@@ -1,0 +1,13 @@
+{
+  "name": "linhthu-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "start": "node index.js",
+    "test": "node --test test/*.test.js",
+    "sim": "node test/sim.js",
+    "fake": "node ../tools/fake_board.js"
+  },
+  "dependencies": { "ws": "^8.18.0" }
+}

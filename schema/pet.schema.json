@@ -1,0 +1,56 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "$id": "linhthu/pet.schema.json",
+ "title": "Linh Thú – schema v1",
+ "$defs": {
+  "need": {"type": "integer", "minimum": 0, "maximum": 1000},
+  "stat6": {"type": "array", "items": {"type": "integer", "minimum": 0}, "minItems": 6, "maxItems": 6,
+            "description": "Thứ tự CỐ ĐỊNH: hp, atk, def, mag, res, spd"},
+  "BattlePet": {
+   "title": "Snapshot gửi lên server khi ghép trận (wire format)",
+   "type": "object",
+   "required": ["name", "species", "lvl", "iv", "tp", "nature", "bond", "skills"],
+   "properties": {
+    "name": {"type": "string", "maxLength": 16},
+    "species": {"type": "integer", "minimum": 1, "maximum": 18},
+    "lvl": {"type": "integer", "minimum": 1, "maximum": 60},
+    "iv": {"$ref": "#/$defs/stat6"},
+    "tp": {"$ref": "#/$defs/stat6"},
+    "nature": {"type": "integer", "minimum": 0, "maximum": 6},
+    "bond": {"type": "integer", "minimum": 0, "maximum": 255},
+    "skills": {"type": "array", "minItems": 1, "maxItems": 4,
+               "items": {"type": "object", "required": ["id", "m"],
+                         "properties": {"id": {"type": "integer"}, "m": {"type": "integer", "minimum": 0, "maximum": 3}}}}
+   }
+  },
+  "PetSave": {
+   "title": "Trạng thái lưu trên board (NVS blob, version đầu tiên)",
+   "type": "object",
+   "required": ["v", "phase", "last_tick"],
+   "properties": {
+    "v": {"const": 1},
+    "phase": {"enum": ["none", "egg", "pet"]},
+    "egg_type": {"type": "integer", "minimum": 0, "maximum": 5},
+    "hatch_remaining_s": {"type": "integer", "minimum": 0},
+    "pet": {"allOf": [{"$ref": "#/$defs/BattlePet"}],
+            "description": "Phần định danh/chiến đấu của thú"},
+    "xp": {"type": "integer", "minimum": 0},
+    "needs": {"description": "Giá trị logic 0..1000. Trên board lưu ×60 (đơn vị điểm-phút) để tính nguyên theo từng phút.", "type": "object", "required": ["hunger", "happy", "energy", "clean", "health"],
+              "properties": {"hunger": {"$ref": "#/$defs/need"}, "happy": {"$ref": "#/$defs/need"}, "energy": {"$ref": "#/$defs/need"},
+                             "clean": {"$ref": "#/$defs/need"}, "health": {"$ref": "#/$defs/need"}}},
+    "mastery_xp": {"type": "array", "items": {"type": "integer"}, "description": "song song với pet.skills"},
+    "learned": {"type": "array", "items": {"type": "integer"}, "description": "id skill đã học (kho skill)"},
+    "sleeping": {"type": "boolean"},
+    "sleep_forced": {"type": "boolean", "description": "người chơi chủ động cho ngủ"},
+    "sick": {"type": "boolean"},
+    "last_tick": {"type": "integer", "description": "epoch giây của lần heartbeat/tick cuối được ghi nhận"},
+    "last_train": {"type": "integer"},
+    "born_at": {"type": "integer"},
+    "coins": {"type": "integer", "minimum": 0},
+    "inv": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+    "bond_today": {"type": "integer"},
+    "wins": {"type": "integer"}, "losses": {"type": "integer"}
+   }
+  }
+ }
+}

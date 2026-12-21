@@ -1,0 +1,100 @@
+{
+ "v": 1,
+ "_doc": "Mọi hằng số game. Firmware sinh header từ file này (tools/gen_headers.js); server đọc trực tiếp. Không hardcode ở nơi khác.",
+ "time_scale": 1,
+ "level_cap": 60,
+ "stage_levels": [1, 16, 36],
+ "xp": {
+  "total_formula": "L^3",
+  "sessions_per_level": {"base": 2, "per_level": 0.1667},
+  "feed_xp_ratio": 0.1,
+  "sleep_xp_per_hour_ratio": 0.15,
+  "battle_win_ratio": 1.5,
+  "battle_lose_ratio": 0.5,
+  "bot_ratio": 0.8,
+  "level_diff_clamp": [0.5, 1.5]
+ },
+ "stats": {
+  "iv_max": 15,
+  "tp_per_stat_cap": 100,
+  "tp_total_cap": 200,
+  "tp_divisor": 4,
+  "stage_bst_mult": [0.58, 0.82, 1.0]
+ },
+ "needs": {
+  "max": 1000,
+  "awake_per_hour":  {"hunger": -40, "happy": -25, "energy": -25, "clean": -20},
+  "asleep_per_hour": {"hunger": -10, "happy": -5,  "energy": 100, "clean": -5},
+  "health_low_threshold": 150,
+  "health_loss_per_hour": 30,
+  "health_starve_loss_per_hour": 80,
+  "health_regen_threshold": 300,
+  "health_regen_per_hour": 15,
+  "sick_at_zero_health": true,
+  "permanent_death": false
+ },
+ "sleep": {
+  "night_start_hour": 22,
+  "night_end_hour": 6,
+  "nap_start_hour": 13,
+  "nap_end_hour": 14,
+  "wake_penalty_happy": 80,
+  "utc_offset_minutes": 420,
+  "max_offline_gap_min": 15,
+  "_doc_gap": "Khoảng thời gian không có heartbeat > max_offline_gap_min coi là board TẮT: không tính decay, không tính XP ngủ."
+ },
+ "training": {
+  "cooldown_min": 30,
+  "energy_cost_stat": 100,
+  "energy_cost_skill": 80,
+  "min_hunger": 200,
+  "happy_cost": 40,
+  "tp_gain": 1,
+  "minigame_mult": [0.8, 1.5],
+  "mastery_thresholds": [20, 60, 150],
+  "mastery_gain": 5,
+  "mastery_power_bonus": 0.08
+ },
+ "care": {
+  "bond_max": 255,
+  "bond_per_action": 1,
+  "bond_daily_cap": 10,
+  "bond_per_battle": 2,
+  "play_happy": 200
+ },
+ "hatch": {"seconds": 600, "warm_tap_seconds": 30, "warm_tap_daily_cap": 10},
+ "battle": {
+  "max_turns": 60,
+  "turn_timeout_ms": 20000,
+  "crit_base": 0.0417,
+  "crit_boost": 0.125,
+  "crit_mult": 1.5,
+  "stab": 1.5,
+  "rand_range": [0.85, 1.0],
+  "burn_dot": 0.0625,
+  "burn_atk_mult": 0.75,
+  "paralysis_skip": 0.25,
+  "paralysis_spd_mult": 0.5,
+  "sleep_turns": [1, 3],
+  "stage_max": 6,
+  "damage_divisor": 100,
+  "type_super": 1.6,
+  "type_resist": 0.7,
+  "bond_crit_bonus": 0.05
+ },
+ "rewards": {
+  "pvp_win_coins_base": 20, "pvp_win_coins_per_opp_lvl": 2, "pvp_lose_coins": 5,
+  "bot_win_coins_base": 8, "bot_win_coins_per_opp_lvl": 1, "bot_lose_coins": 2,
+  "start_coins": 50
+ },
+ "natures": [
+  {"id": 0, "name": "Hiền lành",  "up": null,  "down": null},
+  {"id": 1, "name": "Dũng cảm",   "up": "atk", "down": "spd"},
+  {"id": 2, "name": "Điềm tĩnh",  "up": "mag", "down": "atk"},
+  {"id": 3, "name": "Nhanh nhẹn", "up": "spd", "down": "def"},
+  {"id": 4, "name": "Kiên định",  "up": "def", "down": "spd"},
+  {"id": 5, "name": "Tinh anh",   "up": "mag", "down": "res"},
+  {"id": 6, "name": "Bình thản",  "up": "res", "down": "mag"}
+ ],
+ "matchmaking": {"level_window": 8, "widen_after_s": 15, "bot_fallback_after_s": 30}
+}

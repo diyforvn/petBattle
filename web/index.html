@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đấu Trường Tinh Hà · Linh Thú</title>
+<meta name="description" content="Sàn đấu Linh Thú: ghép cặp các board ESP32 nuôi thú ảo, xem trận đấu pixel art theo thời gian thực.">
+<style>
+:root{
+  --bg:#120c26; --panel:#1d1440; --panel2:#2a1d5c; --line:#4a3a8c; --gold:#ffd86a; --txt:#efe9ff; --mut:#9a8fc8;
+  --ok:#6ee7a0; --bad:#ff7a8a; --hp:#6ee7a0;
+  --mono:"Lucida Console","SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 var(--mono)}
+body{min-height:100vh;background:
+  linear-gradient(180deg,rgba(18,12,38,.55),var(--bg) 340px),var(--hdr,none) top/auto 340px repeat-x;image-rendering:pixelated}
+header{display:flex;align-items:flex-end;gap:16px;padding:18px 22px 10px;flex-wrap:wrap}
+h1{margin:0;font-size:26px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);text-shadow:3px 3px 0 #5a2d8c,6px 6px 0 rgba(0,0,0,.35)}
+h1 small{display:block;font-size:11px;letter-spacing:.3em;color:var(--mut);text-shadow:none;margin-bottom:4px}
+.pill{border:2px solid var(--line);background:var(--panel);padding:3px 10px;font-size:12px;color:var(--mut)}
+.pill b{color:var(--txt)} .on{color:var(--ok)!important} .off{color:var(--bad)!important}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:0 22px 28px;max-width:1280px;margin:0 auto}
+@media(max-width:980px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:3px solid var(--line);box-shadow:0 0 0 3px #000,6px 6px 0 3px rgba(0,0,0,.4)}
+.card h2{margin:0;padding:8px 12px;font-size:13px;letter-spacing:.2em;text-transform:uppercase;background:var(--panel2);border-bottom:3px solid var(--line);color:var(--gold);display:flex;justify-content:space-between;gap:8px}
+#stage{position:relative;background:#000}
+canvas{display:block;width:100%;height:auto;image-rendering:pixelated;aspect-ratio:4/3}
+#banner{position:absolute;inset:0;display:none;align-items:center;justify-content:center;pointer-events:none}
+#banner span{background:rgba(10,6,28,.82);border:3px solid var(--gold);padding:12px 26px;font-size:22px;color:var(--gold);letter-spacing:.12em;text-shadow:3px 3px 0 #5a2d8c}
+#log{height:150px;overflow:auto;padding:8px 12px;font-size:12.5px;background:#0e0a20}
+#log div{padding:1px 0;border-bottom:1px dotted #2c2260}
+#log .hit{color:#ffd0a0} #log .sup{color:var(--ok)} #log .bad{color:var(--bad)} #log .sys{color:var(--mut)}
+.row{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #2c2260}
+.row:last-child{border:0}
+.row canvas{width:48px;height:48px;aspect-ratio:1;flex:none;background:#0e0a20;border:2px solid var(--line)}
+.row .nm{flex:1;min-width:0} .row .nm b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .nm small{color:var(--mut)}
+.row.sel{background:#33237a;outline:2px solid var(--gold);outline-offset:-2px}
+.st{font-size:11px;padding:1px 6px;border:1px solid currentColor}
+.st.idle{color:var(--ok)} .st.battle{color:var(--bad)} .st.queue{color:var(--gold)}
+button{font:inherit;color:var(--txt);background:#4a2d9c;border:2px solid #000;box-shadow:inset -3px -3px 0 rgba(0,0,0,.35),inset 3px 3px 0 rgba(255,255,255,.2);padding:6px 12px;cursor:pointer;text-transform:uppercase;letter-spacing:.06em;font-size:12px}
+button:hover:not(:disabled){background:#6a3dd0} button:active:not(:disabled){transform:translate(2px,2px)}
+button:disabled{opacity:.4;cursor:not-allowed} button.gold{background:#c98a1a;color:#1a0f00}
+button.gold:hover:not(:disabled){background:#f0b030}
+.tools{display:flex;gap:8px;flex-wrap:wrap;padding:10px 12px;align-items:center;border-top:3px solid var(--line)}
+.tools label{color:var(--mut);font-size:12px} input[type=range]{accent-color:var(--gold);width:110px;vertical-align:middle}
+.empty{padding:16px;color:var(--mut);text-align:center}
+.col{display:flex;flex-direction:column;gap:16px}
+.rank{display:flex;gap:8px;padding:5px 12px;border-bottom:1px solid #2c2260}.rank i{color:var(--gold);font-style:normal;width:18px}.rank span{flex:1}
+</style>
+</head>
+<body>
+<header>
+  <h1><small>Linh Giới · Sàn đấu nội bộ</small>Đấu Trường Tinh Hà</h1>
+  <span class="pill" id="conn">⏳ đang kết nối…</span>
+  <span class="pill">Dữ liệu <b id="hash">–</b></span>
+  <span class="pill">Giờ <b id="clock">–</b> · cảnh <b id="scene">–</b></span>
+</header>
+<main>
+  <div class="col">
+    <section class="card">
+      <h2><span id="title">Sàn đấu</span><span id="turn">chờ trận</span></h2>
+      <div id="stage"><canvas id="cv" width="640" height="480"></canvas><div id="banner"><span id="bannerTxt"></span></div></div>
+      <div id="log"></div>
+      <div class="tools">
+        <button class="gold" id="btnDemo">▶ Trận demo (bot vs bot)</button>
+        <label>Level <input type="range" id="lvl" min="1" max="60" value="25"> <b id="lvlv">25</b></label>
+        <label style="margin-left:auto">Tốc độ <input type="range" id="spd" min="1" max="4" value="2"></label>
+      </div>
+    </section>
+  </div>
+  <div class="col">
+    <section class="card">
+      <h2><span>Board đang online</span><span id="qn"></span></h2>
+      <div id="boards"></div>
+      <div class="tools">
+        <button id="btnPair" disabled>⚔ Ghép 2 board</button>
+        <button id="btnTrain" disabled>🎯 Tập với bot</button>
+      </div>
+    </section>
+    <section class="card"><h2><span>Trận đang diễn ra</span></h2><div id="battles"></div></section>
+    <section class="card"><h2><span>Bảng xếp hạng (Elo)</span></h2><div id="top"></div></section>
+  </div>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const CELL = 64, SC = 2;                       // sprite 64px phóng 2x => 128px trên canvas 320x240 gốc
+const POSES = [];
+let D = {}, atlas = null, meta = null, bgImg = null;
+let ws, hash = '';
+const state = { boards: [], battles: [], queue: 0, top: [], sel: [], focus: null };
+const B = new Map();                           // id -> client-side battle view {sides:[{name,species,lvl,hp,max,status,pose,dx,fade}], q:[], busy}
+const floats = [];
+let clock = 0;
+
+// ---------- tải dữ liệu & asset ----------
+async function boot() {
+  const j = u => fetch(u).then(r => r.json());
+  const [sp, sk, ty] = await Promise.all([j('/data/species.json'), j('/data/skills.json'), j('/data/types.json')]);
+  D.species = new Map(sp.species.map(s => [s.id, s])); D.skills = new Map(sk.skills.map(s => [s.id, s])); D.types = ty.types;
+  meta = await j('/assets/atlas.json'); meta.poses.forEach(p => POSES.push(p));
+  const img = (u) => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = u; });
+  atlas = await img('/assets/atlas.png'); bgImg = await img('/assets/arena.png');
+  setHeader(); connect(); requestAnimationFrame(loop);
+}
+function sceneNow() { const h = new Date().getHours() + new Date().getMinutes() / 60; return h < 5 ? 'night' : h < 8 ? 'dawn' : h < 17 ? 'day' : h < 19.5 ? 'dusk' : h < 22 ? 'evening' : 'night'; }
+const SN = { dawn: 'bình minh', day: 'ban ngày', dusk: 'hoàng hôn', evening: 'buổi tối', night: 'ban đêm' };
+function setHeader() { const s = sceneNow(); document.body.style.setProperty('--hdr', `url(/assets/${s}.png)`); $('scene').textContent = SN[s];
+  $('clock').textContent = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }); setTimeout(setHeader, 30000); }
+
+// ---------- websocket ----------
+function connect() {
+  ws = new WebSocket(`ws://${location.host}/ws`);
+  ws.onopen = () => { $('conn').innerHTML = '<span class="on">● đã kết nối</span>'; ws.send(JSON.stringify({ v: 1, t: 'hello', role: 'viewer' })); };
+  ws.onclose = () => { $('conn').innerHTML = '<span class="off">● mất kết nối – thử lại…</span>'; setTimeout(connect, 2000); };
+  ws.onmessage = e => handle(JSON.parse(e.data));
+}
+const send = o => ws.readyState === 1 && ws.send(JSON.stringify({ v: 1, ...o }));
+
+function handle(m) {
+  if (m.t === 'welcome') { hash = m.data_hash; $('hash').textContent = hash; }
+  else if (m.t === 'lobby') { Object.assign(state, { boards: m.boards, battles: m.battles, queue: m.queue, top: m.top }); renderSide(); }
+  else if (m.t === 'battle_start') startView(m);
+  else if (m.t === 'turn_result') { const v = B.get(m.battle); if (v) { v.q.push(...m.events); pump(v); } }
+  else if (m.t === 'battle_end') { const v = B.get(m.battle); if (v) { v.q.push({ e: 'finish', winner: m.winner, rewards: m.rewards, turns: m.turns }); pump(v); } }
+  else if (m.t === 'error') log(`Lỗi: ${m.code}`, 'bad');
+}
+
+// ---------- trạng thái trận phía web ----------
+function startView(m) {
+  const v = { id: m.battle, mode: m.mode, labels: m.sides.map(s => s.label), sides: m.info.map(i => ({ ...i, pose: 'idle0', dx: 0, dy: 0, fade: 1, flash: 0 })), q: [], busy: false, turn: 0, over: false };
+  B.set(m.battle, v);
+  if (state.focus == null || B.get(state.focus)?.over) { state.focus = m.battle; $('log').innerHTML = ''; log(`Trận #${m.battle} (${modeName(m.mode)}): ${v.labels[0]} ⚔ ${v.labels[1]}`, 'sys'); $('banner').style.display = 'none'; updTitle(); }
+}
+const modeName = m => ({ pvp: 'PvP', training: 'Tập luyện', bot: 'Đấu bot', demo: 'Demo' }[m] || m);
+const spdMs = () => [0, 1.8, 1, 0.55, 0.25][+$('spd').value];
+const sleep = ms => new Promise(r => setTimeout(r, ms * spdMs()));
+function foc() { return B.get(state.focus); }
+function updTitle() { const v = foc(); if (!v) return; $('title').textContent = `#${v.id} ${modeName(v.mode)}`; $('turn').textContent = v.over ? 'kết thúc' : `lượt ${v.turn}`; }
+function log(t, cls = '') { if (!$('log')) return; const d = document.createElement('div'); d.className = cls; d.textContent = t; $('log').appendChild(d); $('log').scrollTop = 1e9; }
+const nm = (v, s) => `${v.sides[s].name}`;
+const sname = id => D.skills.get(id)?.name || '?';
+
+async function pump(v) {
+  if (v.busy) return; v.busy = true;
+  while (v.q.length) { await play(v, v.q.shift(), v.id === state.focus); }
+  v.busy = false;
+  if (v.over) setTimeout(() => B.delete(v.id), 20000);
+}
+function addFloat(side, txt, col) { floats.push({ side, txt, col, t: 0 }); }
+async function play(v, e, show) {
+  const S = v.sides, fast = !show;
+  const w = ms => fast ? Promise.resolve() : sleep(ms);
+  switch (e.e) {
+    case 'turn': v.turn = e.n; if (show) { updTitle(); log(`— Lượt ${e.n} —`, 'sys'); } break;
+    case 'use': { S[e.side].pose = 'attack'; S[e.side].dx = (e.side ? -1 : 1) * 14; if (show) log(`${nm(v, e.side)} dùng ${sname(e.skill)}!`); await w(520); S[e.side].dx = 0; if (!fast) S[e.side].pose = 'idle0'; break; }
+    case 'skip': S[e.side].pose = e.why === 'sleep' ? 'sleep' : 'sad'; if (show) log(`${nm(v, e.side)} ${e.why === 'sleep' ? 'đang ngủ gục…' : 'bị tê liệt, không cử động được!'}`, 'bad'); await w(500); S[e.side].pose = 'idle0'; break;
+    case 'wake': if (show) log(`${nm(v, e.side)} tỉnh dậy!`, 'sup'); break;
+    case 'miss': if (show) log('…trượt!', 'sys'); addFloat(1 - e.side, 'TRƯỢT', '#bbb'); await w(350); break;
+    case 'hit': { const t = S[e.side]; t.hp = e.hp; t.pose = 'hurt'; t.flash = 1; addFloat(e.side, '-' + e.dmg, e.crit ? '#ffd86a' : '#fff');
+      if (show) log(`${nm(v, e.side)} mất ${e.dmg} HP${e.eff > 1 ? ' – Hiệu quả cao!' : e.eff < 1 ? ' – Không hiệu quả lắm…' : ''}${e.crit ? ' – Chí mạng!' : ''}`, 'hit'); await w(480); if (t.hp > 0) t.pose = 'idle0'; break; }
+    case 'status': S[e.side].status = e.status; addFloat(e.side, { burn: 'BỎNG', paralysis: 'TÊ', sleep: 'NGỦ' }[e.status] || e.status, '#ff9a5a'); if (show) log(`${nm(v, e.side)} bị ${{ burn: 'bỏng', paralysis: 'tê liệt', sleep: 'ngủ gục' }[e.status]}!`, 'bad'); await w(420); break;
+    case 'stat': addFloat(e.side, `${{ atk: 'Công', def: 'Thủ', mag: 'Phép', res: 'Kháng', spd: 'Tốc' }[e.stat]}${e.n > 0 ? '▲' : '▼'}`, e.n > 0 ? '#6ee7a0' : '#ff7a8a'); if (show) log(`${nm(v, e.side)}: ${e.stat} ${e.n > 0 ? 'tăng' : 'giảm'}`, e.n > 0 ? 'sup' : 'bad'); await w(380); break;
+    case 'heal': S[e.side].hp = e.hp; addFloat(e.side, '+' + e.amt, '#6ee7a0'); if (show) log(`${nm(v, e.side)} hồi ${e.amt} HP`, 'sup'); await w(380); break;
+    case 'recoil': case 'dot': S[e.side].hp = e.hp; addFloat(e.side, '-' + e.amt, '#ff9a5a'); if (show) log(`${nm(v, e.side)} chịu ${e.amt} sát thương ${e.e === 'dot' ? 'bỏng' : 'dội lại'}`, 'bad'); await w(380); break;
+    case 'nofx': if (show) log('Không có tác dụng.', 'sys'); break;
+    case 'faint': S[e.side].hp = 0; S[e.side].pose = 'hurt'; if (show) log(`${nm(v, e.side)} gục ngã!`, 'bad'); await w(300); for (let i = 0; i < 10; i++) { S[e.side].fade = 1 - i / 10; await w(60); } S[e.side].fade = 0; break;
+    case 'end': break;
+    case 'finish': { v.over = true; const wn = e.winner; S[wn].pose = 'win'; if (show) { updTitle(); $('bannerTxt').textContent = `${v.labels[wn]} thắng!`; $('banner').style.display = 'flex';
+      log(`🏆 ${v.labels[wn]} thắng sau ${e.turns} lượt.`, 'sup'); e.rewards && e.rewards.forEach((r, i) => v.labels[i] && log(`   ${v.labels[i]}: +${r.xp} XP, +${r.coins} Tinh Quang`, 'sys')); } break; }
+  }
+}
+
+// ---------- vẽ ----------
+const cv = $('cv'), g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
+function sprite(species, pose, x, y, flip, alpha = 1, flash = 0, scale = SC) {
+  const row = meta.rows[species], col = Math.max(0, POSES.indexOf(pose)); if (row == null) return;
+  g.save(); g.globalAlpha = alpha; g.translate(x, y); if (flip) g.scale(-1, 1);
+  g.drawImage(atlas, col * CELL, row * CELL, CELL, CELL, -CELL * scale / 2, -CELL * scale, CELL * scale, CELL * scale);
+  if (flash > 0) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = flash * .6 * alpha; g.drawImage(atlas, col * CELL, row * CELL, CELL, CELL, -CELL * scale / 2, -CELL * scale, CELL * scale, CELL * scale); }
+  g.restore();
+}
+function hpbar(x, y, w, s) {
+  const f = Math.max(0, s.hp / s.max); g.fillStyle = '#000'; g.fillRect(x - 2, y - 2, w + 4, 12); g.fillStyle = '#3a2a70'; g.fillRect(x, y, w, 8);
+  g.fillStyle = f > .5 ? '#6ee7a0' : f > .2 ? '#ffd86a' : '#ff5a6a'; g.fillRect(x, y, Math.round(w * f), 8); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x, y, Math.round(w * f), 2);
+}
+function loop(t) {
+  clock = t; g.clearRect(0, 0, 640, 480); g.drawImage(bgImg, 0, 0, 640, 480);
+  const v = foc(), idle = (Math.floor(t / 450) % 2) ? 'idle1' : 'idle0';
+  if (!v) {
+    g.fillStyle = 'rgba(10,6,28,.6)'; g.fillRect(0, 0, 640, 480);
+    g.fillStyle = '#ffd86a'; g.font = 'bold 20px Lucida Console, monospace'; g.textAlign = 'center'; g.fillText('Chờ các board vào sàn…', 320, 220);
+    g.fillStyle = '#9a8fc8'; g.font = '14px Lucida Console, monospace'; g.fillText('hoặc bấm “Trận demo” để xem thử', 320, 250);
+    const ids = [3, 6, 9, 12, 15, 18]; ids.forEach((id, i) => sprite(id, i % 2 ? idle : 'idle0', 70 + i * 100, 400 + (i % 2) * 4, false, .9, 0, 1));
+  } else {
+    const pos = [[170, 390, false], [470, 340, true]];
+    v.sides.forEach((s, i) => {
+      const [x, y, flip] = pos[i]; const pose = s.pose === 'idle0' ? idle : s.pose;
+      g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(x, y + 2, 52, 10, 0, 0, 7); g.fill();
+      s.flash = Math.max(0, s.flash - .05);
+      sprite(s.species, pose, x + s.dx, y, flip, s.fade, s.flash);
+      const bx = i ? 340 : 20, by = i ? 24 : 304; g.fillStyle = 'rgba(10,6,28,.82)'; g.fillRect(bx - 8, by - 24, 288, 52); g.strokeStyle = '#4a3a8c'; g.lineWidth = 3; g.strokeRect(bx - 8, by - 24, 288, 52);
+      g.fillStyle = '#efe9ff'; g.font = 'bold 15px Lucida Console, monospace'; g.textAlign = 'left'; g.fillText(`${s.name}`, bx, by - 6);
+      g.fillStyle = '#ffd86a'; g.textAlign = 'right'; g.fillText(`Lv${s.lvl}`, bx + 272, by - 6); g.textAlign = 'left';
+      hpbar(bx, by + 4, 200, s); g.fillStyle = '#c9bff0'; g.font = '12px Lucida Console, monospace'; g.fillText(`${Math.max(0, s.hp)}/${s.max}`, bx + 208, by + 12);
+      if (s.status) { g.fillStyle = '#ff9a5a'; g.fillText({ burn: 'BỎNG', paralysis: 'TÊ', sleep: 'NGỦ' }[s.status] || '', bx + 210, by - 6 + 0); }
+      const type = D.types[D.species.get(s.species).type]; g.fillStyle = type.color; g.fillRect(bx, by + 18, 10, 6); g.fillStyle = '#9a8fc8'; g.fillText(type.name, bx + 14, by + 24);
+    });
+    for (let i = floats.length - 1; i >= 0; i--) {
+      const f = floats[i]; f.t += 1; const x = (f.side ? 470 : 170), y = (f.side ? 250 : 300) - f.t * .8; if (f.t > 60) { floats.splice(i, 1); continue; }
+      g.globalAlpha = Math.min(1, (60 - f.t) / 20); g.font = 'bold 26px Lucida Console, monospace'; g.textAlign = 'center'; g.lineWidth = 5; g.strokeStyle = '#000'; g.strokeText(f.txt, x, y); g.fillStyle = f.col; g.fillText(f.txt, x, y); g.globalAlpha = 1;
+    }
+  }
+  requestAnimationFrame(loop);
+}
+
+// ---------- bảng bên ----------
+function thumb(species) { const c = document.createElement('canvas'); c.width = c.height = 48; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+  const r = meta.rows[species]; if (r != null) x.drawImage(atlas, 0, r * CELL, CELL, CELL, -4, -4, 56, 56); return c; }
+function renderSide() {
+  const bd = $('boards'); bd.innerHTML = ''; $('qn').textContent = state.queue ? `${state.queue} đang chờ ghép` : '';
+  state.sel = state.sel.filter(id => state.boards.some(b => b.id === id && b.status === 'idle'));
+  if (!state.boards.length) bd.innerHTML = '<div class="empty">Chưa có board nào kết nối.<br>ESP32 trỏ về <b>ws://' + location.host + '/ws</b></div>';
+  state.boards.forEach(b => {
+    const r = document.createElement('div'); r.className = 'row' + (state.sel.includes(b.id) ? ' sel' : '');
+    const sp = D.species.get(b.species);
+    r.appendChild(thumb(b.species)); const n = document.createElement('div'); n.className = 'nm';
+    n.innerHTML = `<b>${b.name || '?'}</b><small>${sp ? sp.name : '—'} · Lv${b.lvl ?? '?'} · ${b.id}</small>`; r.appendChild(n);
+    const st = document.createElement('span'); st.className = 'st ' + b.status; st.textContent = { idle: 'rảnh', battle: 'đang đấu', queue: 'chờ ghép' }[b.status] || b.status; r.appendChild(st);
+    if (b.status === 'idle') r.onclick = () => { const i = state.sel.indexOf(b.id); if (i >= 0) state.sel.splice(i, 1); else { state.sel.push(b.id); if (state.sel.length > 2) state.sel.shift(); } renderSide(); };
+    bd.appendChild(r);
+  });
+  $('btnPair').disabled = state.sel.length !== 2; $('btnTrain').disabled = state.sel.length !== 1;
+  const bt = $('battles'); bt.innerHTML = state.battles.length ? '' : '<div class="empty">Không có trận nào</div>';
+  state.battles.forEach(b => { const r = document.createElement('div'); r.className = 'row' + (b.id === state.focus ? ' sel' : ''); r.style.cursor = 'pointer';
+    r.innerHTML = `<div class="nm"><b>#${b.id} ${modeName(b.mode)}</b><small>${b.sides.join(' ⚔ ')} · lượt ${b.turn}</small></div>`; r.onclick = () => { if (B.has(b.id)) { state.focus = b.id; $('log').innerHTML = ''; $('banner').style.display = 'none'; updTitle(); renderSide(); } }; bt.appendChild(r); });
+  const tp = $('top'); tp.innerHTML = state.top.length ? '' : '<div class="empty">Chưa có trận PvP</div>';
+  state.top.forEach((p, i) => { const r = document.createElement('div'); r.className = 'rank'; r.innerHTML = `<i>${i + 1}</i><span>${p.name}</span><b>${p.elo}</b><small style="color:var(--mut)">${p.w}T/${p.l}B</small>`; tp.appendChild(r); });
+}
+$('btnDemo').onclick = () => send({ t: 'demo', lvl: +$('lvl').value });
+$('lvl').oninput = () => $('lvlv').textContent = $('lvl').value;
+$('btnPair').onclick = () => { send({ t: 'pair', a: state.sel[0], b: state.sel[1] }); state.sel = []; };
+$('btnTrain').onclick = () => { send({ t: 'train', id: state.sel[0] }); state.sel = []; };
+boot();
+</script>
+</body>
+</html>

@@ -1,0 +1,9 @@
+
+
+# Load bootloader symbols
+set confirm off
+    add-symbol-file F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/bootloader/bootloader.elf
+set confirm on
+
+# Load application symbols
+file F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/linhthu.elf

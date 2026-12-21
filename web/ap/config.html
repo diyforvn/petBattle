@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Linh Thú - Cấu hình ban đầu</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        :root {
+            --bg: #120c26;
+            --panel: #1d1440;
+            --panel2: #2a1d5c;
+            --line: #4a3a8c;
+            --gold: #ffd86a;
+            --txt: #efe9ff;
+            --mut: #9a8fc8;
+            --ok: #6ee7a0;
+            --bad: #ff7a8a;
+            --mono: "Lucida Console", "SF Mono", Menlo, Consolas, monospace;
+        }
+        
+        body {
+            font-family: var(--mono);
+            background: var(--bg);
+            color: var(--txt);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        h1 {
+            font-size: 28px;
+            color: var(--gold);
+            text-shadow: 3px 3px 0 #5a2d8c, 6px 6px 0 rgba(0,0,0,0.35);
+            letter-spacing: 0.1em;
+        }
+        
+        .subtitle {
+            color: var(--mut);
+            font-size: 14px;
+            margin-top: 8px;
+            letter-spacing: 0.2em;
+        }
+        
+        .container {
+            background: var(--panel);
+            border: 3px solid var(--line);
+            border-radius: 8px;
+            padding: 30px;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 0 0 3px #000, 6px 6px 0 3px rgba(0,0,0,0.4);
+        }
+        
+        .info-box {
+            background: #1a1232;
+            border: 1px solid var(--line);
+            padding: 15px;
+            margin-bottom: 25px;
+            border-radius: 4px;
+            text-align: center;
+        }
+        
+        .info-box .label {
+            color: var(--mut);
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+        
+        .info-box .value {
+            color: var(--gold);
+            font-size: 16px;
+            font-weight: bold;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--mut);
+            font-size: 13px;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            background: var(--panel2);
+            border: 2px solid var(--line);
+            color: var(--txt);
+            font-family: var(--mono);
+            font-size: 14px;
+            box-sizing: border-box;
+            outline: none;
+        }
+        
+        .form-group input:focus {
+            border-color: var(--gold);
+        }
+        
+        .form-group input::placeholder {
+            color: var(--mut);
+        }
+        
+        .hint {
+            color: var(--mut);
+            font-size: 11px;
+            margin-top: 4px;
+            display: block;
+        }
+        
+        .btn {
+            width: 100%;
+            padding: 14px 24px;
+            background: #4a2d9c;
+            color: var(--txt);
+            border: 2px solid #000;
+            border-radius: 4px;
+            font-family: var(--mono);
+            font-size: 15px;
+            cursor: pointer;
+            box-shadow: inset -3px -3px 0 rgba(0,0,0,0.35), inset 3px 3px 0 rgba(255,255,255,0.2);
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            margin-top: 10px;
+        }
+        
+        .btn:hover:not(:disabled) {
+            background: #6a3dd0;
+        }
+        
+        .btn:active:not(:disabled) {
+            transform: translate(2px, 2px);
+            box-shadow: inset -1px -1px 0 rgba(0,0,0,0.35), inset 1px 1px 0 rgba(255,255,255,0.2);
+        }
+        
+        .btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+        
+        .btn.gold {
+            background: #c98a1a;
+            color: #1a0f00;
+        }
+        
+        .btn.gold:hover:not(:disabled) {
+            background: #f0b030;
+        }
+        
+        .status {
+            margin-top: 20px;
+            padding: 12px;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 14px;
+            display: none;
+        }
+        
+        .status.success {
+            background: #2d5a3d;
+            color: var(--ok);
+            border: 1px solid #4a9c5a;
+            display: block;
+        }
+        
+        .status.error {
+            background: #5a2d2d;
+            color: var(--bad);
+            border: 1px solid #9c4a4a;
+            display: block;
+        }
+        
+        .status.info {
+            background: #2a224c;
+            color: var(--mut);
+            border: 1px solid var(--line);
+            display: block;
+        }
+        
+        .divider {
+            height: 1px;
+            background: var(--line);
+            margin: 25px 0;
+        }
+        
+        .footer {
+            text-align: center;
+            color: var(--mut);
+            font-size: 12px;
+            margin-top: 20px;
+        }
+        
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,216,106,0.3);
+            border-radius: 50%;
+            border-top-color: var(--gold);
+            animation: spin 1s ease-in-out infinite;
+            margin-right: 10px;
+        }
+        
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        
+        @media (max-width: 480px) {
+            .container {
+                padding: 20px;
+            }
+            h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>Linh Thú</h1>
+        <p class="subtitle">CẤU HÌNH BAN ĐẦU</p>
+    </header>
+    
+    <div class="container">
+        <div class="info-box">
+            <div class="label">ĐANG KẾT NỐI ĐẾN</div>
+            <div class="value" id="ap-info">LinhThu_Config</div>
+            <div style="color: var(--mut); margin-top: 10px; font-size: 13px;">
+                IP: <strong id="ap-ip">192.168.4.1</strong>
+            </div>
+        </div>
+        
+        <form id="config-form">
+            <div class="form-group">
+                <label for="ssid">1. WiFi SSID (Tên mạng)</label>
+                <input type="text" id="ssid" name="ssid" placeholder="Nhập tên mạng WiFi" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="pass">2. WiFi Password (Mật khẩu)</label>
+                <input type="password" id="pass" name="pass" placeholder="Nhập mật khẩu WiFi" required>
+                <span class="hint">Nếu không có mật khẩu, để trống</span>
+            </div>
+            
+            <div class="form-group">
+                <label for="server_url">3. Server URL (WebSocket)</label>
+                <input type="text" id="server_url" name="server_url" 
+                       value="ws://192.168.1.10:8080/ws" 
+                       placeholder="ws://IP:PORT/ws" required>
+                <span class="hint">Địa chỉ server Linh Thú (ví dụ: ws://192.168.1.100:8080/ws)</span>
+            </div>
+            
+            <button type="submit" class="btn gold" id="save-btn">
+                <span id="btn-text">LƯU & KHỞI ĐỘNG LẠI</span>
+                <span id="btn-loading" style="display:none;">
+                    <span class="loading"></span>Đang lưu...
+                </span>
+            </button>
+        </form>
+        
+        <div id="status" class="status"></div>
+        
+        <div class="divider"></div>
+        
+        <div style="color: var(--mut); font-size: 13px;">
+            <strong>Hướng dẫn:</strong><br>
+            1. Kết nối điện thoại/máy tính vào WiFi <strong>LinhThu_Config</strong><br>
+            2. Mở trình duyệt và truy cập <strong>http://192.168.4.1</strong><br>
+            3. Điền thông tin và nhấn "Lưu & Khởi động lại"
+        </div>
+        
+        <div class="footer">
+            Linh Thú - Game nuôi thú ảo ESP32-S3
+        </div>
+    </div>
+    
+    <script>
+        document.getElementById('config-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const btn = document.getElementById('save-btn');
+            const btnText = document.getElementById('btn-text');
+            const btnLoading = document.getElementById('btn-loading');
+            const status = document.getElementById('status');
+            
+            btn.disabled = true;
+            btnText.style.display = 'none';
+            btnLoading.style.display = 'inline';
+            status.style.display = 'none';
+            
+            const formData = new FormData(this);
+            
+            fetch('/save', {
+                method: 'POST',
+                body: formData
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    status.className = 'status success';
+                    status.innerHTML = '<span class="loading" style="border-top-color: var(--ok);"></span> Thành công! Board sẽ khởi động lại...';
+                    status.style.display = 'block';
+                    
+                    // Show loading dots
+                    let dots = '';
+                    const interval = setInterval(() => {
+                        dots += '.';
+                        status.innerHTML = '<span class="loading" style="border-top-color: var(--ok);"></span> Thành công! Board sẽ khởi động lại' + dots;
+                        if (dots.length >= 3) {
+                            clearInterval(interval);
+                        }
+                    }, 1000);
+                    
+                    // After 3 seconds, show message that rebooting takes time
+                    setTimeout(() => {
+                        status.innerHTML = 'Board đang khởi động lại. Vui lòng chờ ~30 giây...';
+                    }, 4000);
+                } else {
+                    btn.disabled = false;
+                    btnText.style.display = 'inline';
+                    btnLoading.style.display = 'none';
+                    status.className = 'status error';
+                    status.textContent = 'Lỗi: ' + (data.error || 'Không thể lưu cấu hình');
+                    status.style.display = 'block';
+                }
+            })
+            .catch(error => {
+                btn.disabled = false;
+                btnText.style.display = 'inline';
+                btnLoading.style.display = 'none';
+                status.className = 'status error';
+                status.textContent = 'Lỗi kết nối: ' + error.message;
+                status.style.display = 'block';
+            });
+        });
+        
+        // Auto-focus first input
+        document.getElementById('ssid').focus();
+    </script>
+</body>
+</html>

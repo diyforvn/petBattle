@@ -1,0 +1,46 @@
+menu "Linh Thu"
+  config LT_WIFI_SSID
+    string "WiFi SSID"
+    default "myssid"
+  config LT_WIFI_PASS
+    string "WiFi password"
+    default "mypass"
+  config LT_SERVER_URL
+    string "URL server (ws://IP:8080/ws)"
+    default "ws://192.168.1.10:8080/ws"
+  config LT_LCD_ST7789
+    bool "Dùng ST7789 thay vì ILI9341"
+    default n
+  menu "Touch XPT2046 (copy từ sdkconfig của project xiaozhi)"
+    config LT_TOUCH_CS
+      int "CS"
+      default -1
+    config LT_TOUCH_IRQ
+      int "IRQ (-1 = không dùng)"
+      default -1
+    config LT_TOUCH_MISO
+      int "MISO (chia sẻ bus SPI3 với LCD)"
+      default -1
+    config LT_TOUCH_X_MIN
+      int "X min"
+      default 200
+    config LT_TOUCH_X_MAX
+      int "X max"
+      default 3900
+    config LT_TOUCH_Y_MIN
+      int "Y min"
+      default 200
+    config LT_TOUCH_Y_MAX
+      int "Y max"
+      default 3900
+    config LT_TOUCH_SWAP_XY
+      bool "swap XY"
+      default y
+    config LT_TOUCH_MIRROR_X
+      bool "mirror X"
+      default y
+    config LT_TOUCH_MIRROR_Y
+      bool "mirror Y"
+      default y
+  endmenu
+endmenu

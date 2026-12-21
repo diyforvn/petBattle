@@ -1,0 +1,121 @@
+{
+ "v": 1,
+ "types": [
+  {
+   "id": 0,
+   "key": "fire",
+   "name": "Lửa",
+   "color": "#ff7a2f"
+  },
+  {
+   "id": 1,
+   "key": "water",
+   "name": "Nước",
+   "color": "#3aa0ff"
+  },
+  {
+   "id": 2,
+   "key": "wood",
+   "name": "Mộc",
+   "color": "#4cc45a"
+  },
+  {
+   "id": 3,
+   "key": "electric",
+   "name": "Điện",
+   "color": "#ffd83a"
+  },
+  {
+   "id": 4,
+   "key": "earth",
+   "name": "Đất",
+   "color": "#b98a4e"
+  },
+  {
+   "id": 5,
+   "key": "wind",
+   "name": "Gió",
+   "color": "#9be0d8"
+  },
+  {
+   "id": 6,
+   "key": "neutral",
+   "name": "Vô hệ",
+   "color": "#c8c8d0"
+  }
+ ],
+ "chart_note": "chart[attacker][defender]; hàng/cột 6 = Vô hệ (luôn x1)",
+ "chart": [
+  [
+   1,
+   0.5,
+   2,
+   1,
+   0.5,
+   2,
+   1
+  ],
+  [
+   2,
+   1,
+   0.5,
+   0.5,
+   2,
+   1,
+   1
+  ],
+  [
+   0.5,
+   2,
+   1,
+   2,
+   1,
+   0.5,
+   1
+  ],
+  [
+   1,
+   2,
+   0.5,
+   1,
+   0.5,
+   2,
+   1
+  ],
+  [
+   2,
+   0.5,
+   1,
+   2,
+   1,
+   0.5,
+   1
+  ],
+  [
+   0.5,
+   1,
+   2,
+   0.5,
+   2,
+   1,
+   1
+  ],
+  [
+   1,
+   1,
+   1,
+   1,
+   1,
+   1,
+   1
+  ]
+ ],
+ "lore": {
+  "fire": "Lửa đốt Mộc, nhiệt làm Gió loạn",
+  "water": "Nước dập Lửa, xói mòn Đất",
+  "wood": "Rễ hút Nước, gỗ cách Điện",
+  "electric": "Sét xuyên Nước, bão điện xé Gió",
+  "earth": "Đất vùi Lửa, tiếp đất hút Điện",
+  "wind": "Gió bẻ Mộc, phong hóa Đất"
+ }
+}

@@ -1,0 +1,140 @@
+{
+ "v": 1,
+ "items": [
+  {
+   "id": 1,
+   "key": "berry",
+   "name": "Quả Mọng",
+   "kind": "food",
+   "price": 5,
+   "hunger": 150,
+   "happy": 10,
+   "desc": "Ngọt nhẹ, no vừa."
+  },
+  {
+   "id": 2,
+   "key": "bread",
+   "name": "Bánh Nướng",
+   "kind": "food",
+   "price": 12,
+   "hunger": 300,
+   "desc": "No lâu."
+  },
+  {
+   "id": 3,
+   "key": "stew",
+   "name": "Súp Linh Thảo",
+   "kind": "food",
+   "price": 25,
+   "hunger": 450,
+   "health": 100,
+   "desc": "Bổ dưỡng, hồi chút sức khỏe."
+  },
+  {
+   "id": 4,
+   "key": "honey",
+   "name": "Mật Linh",
+   "kind": "food",
+   "price": 18,
+   "hunger": 100,
+   "happy": 200,
+   "desc": "Thú rất thích."
+  },
+  {
+   "id": 5,
+   "key": "soap",
+   "name": "Xà Phòng",
+   "kind": "care",
+   "price": 8,
+   "clean": 500,
+   "desc": "Tắm sạch bong."
+  },
+  {
+   "id": 6,
+   "key": "toy_ball",
+   "name": "Bóng Cầu Vồng",
+   "kind": "care",
+   "price": 15,
+   "happy": 250,
+   "desc": "Chơi cùng thú."
+  },
+  {
+   "id": 7,
+   "key": "medicine",
+   "name": "Thuốc Bổ",
+   "kind": "care",
+   "price": 30,
+   "health": 500,
+   "desc": "Chữa ốm, hồi sức khỏe."
+  },
+  {
+   "id": 8,
+   "key": "energy_drink",
+   "name": "Nước Tăng Lực",
+   "kind": "care",
+   "price": 40,
+   "energy": 400,
+   "desc": "Hồi năng lượng ngay."
+  },
+  {
+   "id": 9,
+   "key": "vit_hp",
+   "name": "Viên Sinh Lực",
+   "kind": "vitamin",
+   "price": 120,
+   "stat": "hp",
+   "tp": 4,
+   "desc": "+4 điểm luyện hp (tối đa 100/chỉ số)."
+  },
+  {
+   "id": 10,
+   "key": "vit_atk",
+   "name": "Viên Mãnh Lực",
+   "kind": "vitamin",
+   "price": 120,
+   "stat": "atk",
+   "tp": 4,
+   "desc": "+4 điểm luyện atk (tối đa 100/chỉ số)."
+  },
+  {
+   "id": 11,
+   "key": "vit_def",
+   "name": "Viên Giáp Thạch",
+   "kind": "vitamin",
+   "price": 120,
+   "stat": "def",
+   "tp": 4,
+   "desc": "+4 điểm luyện def (tối đa 100/chỉ số)."
+  },
+  {
+   "id": 12,
+   "key": "vit_mag",
+   "name": "Viên Linh Lực",
+   "kind": "vitamin",
+   "price": 120,
+   "stat": "mag",
+   "tp": 4,
+   "desc": "+4 điểm luyện mag (tối đa 100/chỉ số)."
+  },
+  {
+   "id": 13,
+   "key": "vit_res",
+   "name": "Viên Kháng Ma",
+   "kind": "vitamin",
+   "price": 120,
+   "stat": "res",
+   "tp": 4,
+   "desc": "+4 điểm luyện res (tối đa 100/chỉ số)."
+  },
+  {
+   "id": 14,
+   "key": "vit_spd",
+   "name": "Viên Tốc Phong",
+   "kind": "vitamin",
+   "price": 120,
+   "stat": "spd",
+   "tp": 4,
+   "desc": "+4 điểm luyện spd (tối đa 100/chỉ số)."
+  }
+ ]
+}
