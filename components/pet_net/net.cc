@@ -212,6 +212,8 @@ bool wifi_up() {
   return result;
 }
 
+const char* device_id() { return g_id; }
+
 bool ws_up() {
   bool result = g_wsup;
   ESP_LOGV(TAG, "ws_up() = %d", result);

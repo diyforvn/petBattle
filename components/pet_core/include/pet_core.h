@@ -34,6 +34,12 @@ struct PetSave {
   uint8_t bond_today, warm_today; int32_t day_key;
   uint16_t wins, losses;
   uint32_t rng;
+  // ---- Nâng cấp ấp trứng & thú đặc biệt (kSaveVer >= 2) ----
+  uint16_t hatch_total_s;       // tổng thời gian ấp chuẩn
+  uint16_t incubate_s;          // số giây ấp thực sự đã chờ (càng lâu chỉ số sau nở càng cao)
+  uint16_t egg_taps;            // số lần gõ trứng để nứt nhanh
+  uint8_t egg_crack;            // 0=nguyên, 1=rạn nhẹ, 2=nứt vừa, 3=sắp nở
+  uint8_t rarity;               // 0=Thường, 1=Khá, 2=Đặc Biệt, 3=Huyền Thoại
 };
 
 // Cấu trúc lưu nhiều con thú (tối đa 6 - 1 cho mỗi hệ)
@@ -46,8 +52,8 @@ struct MultiPetSave {
   uint32_t coins;               // Tinh Quang chung
   uint8_t inv[kItemCount + 1];  // Kho vật phẩm chung
 };
-constexpr uint16_t kSaveVer = 1;
-constexpr uint16_t kMultiSaveVer = 2;
+constexpr uint16_t kSaveVer = 2;
+constexpr uint16_t kMultiSaveVer = 3;
 
 struct TickResult {
   bool offline_gap = false, hatched = false, leveled = false, evolved = false, fell_asleep = false, woke = false, got_sick = false;
@@ -61,12 +67,17 @@ uint32_t xp_to_next(int lvl);
 uint32_t session_xp(int lvl);
 int stage_for_level(int lvl);
 void calc_stats(const PetSave& p, int out[6]);
+int iv_sum(const PetSave& p);
+const char* rarity_name(int rarity);
+int calc_egg_crack(const PetSave& p);
 
 // ---- vòng đời ----
 void new_game(PetSave& p, uint32_t seed);
 bool start_egg(PetSave& p, int type, int64_t now);
 TickResult tick(PetSave& p, int64_t now);                         // gọi định kỳ (vài giây/lần); tự tính theo phút
+void tick_egg_second(PetSave& p, int64_t now, TickResult* out = nullptr);  // đếm ngược trứng từng giây (không cần NTP)
 Result warm_egg(PetSave& p, int64_t now);
+Result knock_egg(PetSave& p, int64_t now, TickResult* out = nullptr);      // gõ vào trứng để nứt nhanh (có thể nở ngay!)
 // ---- hành động ----
 Result use_item(PetSave& p, int item_id, int64_t now);            // tiêu 1 vật phẩm trong kho
 Result buy_item(PetSave& p, int item_id, int qty);

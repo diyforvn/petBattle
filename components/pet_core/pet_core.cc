@@ -18,6 +18,25 @@ const SpeciesDef* species_def(int id) { return (id >= 1 && id <= kSpeciesCount) 
 const SkillDef* skill_def(int id) { return (id >= 1 && id <= kSkillCount) ? &kSkills[id - 1] : nullptr; }
 const ItemDef* item_def(int id) { return (id >= 1 && id <= kItemCount) ? &kItems[id - 1] : nullptr; }
 
+int iv_sum(const PetSave& p) { int s = 0; for (int i = 0; i < 6; i++) s += p.iv[i]; return s; }
+const char* rarity_name(int rarity) {
+  switch (rarity) {
+    case 3: return "Huyền Thoại";
+    case 2: return "Đặc Biệt";
+    case 1: return "Khá";
+    default: return "Thường";
+  }
+}
+int calc_egg_crack(const PetSave& p) {
+  if (p.phase != PH_EGG) return 0;
+  int total = p.hatch_total_s ? p.hatch_total_s : kHatchSeconds;
+  int pct = (total - clampv<int>(p.hatch_left_s, 0, total)) * 100 / total;
+  if (pct >= 80 || p.hatch_left_s <= 60) return 3;
+  if (pct >= 50 || p.egg_taps >= 6) return 2;
+  if (pct >= 20 || p.egg_taps >= 2) return 1;
+  return 0;
+}
+
 // ---------- công thức ----------
 uint32_t xp_total(int l) { return (uint32_t)l * l * l; }
 uint32_t xp_to_next(int l) { return xp_total(l + 1) - xp_total(l); }
@@ -50,7 +69,10 @@ void new_game(PetSave& p, uint32_t seed) {
 }
 bool start_egg(PetSave& p, int type, int64_t now) {
   if (type < 0 || type > 5) return false;
-  p.phase = PH_EGG; p.egg_type = (uint8_t)type; p.hatch_left_s = kHatchSeconds; p.last_tick = now; p.day_key = day_key_of(now); p.warm_today = 0;
+  p.phase = PH_EGG; p.egg_type = (uint8_t)type;
+  p.hatch_total_s = kHatchSeconds; p.hatch_left_s = kHatchSeconds;
+  p.incubate_s = 0; p.egg_taps = 0; p.egg_crack = 0; p.rarity = 0;
+  p.last_tick = now; p.day_key = day_key_of(now); p.warm_today = 0;
   return true;
 }
 
@@ -86,10 +108,38 @@ static void hatch(PetSave& p, TickResult& r) {
   for (int i = 0; i < kSpeciesCount; i++) if (kSpecies[i].type == p.egg_type && kSpecies[i].stage == 1) sp = &kSpecies[i];
   p.phase = PH_PET; p.species = sp->id; p.lvl = 1; p.xp = xp_total(1); p.xp_milli = 0;
   strncpy(p.name, sp->name, 16); p.name[16] = 0;
-  for (int i = 0; i < 6; i++) { p.iv[i] = rnd(p) % (kIvMax + 1); p.tp[i] = 0; }
+  // Tính chất lượng chỉ số sau nở theo thời gian chờ ấp (incubate_s / hatch_total_s)
+  // Càng chờ lâu -> giới hạn dưới/trên của random IV càng cao; vẫn giữ random có thể cao hoặc thấp (thú đặc biệt!)
+  int total_s = p.hatch_total_s ? p.hatch_total_s : kHatchSeconds;
+  int waited = clampv<int>(p.incubate_s, 0, total_s);
+  int pct = waited * 100 / total_s;  // 0..100
+  int lo = 0, hi = 11;
+  if (pct >= 90) { lo = 8; hi = kIvMax; }
+  else if (pct >= 60) { lo = 5; hi = kIvMax; }
+  else if (pct >= 25) { lo = 2; hi = 13; }
+  else { lo = 0; hi = 11; }
+  int span = hi - lo + 1;
+  for (int i = 0; i < 6; i++) {
+    p.iv[i] = (uint8_t)clampv<int>(lo + (int)(rnd(p) % span), 0, kIvMax);
+    p.tp[i] = 0;
+  }
+  // Cơ hội "thú đặc biệt": đột biến 1 chỉ số cao vọt hoặc thấp bất thường (giới hạn 0..kIvMax)
+  if ((rnd(p) % 100) < 25) {
+    int s = rnd(p) % 6;
+    int boost = 3 + (int)(rnd(p) % 4);
+    p.iv[s] = (uint8_t)clampv<int>(p.iv[s] + boost, 0, kIvMax);
+  }
+  if ((rnd(p) % 100) < 15) {
+    int s = rnd(p) % 6;
+    int dip = 2 + (int)(rnd(p) % 3);
+    p.iv[s] = (uint8_t)clampv<int>(p.iv[s] - dip, 0, kIvMax);
+  }
+  int sum = iv_sum(p);
+  p.rarity = (sum >= 72) ? 3 : (sum >= 56) ? 2 : (sum >= 38) ? 1 : 0;
   p.nature = rnd(p) % 7; p.bond = 0; p.nslots = 0; p.learned = 0;
   for (int n = 0; n < N_COUNT; n++) p.need[n] = (n == N_HEALTH ? kNeedMax : 700) * 60;
   p.sleeping = 0; p.sleep_forced = 0; p.sick = 0; p.forced_min = 0;
+  p.egg_crack = 0;
   p.born_at = p.last_tick; p.wins = p.losses = 0; r.hatched = true;
   learn_due(p, r);
 }
@@ -111,7 +161,10 @@ static void step_minute(PetSave& p, int64_t t, TickResult& r) {
   int32_t dk = day_key_of(t);
   if (dk != p.day_key) { p.day_key = dk; p.bond_today = 0; p.warm_today = 0; }
   if (p.phase == PH_EGG) {
+    int total_s = p.hatch_total_s ? p.hatch_total_s : kHatchSeconds;
+    p.incubate_s = (uint16_t)clampv<int>(p.incubate_s + 60, 0, total_s);
     p.hatch_left_s -= 60;
+    p.egg_crack = (uint8_t)calc_egg_crack(p);
     if (p.hatch_left_s <= 0) { p.last_tick = t; hatch(p, r); }
     return;
   }
@@ -139,11 +192,47 @@ TickResult tick(PetSave& p, int64_t now) {
   p.last_tick += 60LL * minutes; r.minutes = minutes;
   return r;
 }
+void tick_egg_second(PetSave& p, int64_t now, TickResult* out) {
+  if (p.phase != PH_EGG) return;
+  TickResult r;
+  int total_s = p.hatch_total_s ? p.hatch_total_s : kHatchSeconds;
+  if (p.hatch_total_s == 0) p.hatch_total_s = kHatchSeconds;
+  if (p.incubate_s < total_s) p.incubate_s++;
+  p.hatch_left_s -= 1;
+  if (p.hatch_left_s <= 0) {
+    p.hatch_left_s = 0;
+    p.last_tick = now;
+    hatch(p, r);
+  } else {
+    p.egg_crack = (uint8_t)calc_egg_crack(p);
+  }
+  if (out) *out = r;
+}
 Result warm_egg(PetSave& p, int64_t now) {
   (void)now;
   if (p.phase != PH_EGG) return R_NO_PET;
   if (p.warm_today >= kWarmTapDailyCap) return R_CAP;
-  p.warm_today++; p.hatch_left_s -= kWarmTapSeconds; if (p.hatch_left_s < 0) p.hatch_left_s = 0;
+  p.warm_today++; p.egg_taps++;
+  p.hatch_left_s -= kWarmTapSeconds; if (p.hatch_left_s < 0) p.hatch_left_s = 0;
+  p.egg_crack = (uint8_t)calc_egg_crack(p);
+  return R_OK;
+}
+Result knock_egg(PetSave& p, int64_t now, TickResult* out) {
+  if (p.phase != PH_EGG) return R_NO_PET;
+  if (p.hatch_total_s == 0) p.hatch_total_s = kHatchSeconds;
+  p.egg_taps++;
+  // Mỗi cú gõ giảm 30 giây (đủ để người chơi gõ liên tục cho trứng nứt & nở nhanh)
+  p.hatch_left_s -= kWarmTapSeconds;
+  if (p.hatch_left_s <= 0) {
+    p.hatch_left_s = 0;
+    p.last_tick = now;
+    TickResult r;
+    hatch(p, r);
+    if (out) *out = r;
+  } else {
+    p.egg_crack = (uint8_t)calc_egg_crack(p);
+    if (out) *out = TickResult{};
+  }
   return R_OK;
 }
 
