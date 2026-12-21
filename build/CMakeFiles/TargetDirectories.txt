@@ -1246,6 +1246,13 @@ F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-
 F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/pet_hal/CMakeFiles/install.dir
 F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/pet_hal/CMakeFiles/install/local.dir
 F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/pet_hal/CMakeFiles/install/strip.dir
+F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/espressif__cjson/CMakeFiles/__idf_espressif__cjson.dir
+F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/espressif__cjson/CMakeFiles/edit_cache.dir
+F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/espressif__cjson/CMakeFiles/rebuild_cache.dir
+F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/espressif__cjson/CMakeFiles/list_install_components.dir
+F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/espressif__cjson/CMakeFiles/install.dir
+F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/espressif__cjson/CMakeFiles/install/local.dir
+F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/espressif__cjson/CMakeFiles/install/strip.dir
 F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/espressif__esp_websocket_client/CMakeFiles/__idf_espressif__esp_websocket_client.dir
 F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/espressif__esp_websocket_client/CMakeFiles/edit_cache.dir
 F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/espressif__esp_websocket_client/CMakeFiles/rebuild_cache.dir
@@ -1260,13 +1267,6 @@ F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-
 F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/pet_net/CMakeFiles/install.dir
 F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/pet_net/CMakeFiles/install/local.dir
 F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/pet_net/CMakeFiles/install/strip.dir
-F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/espressif__cjson/CMakeFiles/__idf_espressif__cjson.dir
-F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/espressif__cjson/CMakeFiles/edit_cache.dir
-F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/espressif__cjson/CMakeFiles/rebuild_cache.dir
-F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/espressif__cjson/CMakeFiles/list_install_components.dir
-F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/espressif__cjson/CMakeFiles/install.dir
-F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/espressif__cjson/CMakeFiles/install/local.dir
-F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/espressif__cjson/CMakeFiles/install/strip.dir
 F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/pet_ui/CMakeFiles/__idf_pet_ui.dir
 F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/pet_ui/CMakeFiles/edit_cache.dir
 F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/pet_ui/CMakeFiles/rebuild_cache.dir

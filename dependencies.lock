@@ -69,7 +69,7 @@ dependencies:
       type: service
     version: 1.0.2
   lvgl/lvgl:
-    component_hash: d5e723db3a3feca71e34e333a6598b7624e3822577d374e1d44f0e18374952e1
+    component_hash: 86513f796e0ea4ffdff9f59463996e174aa76ffcd45ff2456f425db0ef6c722b
     dependencies:
     - name: espressif/freetype
       registry_url: https://components.espressif.com
@@ -98,7 +98,7 @@ dependencies:
     source:
       registry_url: https://components.espressif.com/
       type: service
-    version: 9.6.0
+    version: 9.6.1
 direct_dependencies:
 - espressif/cjson
 - espressif/esp_lcd_ili9341
@@ -107,6 +107,6 @@ direct_dependencies:
 - idf
 - jbrilha/esp_lcd_st7789
 - lvgl/lvgl
-manifest_hash: 2ae9ac3d6e76aec72f79aa24e39ec54853abfd735a88a599601ea83bb7b5de1b
+manifest_hash: d18189ed98f663f480e15e5db9ca191c766587a0247a41020e41f870940160a2
 target: esp32s3
 version: 3.0.0

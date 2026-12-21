@@ -1,3 +1,3 @@
-idf_component_register(SRCS "assets.cc" "ui.cc" "fonts/lt_font_vi_14.c" INCLUDE_DIRS "include" REQUIRES pet_core pet_audio spi_flash esp_partition)
+idf_component_register(SRCS "assets.cc" "ui.cc" "fonts/lt_font_vi_14.c" INCLUDE_DIRS "include" REQUIRES pet_core pet_audio spi_flash esp_partition esp_timer)
 target_compile_definitions(${COMPONENT_LIB} PRIVATE LT_HAS_VI_FONT LV_LVGL_H_INCLUDE_SIMPLE)
 set_source_files_properties("fonts/lt_font_vi_14.c" PROPERTIES COMPILE_OPTIONS "-Wno-bidi-chars")

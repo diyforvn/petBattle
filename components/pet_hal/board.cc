@@ -8,6 +8,7 @@
 #include <esp_lcd_panel_vendor.h>
 #include <esp_lvgl_port.h>
 #include <esp_log.h>
+#include <esp_timer.h>
 #include <lvgl.h>
 #include "sdkconfig.h"
 #include <freertos/FreeRTOS.h>
@@ -394,6 +395,38 @@ bool init_display_and_touch() {
   ESP_LOGI(TAG, "========================================");
   
   return true;
+}
+
+static bool g_btn_last = true;
+static int64_t g_btn_last_ms = 0;
+
+void init_boot_button() {
+  gpio_config_t io = {};
+  io.pin_bit_mask = 1ULL << LT_BOOT_BTN;
+  io.mode = GPIO_MODE_INPUT;
+  io.pull_up_en = GPIO_PULLUP_ENABLE;
+  io.pull_down_en = GPIO_PULLDOWN_DISABLE;
+  gpio_config(&io);
+  g_btn_last = true;
+  g_btn_last_ms = 0;
+  ESP_LOGI(TAG, "BOOT button initialized on GPIO %d", LT_BOOT_BTN);
+}
+
+bool boot_button_pressed() {
+  int lvl = gpio_get_level(LT_BOOT_BTN);
+  bool pressed = (lvl == 0);
+  int64_t now_ms = esp_timer_get_time() / 1000;
+  bool edge = false;
+  if (pressed && g_btn_last && (now_ms - g_btn_last_ms > 220)) {
+    // fallback if initialized while released
+    edge = false;
+  }
+  if (!g_btn_last && pressed && (now_ms - g_btn_last_ms > 250)) {
+    edge = true;
+    g_btn_last_ms = now_ms;
+  }
+  g_btn_last = pressed;
+  return edge;
 }
 
 }  // namespace lt::hal

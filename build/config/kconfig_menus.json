@@ -47810,7 +47810,7 @@
                                             {
                                                 "children": [],
                                                 "depends_on": "LV_USE_NEMA_GFX",
-                                                "help": "Canvas width NemaVG is initialized for. With the vertical resolution it also\nsizes the NemaGFX memory pool on STM32 (RESX * RESY + 10KB).",
+                                                "help": "Canvas width NemaVG is initialized for. With the vertical resolution it also\nsizes the NemaGFX memory pool on STM32 when LV_USE_NEMA_VG is enabled\n(RESX * RESY + 10KB).",
                                                 "id": "LV_NEMA_GFX_MAX_RESX",
                                                 "name": "LV_NEMA_GFX_MAX_RESX",
                                                 "range": null,
@@ -47820,7 +47820,7 @@
                                             {
                                                 "children": [],
                                                 "depends_on": "LV_USE_NEMA_GFX",
-                                                "help": "Canvas height NemaVG is initialized for.",
+                                                "help": "Canvas height NemaVG is initialized for. With the horizontal resolution it also\nsizes the NemaGFX memory pool on STM32 when LV_USE_NEMA_VG is enabled\n(RESX * RESY + 10KB).",
                                                 "id": "LV_NEMA_GFX_MAX_RESY",
                                                 "name": "LV_NEMA_GFX_MAX_RESY",
                                                 "range": null,
@@ -47897,7 +47897,7 @@
                                     }
                                 ],
                                 "depends_on": null,
-                                "id": "component-config-lvgl-rendering-configuration-pxp-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-896",
+                                "id": "component-config-lvgl-rendering-configuration-pxp-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-899",
                                 "title": "PXP",
                                 "type": "menu"
                             },
@@ -47970,7 +47970,7 @@
                                                 ],
                                                 "depends_on": "LV_USE_PPA",
                                                 "help": "DMA burst length used by the PPA clients.",
-                                                "id": "component-config-lvgl-rendering-configuration-ppa-ppa-renderer-ppa-burst-length-bytes--F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-954",
+                                                "id": "component-config-lvgl-rendering-configuration-ppa-ppa-renderer-ppa-burst-length-bytes--F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-957",
                                                 "name": null,
                                                 "title": "PPA burst length (bytes)",
                                                 "type": "choice"
@@ -47996,7 +47996,7 @@
                                     }
                                 ],
                                 "depends_on": null,
-                                "id": "component-config-lvgl-rendering-configuration-ppa-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-936",
+                                "id": "component-config-lvgl-rendering-configuration-ppa-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-939",
                                 "title": "PPA",
                                 "type": "menu"
                             },
@@ -48035,7 +48035,7 @@
                                     }
                                 ],
                                 "depends_on": null,
-                                "id": "component-config-lvgl-rendering-configuration-dma2d-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-982",
+                                "id": "component-config-lvgl-rendering-configuration-dma2d-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-985",
                                 "title": "DMA2D",
                                 "type": "menu"
                             },
@@ -48074,7 +48074,7 @@
                                     }
                                 ],
                                 "depends_on": null,
-                                "id": "component-config-lvgl-rendering-configuration-epic-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1007",
+                                "id": "component-config-lvgl-rendering-configuration-epic-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1010",
                                 "title": "EPIC",
                                 "type": "menu"
                             },
@@ -48113,7 +48113,7 @@
                                     }
                                 ],
                                 "depends_on": null,
-                                "id": "component-config-lvgl-rendering-configuration-eve-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1036",
+                                "id": "component-config-lvgl-rendering-configuration-eve-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1039",
                                 "title": "EVE",
                                 "type": "menu"
                             },
@@ -48172,7 +48172,7 @@
                                     }
                                 ],
                                 "depends_on": null,
-                                "id": "component-config-lvgl-rendering-configuration-g2d-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1063",
+                                "id": "component-config-lvgl-rendering-configuration-g2d-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1066",
                                 "title": "G2D",
                                 "type": "menu"
                             },
@@ -48225,7 +48225,7 @@
                                                 ],
                                                 "depends_on": "LV_USE_DRAW_NANOVG",
                                                 "help": "NanoVG shader flavor to compile. Must match the OpenGL context the\ndisplay driver creates.",
-                                                "id": "component-config-lvgl-rendering-configuration-nanovg-nanovg-renderer-nanovg-opengl-backend-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1122",
+                                                "id": "component-config-lvgl-rendering-configuration-nanovg-nanovg-renderer-nanovg-opengl-backend-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1125",
                                                 "name": "LV_NANOVG_BACKEND",
                                                 "title": "NanoVG OpenGL backend",
                                                 "type": "choice"
@@ -48271,7 +48271,7 @@
                                     }
                                 ],
                                 "depends_on": null,
-                                "id": "component-config-lvgl-rendering-configuration-nanovg-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1107",
+                                "id": "component-config-lvgl-rendering-configuration-nanovg-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1110",
                                 "title": "NanoVG",
                                 "type": "menu"
                             },
@@ -48300,7 +48300,7 @@
                                     }
                                 ],
                                 "depends_on": null,
-                                "id": "component-config-lvgl-rendering-configuration-opengl-es-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1161",
+                                "id": "component-config-lvgl-rendering-configuration-opengl-es-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1164",
                                 "title": "OpenGL ES",
                                 "type": "menu"
                             },
@@ -48318,7 +48318,7 @@
                                     }
                                 ],
                                 "depends_on": null,
-                                "id": "component-config-lvgl-rendering-configuration-sdl-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1183",
+                                "id": "component-config-lvgl-rendering-configuration-sdl-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1186",
                                 "title": "SDL",
                                 "type": "menu"
                             }
@@ -48510,7 +48510,7 @@
                             }
                         ],
                         "depends_on": null,
-                        "id": "component-config-lvgl-input-devices-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1193",
+                        "id": "component-config-lvgl-input-devices-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1196",
                         "title": "Input Devices",
                         "type": "menu"
                     },
@@ -48640,7 +48640,7 @@
                             }
                         ],
                         "depends_on": null,
-                        "id": "component-config-lvgl-core-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1305",
+                        "id": "component-config-lvgl-core-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1308",
                         "title": "Core",
                         "type": "menu"
                     },
@@ -48713,7 +48713,7 @@
                                         ],
                                         "depends_on": "LV_USE_LOG",
                                         "help": null,
-                                        "id": "component-config-lvgl-logging-logging-default-log-verbosity-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1393",
+                                        "id": "component-config-lvgl-logging-logging-default-log-verbosity-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1396",
                                         "name": null,
                                         "title": "Default log verbosity",
                                         "type": "choice"
@@ -48862,7 +48862,7 @@
                                             }
                                         ],
                                         "depends_on": "LV_USE_LOG",
-                                        "id": "component-config-lvgl-logging-logging-trace-logs-per-module-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1438",
+                                        "id": "component-config-lvgl-logging-logging-trace-logs-per-module-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1441",
                                         "title": "Trace logs per module",
                                         "type": "menu"
                                     }
@@ -48877,7 +48877,7 @@
                             }
                         ],
                         "depends_on": null,
-                        "id": "component-config-lvgl-logging-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1387",
+                        "id": "component-config-lvgl-logging-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1390",
                         "title": "Logging",
                         "type": "menu"
                     },
@@ -48946,7 +48946,7 @@
                             }
                         ],
                         "depends_on": null,
-                        "id": "component-config-lvgl-themes-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1480",
+                        "id": "component-config-lvgl-themes-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1483",
                         "title": "Themes",
                         "type": "menu"
                     },
@@ -48974,7 +48974,7 @@
                             }
                         ],
                         "depends_on": null,
-                        "id": "component-config-lvgl-layouts-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1515",
+                        "id": "component-config-lvgl-layouts-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1518",
                         "title": "Layouts",
                         "type": "menu"
                     },
@@ -49134,7 +49134,7 @@
                             }
                         ],
                         "depends_on": null,
-                        "id": "component-config-lvgl-image-settings-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1529",
+                        "id": "component-config-lvgl-image-settings-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1532",
                         "title": "Image Settings",
                         "type": "menu"
                     },
@@ -49165,7 +49165,7 @@
                                 ],
                                 "depends_on": null,
                                 "help": "Your IDE or editor should be set to the same character encoding.",
-                                "id": "component-config-lvgl-text-font-settings-character-encoding-for-strings-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1603",
+                                "id": "component-config-lvgl-text-font-settings-character-encoding-for-strings-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1606",
                                 "name": "LV_TXT_ENC",
                                 "title": "Character encoding for strings",
                                 "type": "choice"
@@ -49257,7 +49257,7 @@
                                         ],
                                         "depends_on": "LV_USE_BIDI",
                                         "help": null,
-                                        "id": "component-config-lvgl-text-font-settings-bidirectional-text-default-base-direction-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1651",
+                                        "id": "component-config-lvgl-text-font-settings-bidirectional-text-default-base-direction-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1654",
                                         "name": "LV_BIDI_BASE_DIR_DEF",
                                         "title": "Default base direction",
                                         "type": "choice"
@@ -49555,7 +49555,7 @@
                                     }
                                 ],
                                 "depends_on": null,
-                                "id": "component-config-lvgl-text-font-settings-built-in-fonts-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1669",
+                                "id": "component-config-lvgl-text-font-settings-built-in-fonts-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1672",
                                 "title": "Built-in Fonts",
                                 "type": "menu"
                             },
@@ -49865,7 +49865,7 @@
                                 ],
                                 "depends_on": "!LV_USE_CUSTOM_FONT_DEFAULT",
                                 "help": "Font used by the themes and by widgets that do not set one explicitly.",
-                                "id": "component-config-lvgl-text-font-settings-default-font-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1771",
+                                "id": "component-config-lvgl-text-font-settings-default-font-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1774",
                                 "name": "LV_FONT_DEFAULT",
                                 "title": "Default font",
                                 "type": "choice"
@@ -50015,7 +50015,7 @@
                             }
                         ],
                         "depends_on": null,
-                        "id": "component-config-lvgl-text-font-settings-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1602",
+                        "id": "component-config-lvgl-text-font-settings-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1605",
                         "title": "Text & Font Settings",
                         "type": "menu"
                     },
@@ -50197,7 +50197,7 @@
                                             }
                                         ],
                                         "depends_on": "LV_USE_CALENDAR && LV_USE_CALENDAR",
-                                        "id": "component-config-lvgl-widgets-calendar-days-name-configuration-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1994",
+                                        "id": "component-config-lvgl-widgets-calendar-days-name-configuration-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1997",
                                         "title": "Days name configuration",
                                         "type": "menu"
                                     },
@@ -50325,7 +50325,7 @@
                                             }
                                         ],
                                         "depends_on": "LV_USE_CALENDAR && LV_USE_CALENDAR",
-                                        "id": "component-config-lvgl-widgets-calendar-month-names-configuration-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-2021",
+                                        "id": "component-config-lvgl-widgets-calendar-month-names-configuration-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-2024",
                                         "title": "Month names configuration",
                                         "type": "menu"
                                     },
@@ -50847,7 +50847,7 @@
                             }
                         ],
                         "depends_on": null,
-                        "id": "component-config-lvgl-widgets-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1938",
+                        "id": "component-config-lvgl-widgets-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-1941",
                         "title": "Widgets",
                         "type": "menu"
                     },
@@ -50900,7 +50900,7 @@
                                         ],
                                         "depends_on": "!LV_LINUX_DRM_AUTO_BACKEND && LV_USE_LINUX_DRM",
                                         "help": "Select how the Linux DRM driver presents rendered frames.",
-                                        "id": "component-config-lvgl-drivers-linux-drm-rendering-backend-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-2347",
+                                        "id": "component-config-lvgl-drivers-linux-drm-rendering-backend-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-2350",
                                         "name": null,
                                         "title": "Rendering backend",
                                         "type": "choice"
@@ -50991,7 +50991,7 @@
                                         ],
                                         "depends_on": "LV_USE_LINUX_FBDEV",
                                         "help": null,
-                                        "id": "component-config-lvgl-drivers-linux-framebuffer-fbdev--render-mode-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-2402",
+                                        "id": "component-config-lvgl-drivers-linux-framebuffer-fbdev--render-mode-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-2405",
                                         "name": null,
                                         "title": "Render mode",
                                         "type": "choice"
@@ -51031,7 +51031,7 @@
                                         ],
                                         "depends_on": "LV_USE_LINUX_FBDEV",
                                         "help": null,
-                                        "id": "component-config-lvgl-drivers-linux-framebuffer-fbdev--framebuffer-size-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-2426",
+                                        "id": "component-config-lvgl-drivers-linux-framebuffer-fbdev--framebuffer-size-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-2429",
                                         "name": null,
                                         "title": "Framebuffer size",
                                         "type": "choice"
@@ -51409,7 +51409,7 @@
                                                 ],
                                                 "depends_on": "LV_USE_NUTTX_LCD && LV_USE_NUTTX",
                                                 "help": null,
-                                                "id": "component-config-lvgl-drivers-nuttx-lcd-device-lcd-buffer-size-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-2645",
+                                                "id": "component-config-lvgl-drivers-nuttx-lcd-device-lcd-buffer-size-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-2648",
                                                 "name": null,
                                                 "title": "LCD buffer size",
                                                 "type": "choice"
@@ -51644,7 +51644,7 @@
                                         ],
                                         "depends_on": "!LV_SDL_AUTO_BACKEND && LV_USE_SDL",
                                         "help": "Select how the SDL driver presents rendered frames.",
-                                        "id": "component-config-lvgl-drivers-sdl-rendering-backend-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-2784",
+                                        "id": "component-config-lvgl-drivers-sdl-rendering-backend-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-2787",
                                         "name": null,
                                         "title": "Rendering backend",
                                         "type": "choice"
@@ -51704,7 +51704,7 @@
                                         ],
                                         "depends_on": "LV_USE_SDL",
                                         "help": "Direct mode is recommended for best performance.",
-                                        "id": "component-config-lvgl-drivers-sdl-render-mode-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-2821",
+                                        "id": "component-config-lvgl-drivers-sdl-render-mode-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-2824",
                                         "name": null,
                                         "title": "Render mode",
                                         "type": "choice"
@@ -51744,7 +51744,7 @@
                                         ],
                                         "depends_on": "LV_USE_SDL",
                                         "help": null,
-                                        "id": "component-config-lvgl-drivers-sdl-sdl-buffer-count-deprecated-use-lv_sdl_buf_count--F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-2848",
+                                        "id": "component-config-lvgl-drivers-sdl-sdl-buffer-count-deprecated-use-lv_sdl_buf_count--F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-2851",
                                         "name": null,
                                         "title": "SDL buffer count [DEPRECATED: use LV_SDL_BUF_COUNT]",
                                         "type": "choice"
@@ -51804,7 +51804,7 @@
                                         ],
                                         "depends_on": "LV_USE_SDL",
                                         "help": null,
-                                        "id": "component-config-lvgl-drivers-sdl-sdl-mousewheel-mode-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-2873",
+                                        "id": "component-config-lvgl-drivers-sdl-sdl-mousewheel-mode-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-2876",
                                         "name": null,
                                         "title": "SDL mousewheel mode",
                                         "type": "choice"
@@ -51997,7 +51997,7 @@
                                         ],
                                         "depends_on": "LV_USE_X11",
                                         "help": null,
-                                        "id": "component-config-lvgl-drivers-x11-render-mode-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-2993",
+                                        "id": "component-config-lvgl-drivers-x11-render-mode-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-2996",
                                         "name": null,
                                         "title": "Render mode",
                                         "type": "choice"
@@ -52023,7 +52023,7 @@
                             }
                         ],
                         "depends_on": null,
-                        "id": "component-config-lvgl-drivers-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-2330",
+                        "id": "component-config-lvgl-drivers-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-2333",
                         "title": "Drivers",
                         "type": "menu"
                     },
@@ -52364,7 +52364,7 @@
                             }
                         ],
                         "depends_on": null,
-                        "id": "component-config-lvgl-file-system-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-3023",
+                        "id": "component-config-lvgl-file-system-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-3026",
                         "title": "File System",
                         "type": "menu"
                     },
@@ -52481,7 +52481,7 @@
                                                         ],
                                                         "depends_on": "LV_USE_PERF_MONITOR && LV_USE_SYSMON",
                                                         "help": null,
-                                                        "id": "component-config-lvgl-debugging-system-monitoring-system-monitor-performance-monitor-performance-monitor-position-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-3222",
+                                                        "id": "component-config-lvgl-debugging-system-monitoring-system-monitor-performance-monitor-performance-monitor-position-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-3225",
                                                         "name": null,
                                                         "title": "Performance monitor position",
                                                         "type": "choice"
@@ -52602,7 +52602,7 @@
                                                         ],
                                                         "depends_on": "LV_USE_MEM_MONITOR && LV_USE_SYSMON",
                                                         "help": null,
-                                                        "id": "component-config-lvgl-debugging-system-monitoring-system-monitor-memory-monitor-memory-monitor-position-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-3261",
+                                                        "id": "component-config-lvgl-debugging-system-monitoring-system-monitor-memory-monitor-memory-monitor-position-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-3264",
                                                         "name": null,
                                                         "title": "Memory monitor position",
                                                         "type": "choice"
@@ -52648,7 +52648,7 @@
                                     }
                                 ],
                                 "depends_on": null,
-                                "id": "component-config-lvgl-debugging-system-monitoring-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-3199",
+                                "id": "component-config-lvgl-debugging-system-monitoring-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-3202",
                                 "title": "System Monitoring",
                                 "type": "menu"
                             },
@@ -52829,13 +52829,13 @@
                                             }
                                         ],
                                         "depends_on": "LV_USE_PROFILER",
-                                        "id": "component-config-lvgl-debugging-profiler-profiled-modules-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-3368",
+                                        "id": "component-config-lvgl-debugging-profiler-profiled-modules-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-3371",
                                         "title": "Profiled modules",
                                         "type": "menu"
                                     }
                                 ],
                                 "depends_on": null,
-                                "id": "component-config-lvgl-debugging-profiler-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-3312",
+                                "id": "component-config-lvgl-debugging-profiler-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-3315",
                                 "title": "Profiler",
                                 "type": "menu"
                             },
@@ -52895,7 +52895,7 @@
                                     }
                                 ],
                                 "depends_on": null,
-                                "id": "component-config-lvgl-debugging-test-utilities-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-3419",
+                                "id": "component-config-lvgl-debugging-test-utilities-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-3422",
                                 "title": "Test Utilities",
                                 "type": "menu"
                             },
@@ -52933,13 +52933,13 @@
                                     }
                                 ],
                                 "depends_on": null,
-                                "id": "component-config-lvgl-debugging-debug-rendering-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-3459",
+                                "id": "component-config-lvgl-debugging-debug-rendering-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-3462",
                                 "title": "Debug Rendering",
                                 "type": "menu"
                             }
                         ],
                         "depends_on": null,
-                        "id": "component-config-lvgl-debugging-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-3198",
+                        "id": "component-config-lvgl-debugging-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-3201",
                         "title": "Debugging",
                         "type": "menu"
                     },
@@ -52988,7 +52988,7 @@
                             }
                         ],
                         "depends_on": null,
-                        "id": "component-config-lvgl-others-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-3478",
+                        "id": "component-config-lvgl-others-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-3481",
                         "title": "Others",
                         "type": "menu"
                     },
@@ -53201,7 +53201,7 @@
                                     }
                                 ],
                                 "depends_on": null,
-                                "id": "component-config-lvgl-build-asserts-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-3584",
+                                "id": "component-config-lvgl-build-asserts-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-3587",
                                 "title": "Asserts",
                                 "type": "menu"
                             },
@@ -53254,7 +53254,7 @@
                                                 ],
                                                 "depends_on": "LV_USE_CHECK_ARG",
                                                 "help": "Controls what is logged when an LV_CHECK_ARG check fails.\nMinimal and Verbose require LV_USE_LOG; selecting either without it\ncauses a compile-time error.",
-                                                "id": "component-config-lvgl-build-argument-checks-runtime-argument-validation-log-behavior-on-lv_check_arg-failure-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-3671",
+                                                "id": "component-config-lvgl-build-argument-checks-runtime-argument-validation-log-behavior-on-lv_check_arg-failure-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-3674",
                                                 "name": null,
                                                 "title": "Log behavior on LV_CHECK_ARG failure",
                                                 "type": "choice"
@@ -53311,13 +53311,13 @@
                                     }
                                 ],
                                 "depends_on": null,
-                                "id": "component-config-lvgl-build-argument-checks-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-3652",
+                                "id": "component-config-lvgl-build-argument-checks-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-3655",
                                 "title": "Argument Checks",
                                 "type": "menu"
                             }
                         ],
                         "depends_on": null,
-                        "id": "component-config-lvgl-build-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-3505",
+                        "id": "component-config-lvgl-build-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-3508",
                         "title": "Build",
                         "type": "menu"
                     },
@@ -53366,7 +53366,7 @@
                             }
                         ],
                         "depends_on": null,
-                        "id": "component-config-lvgl-compiler-settings-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-3728",
+                        "id": "component-config-lvgl-compiler-settings-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-3731",
                         "title": "Compiler Settings",
                         "type": "menu"
                     },
@@ -53384,7 +53384,7 @@
                             }
                         ],
                         "depends_on": null,
-                        "id": "component-config-lvgl-examples-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-3806",
+                        "id": "component-config-lvgl-examples-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-3809",
                         "title": "Examples",
                         "type": "menu"
                     },
@@ -53606,7 +53606,7 @@
                             }
                         ],
                         "depends_on": null,
-                        "id": "component-config-lvgl-demos-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-3812",
+                        "id": "component-config-lvgl-demos-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-managed_components-lvgl__lvgl-Kconfig-3815",
                         "title": "Demos",
                         "type": "menu"
                     }

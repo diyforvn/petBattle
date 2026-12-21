@@ -18,4 +18,6 @@
 namespace lt::hal {
 bool init_display_and_touch();      // LCD + LVGL port + touch XPT2046
 void set_backlight(int percent);
+void init_boot_button();            // nút BOOT (GPIO 0, active LOW)
+bool boot_button_pressed();         // trả true 1 lần mỗi khi nhấn (debounce)
 }

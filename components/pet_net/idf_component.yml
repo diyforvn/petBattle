@@ -1,2 +1,3 @@
 dependencies:
   espressif/esp_websocket_client: "*"
+  espressif/cjson: "^1.7.19"

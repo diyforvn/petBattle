@@ -1,1 +1,1 @@
-idf_component_register(SRCS "net.cc" INCLUDE_DIRS "include" REQUIRES esp_wifi esp_netif esp_event nvs_flash)
+idf_component_register(SRCS "net.cc" "p2p.cc" INCLUDE_DIRS "include" REQUIRES esp_wifi esp_netif esp_event nvs_flash pet_core lwip esp_timer)
