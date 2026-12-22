@@ -624,6 +624,7 @@ void init(const Actions& a, MultiPetSave* mp) {
   lv_obj_add_flag(aura_obj, LV_OBJ_FLAG_HIDDEN);
 
   shadow_obj = box(scr, 118, 158, 84, 18, 0x000000, 95, 9);
+  lv_obj_add_flag(shadow_obj, LV_OBJ_FLAG_HIDDEN);
 
   // Sprite thú / trứng (scale 448 = 1.75x -> 112x112 sắc nét, cân đối!)
   pet_img = lv_image_create(scr);
@@ -789,7 +790,8 @@ void refresh(int64_t now, bool wifi, bool ws, const PetSave& snap) {
   if (!MP && !P) return;
   lvgl_port_lock(0);
   int act_idx = MP ? MP->active_pet : 0;
-  if (MP && act_idx >= 0 && act_idx < kMaxPets) {
+  if (MP) {
+    if (act_idx < 0 || act_idx >= kMaxPets) act_idx = 0;
     P = &MP->pets[act_idx];
     *P = snap;
   } else if (P) {
