@@ -35,6 +35,7 @@ uint32_t g_seed = 0;
 char g_peer_id[32] = "";
 char g_peer_name[24] = "";
 struct sockaddr_in g_peer_addr = {};
+int64_t g_seek_start_ms = 0;
 int64_t g_st_since_ms = 0;
 int64_t g_last_tx_ms = 0;
 int64_t g_last_rx_ms = 0;
@@ -208,7 +209,14 @@ static void handle_packet(const char* raw, const struct sockaddr_in& from) {
   if (id && strcmp(id, net::device_id()) == 0) { cJSON_Delete(m); return; }  // bỏ qua gói broadcast của chính mình
 
   if (!strcmp(t, "seek")) {
-    if (g_st != State::Seeking || !id) { cJSON_Delete(m); return; }
+    if (g_st != State::Seeking || !id) {
+      // Nếu đang Handshake với chính peer này và chưa nhận offer/accept, cho phép gửi lại
+      if (g_st == State::Handshake && g_is_host && id && strcmp(g_peer_id, id) == 0) {
+        send_offer();
+      }
+      cJSON_Delete(m);
+      return;
+    }
     cJSON* pet_j = cJSON_GetObjectItem(m, "pet");
     char* pet_str = pet_j ? cJSON_PrintUnformatted(pet_j) : nullptr;
     BattlePetData pp;
@@ -432,15 +440,22 @@ static void p2p_task(void*) {
 
     int64_t t = now_ms();
     if (g_st == State::Seeking) {
-      if (t - g_st_since_ms > kSeekTimeoutMs) {
+      if (t - g_seek_start_ms > kSeekTimeoutMs) {
         set_state_locked(State::Idle, "Không tìm thấy đối thủ LAN");
       } else if (t - g_last_tx_ms >= 400) {
         g_last_tx_ms = t;
         send_seek_bcast();
       }
     } else if (g_st == State::Handshake) {
-      if (t - g_st_since_ms > 8000) {
-        set_state_locked(State::Idle, "Ghép đấu hết thời gian");
+      if (t - g_st_since_ms > 5000) {
+        if (t - g_seek_start_ms < kSeekTimeoutMs) {
+          g_is_host = false;
+          g_peer_id[0] = 0;
+          g_last_tx_ms = 0;
+          set_state_locked(State::Seeking, "Đang tiếp tục quét đối thủ...");
+        } else {
+          set_state_locked(State::Idle, "Ghép đấu hết thời gian");
+        }
       } else if (t - g_last_tx_ms >= 350) {
         g_last_tx_ms = t;
         if (g_is_host) send_offer(); else send_accept();
@@ -512,8 +527,9 @@ void start_seek(const BattlePetData& my_pet) {
   g_peer_addr = {};
   g_peer_id[0] = 0;
   g_my_rematch = g_peer_rematch = false;
+  g_seek_start_ms = now_ms();
   g_last_tx_ms = 0;
-  set_state_locked(State::Seeking, "Đang dò đối thủ (cả 2 nhấn BOOT)...");
+  set_state_locked(State::Seeking, "Đang tự quét đối thủ LAN...");
   send_seek_bcast();
 }
 

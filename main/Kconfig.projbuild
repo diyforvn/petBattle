@@ -1,46 +1,189 @@
 menu "Linh Thu"
-  config LT_WIFI_SSID
-    string "WiFi SSID"
-    default "myssid"
-  config LT_WIFI_PASS
-    string "WiFi password"
-    default "mypass"
-  config LT_SERVER_URL
-    string "URL server (ws://IP:8080/ws)"
-    default "ws://192.168.1.10:8080/ws"
-  config LT_LCD_ST7789
-    bool "Dùng ST7789 thay vì ILI9341"
-    default n
-  menu "Touch XPT2046 (copy từ sdkconfig của project xiaozhi)"
-    config LT_TOUCH_CS
-      int "CS"
-      default -1
-    config LT_TOUCH_IRQ
-      int "IRQ (-1 = không dùng)"
-      default -1
-    config LT_TOUCH_MISO
-      int "MISO (chia sẻ bus SPI3 với LCD)"
-      default -1
-    config LT_TOUCH_X_MIN
-      int "X min"
-      default 200
-    config LT_TOUCH_X_MAX
-      int "X max"
-      default 3900
-    config LT_TOUCH_Y_MIN
-      int "Y min"
-      default 200
-    config LT_TOUCH_Y_MAX
-      int "Y max"
-      default 3900
-    config LT_TOUCH_SWAP_XY
-      bool "swap XY"
+  menu "Mạng & Server mặc định (có thể đổi qua AP mode)"
+    config LT_WIFI_SSID
+      string "WiFi SSID"
+      default "myssid"
+    config LT_WIFI_PASS
+      string "WiFi password"
+      default "mypass"
+    config LT_SERVER_URL
+      string "URL server (ws://IP:8080/ws)"
+      default "ws://192.168.1.10:8080/ws"
+  endmenu
+
+  menu "Phần cứng & Board (hỗ trợ đa chip ESP32 & LCD)"
+    choice LT_BOARD_SELECT
+      prompt "Chọn loại Board"
+      default LT_BOARD_DIYFOR_XZ_M
+      help
+        Chọn cấu hình board có sẵn hoặc chọn 'Custom' để tự khai báo toàn bộ chân GPIO,
+        driver LCD, độ phân giải, touch và I2S loa cho mọi dòng chip ESP32/S2/S3/C3/C6.
+
+      config LT_BOARD_DIYFOR_XZ_M
+        bool "DIYFOR XZ_M (ESP32-S3, ILI9341/ST7789 320x240, I2S)"
+      config LT_BOARD_CYD_2432S028
+        bool "CYD ESP32-2432S028 (ESP32, ILI9341 320x240, XPT2046)"
+      config LT_BOARD_ST7789_240X240
+        bool "Generic ST7789 240x240 vuông (1.3\"/1.54\")"
+      config LT_BOARD_ST7789_240X280
+        bool "Generic ST7789 240x280 (1.69\")"
+      config LT_BOARD_ST7789_240X320
+        bool "Generic ST7789 240x320 dọc (2.0\"/2.4\"/2.8\")"
+      config LT_BOARD_ST7789_320X170
+        bool "Generic ST7789 320x170 ngang (1.9\")"
+      config LT_BOARD_CUSTOM
+        bool "Custom (tự cấu hình hoàn toàn trong menuconfig)"
+    endchoice
+
+    # Tùy chọn nhanh tương thích ngược cho DIYFOR XZ_M
+    config LT_LCD_ST7789
+      bool "Dùng ST7789 thay vì ILI9341"
+      default n
+      depends on LT_BOARD_DIYFOR_XZ_M || LT_BOARD_CUSTOM
+
+    config LT_LCD_W
+      int "Chiều rộng LCD (px)"
+      default 320
+      range 128 800
+      depends on LT_BOARD_CUSTOM
+
+    config LT_LCD_H
+      int "Chiều cao LCD (px)"
+      default 240
+      range 128 800
+      depends on LT_BOARD_CUSTOM
+
+    config LT_LCD_OFFSET_X
+      int "LCD offset X (gap)"
+      default 0
+      depends on LT_BOARD_CUSTOM
+
+    config LT_LCD_OFFSET_Y
+      int "LCD offset Y (gap)"
+      default 0
+      depends on LT_BOARD_CUSTOM
+
+    config LT_LCD_INVERT
+      bool "Đảo màu LCD (invert color)"
+      default n
+      depends on LT_BOARD_CUSTOM
+
+    config LT_LCD_SWAP_XY
+      bool "LCD swap XY (ngang/dọc)"
       default y
-    config LT_TOUCH_MIRROR_X
-      bool "mirror X"
+      depends on LT_BOARD_CUSTOM
+
+    config LT_LCD_MIRROR_X
+      bool "LCD mirror X"
+      default n
+      depends on LT_BOARD_CUSTOM
+
+    config LT_LCD_MIRROR_Y
+      bool "LCD mirror Y"
+      default n
+      depends on LT_BOARD_CUSTOM
+
+    config LT_LCD_RGB_BGR
+      bool "Thứ tự màu BGR (tắt = RGB)"
       default y
-    config LT_TOUCH_MIRROR_Y
-      bool "mirror Y"
-      default y
+      depends on LT_BOARD_CUSTOM
+
+    config LT_LCD_USE_SPI3
+      bool "Dùng SPI3_HOST (chỉ ESP32/S2/S3; tắt = SPI2_HOST cho C3/C6)"
+      default n
+      depends on LT_BOARD_CUSTOM
+
+    config LT_LCD_PCLK_MHZ
+      int "Tần số SPI LCD (MHz)"
+      default 40
+      range 4 80
+      depends on LT_BOARD_CUSTOM
+
+    menu "Chân GPIO LCD (Custom)"
+      depends on LT_BOARD_CUSTOM
+      config LT_LCD_MOSI
+        int "MOSI"
+        default 18
+      config LT_LCD_CLK
+        int "CLK / SCK"
+        default 17
+      config LT_LCD_CS
+        int "CS (-1 = nối cứng GND)"
+        default 10
+      config LT_LCD_DC
+        int "DC"
+        default 3
+      config LT_LCD_RST
+        int "RST (-1 = không dùng)"
+        default 46
+      config LT_LCD_BL
+        int "Backlight BL (-1 = không dùng)"
+        default 16
+      config LT_LCD_BL_ACTIVE_LOW
+        bool "Backlight active LOW"
+        default n
+    endmenu
+
+    menu "Âm thanh I2S (Custom)"
+      depends on LT_BOARD_CUSTOM
+      config LT_I2S_ENABLED
+        bool "Bật loa I2S"
+        default y
+      config LT_I2S_BCLK
+        int "BCLK"
+        default 11
+      config LT_I2S_WS
+        int "WS / LRCK"
+        default 12
+      config LT_I2S_DOUT
+        int "DOUT (ra loa)"
+        default 13
+      config LT_I2S_DIN
+        int "DIN (mic, -1 nếu không dùng)"
+        default -1
+    endmenu
+
+    menu "Nút bấm & LED (Custom)"
+      depends on LT_BOARD_CUSTOM
+      config LT_BOOT_BTN
+        int "Nút tùy chọn (vd GPIO 0, -1 = không dùng)"
+        default -1
+      config LT_LED_PIN
+        int "LED trạng thái (-1 = không dùng)"
+        default -1
+    endmenu
+
+    menu "Touch XPT2046 (để CS = -1 nếu board không có cảm ứng)"
+      config LT_TOUCH_CS
+        int "CS"
+        default -1
+      config LT_TOUCH_IRQ
+        int "IRQ (-1 = không dùng)"
+        default -1
+      config LT_TOUCH_MISO
+        int "MISO (chia sẻ bus SPI với LCD)"
+        default -1
+      config LT_TOUCH_X_MIN
+        int "X min"
+        default 200
+      config LT_TOUCH_X_MAX
+        int "X max"
+        default 3900
+      config LT_TOUCH_Y_MIN
+        int "Y min"
+        default 200
+      config LT_TOUCH_Y_MAX
+        int "Y max"
+        default 3900
+      config LT_TOUCH_SWAP_XY
+        bool "swap XY"
+        default y
+      config LT_TOUCH_MIRROR_X
+        bool "mirror X"
+        default y
+      config LT_TOUCH_MIRROR_Y
+        bool "mirror Y"
+        default y
+    endmenu
   endmenu
 endmenu

@@ -1,7 +1,9 @@
-// Giao diện LVGL 9 cho LCD 320x240. Mọi hàm public tự giữ lvgl_port_lock.
+// Giao diện LVGL 9 tự thích ứng mọi kích cỡ LCD (lấy W/H từ lt::hal::screen_w/h). Mọi hàm public tự giữ lvgl_port_lock.
 #include "ui.h"
 #include "assets.h"
 #include "audio.h"
+#include "board.h"
+#include "skill_fx.h"
 #include "pet_core.h"
 #include <cJSON.h>
 #include <deque>
@@ -45,9 +47,48 @@ static int cur_phase = -1;
 static int cur_active_idx = -99;
 static int64_t g_action_anim_until_ms = 0;
 static char g_action_pose[16] = "";
+static int g_W = 320, g_H = 240;
+static int g_hud_h = 38, g_menu_h = 48, g_stage_h = 154;
+static int g_pet_scale = 448, g_egg_scale = 384;
 static int g_base_pet_x = 104, g_base_pet_y = 56;
+static int g_egg_x = 112, g_egg_y = 54;
 static int g_blink_tick = 0;
 static bool g_picking_for_rematch = false;
+
+static inline int clamp_ui(int v, int lo, int hi) { return v < lo ? lo : v > hi ? hi : v; }
+static inline int sx(int v) { return v * g_W / 320; }
+static inline int sy(int v) { return v * g_H / 240; }
+
+static void update_layout_metrics() {
+  g_W = hal::screen_w() > 0 ? hal::screen_w() : 320;
+  g_H = hal::screen_h() > 0 ? hal::screen_h() : 240;
+  g_hud_h = clamp_ui(sy(38), 30, 46);
+  g_menu_h = clamp_ui(sy(48), 36, 56);
+  g_stage_h = g_H - g_hud_h - g_menu_h;
+  if (g_stage_h < 80) g_stage_h = 80;
+
+  int max_pet_px = (g_W * 48) / 100;
+  int by_stage = (g_stage_h * 74) / 100;
+  int pet_px = clamp_ui(by_stage < max_pet_px ? by_stage : max_pet_px, 64, 148);
+  g_pet_scale = pet_px * 256 / 64;
+
+  int egg_px = clamp_ui(pet_px * 84 / 100, 56, 128);
+  g_egg_scale = egg_px * 256 / 64;
+
+  g_base_pet_x = (g_W - pet_px) / 2;
+  g_base_pet_y = g_hud_h + (g_stage_h - pet_px) / 2 - clamp_ui(sy(4), 0, 8);
+  g_egg_x = (g_W - egg_px) / 2;
+  g_egg_y = g_hud_h + clamp_ui((g_stage_h - 38 - egg_px) / 2, 2, 20);
+}
+
+static void fit_bg_image(lv_obj_t* img) {
+  if (!img) return;
+  lv_obj_set_pos(img, 0, 0);
+  lv_obj_set_size(img, g_W, g_H);
+  lv_image_set_pivot(img, 0, 0);
+  lv_image_set_scale_x(img, (uint32_t)(g_W * 256 / 320));
+  lv_image_set_scale_y(img, (uint32_t)(g_H * 256 / 240));
+}
 
 // Battle widgets
 struct Battle {
@@ -56,8 +97,11 @@ struct Battle {
   bool is_p2p = false;
   int id = 0, side = 0;
   int species[2] = {1, 1}, max_hp[2] = {100, 100}, cur_hp[2] = {100, 100};
+  int arena_h = 154, console_h = 86;
+  int spr_scale[2] = {384, 352};
+  int spr_px[2] = {96, 88};
   int base_x[2] = {28, 200}, base_y[2] = {58, 16};
-  lv_obj_t *root = nullptr, *shadow[2] = {}, *img[2] = {};
+  lv_obj_t *root = nullptr, *fx_layer = nullptr, *shadow[2] = {}, *img[2] = {};
   lv_obj_t *hud[2] = {}, *hp[2] = {}, *hp_txt[2] = {}, *nm[2] = {}, *st[2] = {};
   lv_obj_t *console = nullptr, *log = nullptr, *skills[4] = {}, *flt[2] = {};
   lv_obj_t *end_box = nullptr, *peer_note = nullptr;
@@ -150,13 +194,13 @@ static void close_overlay() {
 
 static lv_obj_t* open_overlay() {
   close_overlay();
-  ovl = box(scr, 0, 0, 320, 240, 0x120c26, 238, 0);
+  ovl = box(scr, 0, 0, g_W, g_H, 0x120c26, 238, 0);
   lv_obj_add_flag(ovl, LV_OBJ_FLAG_CLICKABLE);
   return ovl;
 }
 
 static lv_obj_t* back_btn(lv_obj_t* o) {
-  return button(o, 258, 5, 56, 24, "Đóng", [](lv_event_t*) {
+  return button(o, g_W - 60, 4, 54, 24, "Đóng", [](lv_event_t*) {
     audio::play(audio::Sfx::Tap);
     close_overlay();
   }, nullptr, 0x9c2d4a, 0xe87a98);
@@ -260,54 +304,60 @@ static void show_fx_float(const char* txt, uint32_t col, int x = 148, int y = 66
 // ---------- AP Mode UI ----------
 void show_ap_mode() {
   lvgl_port_lock(0);
+  update_layout_metrics();
   lv_obj_t* screen = lv_screen_active();
   lv_obj_clean(screen);
   lv_obj_set_style_bg_color(screen, lv_color_hex(0x120c26), 0);
   lv_obj_set_style_bg_opa(screen, LV_OPA_COVER, 0);
 
-  lv_obj_t* card = box(screen, 16, 14, 288, 212, 0x1f1542, LV_OPA_COVER, 12);
+  int cw = g_W - 16, ch = g_H - 16;
+  lv_obj_t* card = box(screen, 8, 8, cw, ch, 0x1f1542, LV_OPA_COVER, 12);
   lv_obj_set_style_border_width(card, 2, 0);
   lv_obj_set_style_border_color(card, lv_color_hex(0xffd86a), 0);
 
-  lv_obj_t* t = label(card, 0, 14, "CHẾ ĐỘ CẤU HÌNH WiFi", 0xffd86a);
-  lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 14);
-  lv_obj_t* i1 = label(card, 0, 48, "1. Kết nối WiFi:", 0xc9bff0);
-  lv_obj_align(i1, LV_ALIGN_TOP_MID, 0, 48);
-  lv_obj_t* s = label(card, 0, 70, "LinhThu_Config", 0xffffff);
-  lv_obj_align(s, LV_ALIGN_TOP_MID, 0, 70);
-  lv_obj_t* p = label(card, 0, 94, "Mật khẩu: linhthu123", 0xc9bff0);
-  lv_obj_align(p, LV_ALIGN_TOP_MID, 0, 94);
-  lv_obj_t* i2 = label(card, 0, 128, "2. Mở trình duyệt:", 0xc9bff0);
-  lv_obj_align(i2, LV_ALIGN_TOP_MID, 0, 128);
-  lv_obj_t* u = label(card, 0, 150, "http://192.168.4.1", 0x6ee7a0);
-  lv_obj_align(u, LV_ALIGN_TOP_MID, 0, 150);
-  lv_obj_t* m = label(card, 0, 180, "Lưu xong máy sẽ tự khởi động lại", 0x9a8fc8);
-  lv_obj_align(m, LV_ALIGN_TOP_MID, 0, 180);
+  auto line = [&](int pct_y, const char* txt, uint32_t col) {
+    lv_obj_t* l = label(card, 0, 0, txt, col);
+    lv_obj_align(l, LV_ALIGN_TOP_MID, 0, ch * pct_y / 100);
+  };
+  line(5,  "CẤU HÌNH WiFi", 0xffd86a);
+  line(21, "1. Kết nối WiFi:", 0xc9bff0);
+  line(33, "LinhThu_Config", 0xffffff);
+  line(45, "MK: linhthu123", 0xc9bff0);
+  line(60, "2. Mở trình duyệt:", 0xc9bff0);
+  line(72, "http://192.168.4.1", 0x6ee7a0);
+  line(85, "Lưu xong máy tự khởi động lại", 0x9a8fc8);
   lvgl_port_unlock();
 }
 
 // ---------- Mini-game huấn luyện ----------
-struct Mini { int kind, idx; lv_obj_t* mark; int pos = 0, dir = 5; lv_timer_t* t = nullptr; };
+struct Mini { int kind, idx; lv_obj_t* mark; int pos = 0, dir = 5, bar_w = 260; lv_timer_t* t = nullptr; };
 static Mini* mini = nullptr;
 
 static void minigame(int kind, int idx) {
   lv_obj_t* o = open_overlay();
-  lv_obj_t* hdr = label(o, 0, 42, "Chạm khi vạch vào vùng XANH!", 0xffd86a);
-  lv_obj_align(hdr, LV_ALIGN_TOP_MID, 0, 42);
-  lv_obj_t* bar = box(o, 30, 108, 260, 24, 0x3a2a70, LV_OPA_COVER, 6);
-  box(bar, 75, 0, 110, 24, 0xc9a23a, LV_OPA_COVER, 4);
-  box(bar, 110, 0, 40, 24, 0x4cc45a, LV_OPA_COVER, 2);
-  mini = new Mini{kind, idx, box(bar, 0, -5, 6, 34, 0xffffff, LV_OPA_COVER, 3)};
+  lv_obj_t* hdr = label(o, 0, 0, "Chạm khi vạch vào vùng XANH!", 0xffd86a);
+  lv_obj_align(hdr, LV_ALIGN_TOP_MID, 0, g_H * 18 / 100);
+  int bw = clamp_ui(g_W - 40, 160, 320);
+  lv_obj_t* bar = box(o, (g_W - bw) / 2, g_H * 45 / 100, bw, 24, 0x3a2a70, LV_OPA_COVER, 6);
+  int y_x = bw * 29 / 100, y_w = bw * 42 / 100;
+  int g_x = bw * 42 / 100, g_w = bw * 16 / 100;
+  box(bar, y_x, 0, y_w, 24, 0xc9a23a, LV_OPA_COVER, 4);
+  box(bar, g_x, 0, g_w, 24, 0x4cc45a, LV_OPA_COVER, 2);
+  int step = clamp_ui(bw / 52, 3, 7);
+  mini = new Mini{kind, idx, box(bar, 0, -5, 6, 34, 0xffffff, LV_OPA_COVER, 3), 0, step, bw};
   mini->t = lv_timer_create([](lv_timer_t*) {
     if (!mini) return;
     mini->pos += mini->dir;
-    if (mini->pos <= 0 || mini->pos >= 254) mini->dir = -mini->dir;
+    if (mini->pos <= 0 || mini->pos >= mini->bar_w - 6) mini->dir = -mini->dir;
     lv_obj_set_x(mini->mark, mini->pos);
   }, 16, nullptr);
   lv_obj_add_event_cb(o, [](lv_event_t*) {
     if (!mini) return;
+    int bw_now = mini->bar_w;
     int c = mini->pos + 3;
-    int mult = (c >= 110 && c <= 150) ? 150 : (c >= 75 && c <= 185) ? 110 : 80;
+    int g1 = bw_now * 42 / 100, g2 = g1 + bw_now * 16 / 100;
+    int y1 = bw_now * 29 / 100, y2 = y1 + bw_now * 42 / 100;
+    int mult = (c >= g1 && c <= g2) ? 150 : (c >= y1 && c <= y2) ? 110 : 80;
     Mini m = *mini;
     lv_timer_delete(mini->t);
     delete mini;
@@ -320,23 +370,30 @@ static void minigame(int kind, int idx) {
 static void train_menu() {
   audio::play(audio::Sfx::Tap);
   lv_obj_t* o = open_overlay();
-  label(o, 10, 8, "Huấn luyện", 0xffd86a);
+  label(o, 8, 8, "Huấn luyện", 0xffd86a);
   back_btn(o);
   static const char* st[6] = {"Sinh lực", "Mãnh lực", "Giáp thạch", "Linh lực", "Kháng ma", "Tốc phong"};
+  int gap = 4;
+  int st_w = (g_W - 12 - gap * 2) / 3;
+  int st_h = clamp_ui((g_H - 96) / 4, 24, 38);
+  int y0 = 34;
   for (int i = 0; i < 6; i++) {
-    button(o, 8 + (i % 3) * 104, 40 + (i / 3) * 40, 100, 34, st[i], [](lv_event_t* e) {
+    button(o, 6 + (i % 3) * (st_w + gap), y0 + (i / 3) * (st_h + gap), st_w, st_h, st[i], [](lv_event_t* e) {
       minigame(0, (int)(intptr_t)lv_event_get_user_data(e));
     }, (void*)(intptr_t)i, 0x3b2a7d, 0x7e66d4);
   }
-  label(o, 10, 126, "Luyện kỹ năng:", 0xffd86a);
+  int sk_lbl_y = y0 + 2 * (st_h + gap) + 4;
+  label(o, 8, sk_lbl_y, "Luyện kỹ năng:", 0xffd86a);
   const PetSave* active = active_ptr();
   if (active && active->phase == PH_PET) {
+    int sk_w = (g_W - 12 - gap) / 2;
+    int sk_y0 = sk_lbl_y + 20;
     for (int i = 0; i < active->nslots; i++) {
       const SkillDef* s = skill_def(active->slots[i].id);
       if (!s) continue;
       char t[48];
       snprintf(t, sizeof t, "%s Lv%d", s->name, active->slots[i].m);
-      button(o, 8 + (i % 2) * 156, 150 + (i / 2) * 40, 150, 34, t, [](lv_event_t* e) {
+      button(o, 6 + (i % 2) * (sk_w + gap), sk_y0 + (i / 2) * (st_h + gap), sk_w, st_h, t, [](lv_event_t* e) {
         minigame(1, (int)(intptr_t)lv_event_get_user_data(e));
       }, (void*)(intptr_t)i, 0x245d8c, 0x5ab0f0);
     }
@@ -350,8 +407,13 @@ static void item_menu() {
   uint32_t coins = MP ? MP->coins : (active ? active->coins : 0);
   char t[56];
   snprintf(t, sizeof t, "Vật phẩm · %u TQ", (unsigned)coins);
-  label(o, 10, 8, t, 0xffd86a);
+  label(o, 8, 8, t, 0xffd86a);
   back_btn(o);
+  int rows = (kItemCount + 1) / 2;
+  int iw = (g_W - 12) / 2;
+  int avail_h = g_H - 36;
+  int step_y = clamp_ui(avail_h / rows, 19, 32);
+  int ih = step_y - 3;
   for (int i = 1; i <= kItemCount; i++) {
     const ItemDef* d = item_def(i);
     if (!d) continue;
@@ -359,7 +421,7 @@ static void item_menu() {
     char b[56];
     if (cnt > 0) snprintf(b, sizeof b, "%s x%d", d->name, cnt);
     else snprintf(b, sizeof b, "%s %dđ", d->name, d->price);
-    button(o, 4 + ((i - 1) % 2) * 158, 36 + ((i - 1) / 2) * 29, 154, 25, b, [](lv_event_t* e) {
+    button(o, 4 + ((i - 1) % 2) * (iw + 4), 34 + ((i - 1) / 2) * step_y, iw, ih, b, [](lv_event_t* e) {
       int id = (int)(intptr_t)lv_event_get_user_data(e);
       uint8_t have = MP ? MP->inv[id] : (P ? P->inv[id] : 0);
       if (!have) {
@@ -375,20 +437,25 @@ static void item_menu() {
 static void battle_menu() {
   audio::play(audio::Sfx::Tap);
   lv_obj_t* o = open_overlay();
-  label(o, 10, 8, "Đấu trường", 0xffd86a);
+  label(o, 8, 8, "Đấu trường", 0xffd86a);
   back_btn(o);
 
-  button(o, 26, 48, 268, 46, "Đấu P2P LAN (2 máy nhấn BOOT)", [](lv_event_t*) {
+  int bw = g_W - 32;
+  int bh = clamp_ui((g_H - 64) / 3, 30, 50);
+  int gap = clamp_ui((g_H - 44 - bh * 3) / 2, 6, 16);
+  int y0 = 38;
+
+  button(o, 16, y0, bw, bh, "Đấu P2P LAN (Tự quét & ghép)", [](lv_event_t*) {
     close_overlay();
     if (A.battle) A.battle("p2p");
   }, nullptr, 0x1c7a5c, 0x52e0a8);
 
-  button(o, 26, 106, 268, 46, "Đấu PvP qua Server Local", [](lv_event_t*) {
+  button(o, 16, y0 + bh + gap, bw, bh, "Đấu PvP qua Server Local", [](lv_event_t*) {
     close_overlay();
     if (A.battle) A.battle("pvp");
   }, nullptr, 0xb87616, 0xffd86a);
 
-  button(o, 26, 164, 268, 46, "Tập luyện với Bot (Server)", [](lv_event_t*) {
+  button(o, 16, y0 + 2 * (bh + gap), bw, bh, "Tập luyện với Bot (Server)", [](lv_event_t*) {
     close_overlay();
     if (A.battle) A.battle("training");
   }, nullptr, 0x3b2a7d, 0x8d72e8);
@@ -397,22 +464,29 @@ static void battle_menu() {
 // ---------- Menu chọn trứng ----------
 static void choose_egg() {
   lv_obj_t* o = open_overlay();
-  label(o, 10, 8, "Chọn hệ trứng để ấp", 0xffd86a);
+  label(o, 8, 8, "Chọn hệ trứng để ấp", 0xffd86a);
   back_btn(o);
   static const char* eg[6] = {"egg_fire_idle", "egg_water_idle", "egg_wood_idle", "egg_electric_idle", "egg_earth_idle", "egg_wind_idle"};
+  int cols = (g_W >= g_H) ? 3 : 2;
+  int rows = (6 + cols - 1) / cols;
+  int gap = 6;
+  int cw = (g_W - 12 - gap * (cols - 1)) / cols;
+  int ch = (g_H - 42 - gap * (rows - 1)) / rows;
+  int sc = clamp_ui((ch - 26) * 256 / 64, 144, 280);
   for (int i = 0; i < 6; i++) {
-    lv_obj_t* b = box(o, 8 + (i % 3) * 104, 42 + (i / 3) * 94, 98, 86, 0x26194d, LV_OPA_COVER, 8);
+    int col = i % cols, row = i / cols;
+    lv_obj_t* b = box(o, 6 + col * (cw + gap), 36 + row * (ch + gap), cw, ch, 0x26194d, LV_OPA_COVER, 8);
     lv_obj_set_style_border_width(b, 2, 0);
     lv_obj_set_style_border_color(b, lv_color_hex(kTypeColors[i]), 0);
     lv_obj_add_flag(b, LV_OBJ_FLAG_CLICKABLE);
     if (const lv_image_dsc_t* d = assets::get(eg[i])) {
       lv_obj_t* im = lv_image_create(b);
       lv_image_set_src(im, d);
-      lv_image_set_scale(im, 256);
+      lv_image_set_scale(im, sc);
       lv_obj_align(im, LV_ALIGN_TOP_MID, 0, 2);
     }
-    lv_obj_t* nm = label(b, 0, 62, kLineNames[i], 0xffffff);
-    lv_obj_align(nm, LV_ALIGN_BOTTOM_MID, 0, -4);
+    lv_obj_t* nm = label(b, 0, 0, kLineNames[i], 0xffffff);
+    lv_obj_align(nm, LV_ALIGN_BOTTOM_MID, 0, -2);
     lv_obj_add_event_cb(b, [](lv_event_t* e) {
       int t = (int)(intptr_t)lv_event_get_user_data(e);
       audio::play(audio::Sfx::EggTap);
@@ -426,13 +500,19 @@ static void choose_egg() {
 static void select_pet_menu_locked() {
   if (!MP) return;
   lv_obj_t* o = open_overlay();
-  label(o, 10, 8, g_picking_for_rematch ? "Chọn thú ra đấu lại" : "Bộ sưu tập Linh Thú", 0xffd86a);
+  label(o, 8, 8, g_picking_for_rematch ? "Chọn thú ra đấu lại" : "Bộ sưu tập Linh Thú", 0xffd86a);
   back_btn(o);
+  int cols = (g_W >= g_H) ? 3 : 2;
+  int rows = (kMaxPets + cols - 1) / cols;
+  int gap = 6;
+  int cw = (g_W - 12 - gap * (cols - 1)) / cols;
+  int ch = (g_H - 42 - gap * (rows - 1)) / rows;
+  int sc = clamp_ui((ch - 26) * 256 / 64, 144, 256);
   for (int i = 0; i < kMaxPets; i++) {
     const PetSave& pet = MP->pets[i];
-    int row = i / 3, col = i % 3;
+    int row = i / cols, col = i % cols;
     uint32_t border = (MP->active_pet == i) ? 0xffd86a : (pet.rarity >= 2 ? 0x6ee7ff : 0x504096);
-    lv_obj_t* b = box(o, 8 + col * 104, 40 + row * 94, 98, 86, pet.phase == PH_NONE ? 0x1b1236 : 0x2a1d5c, LV_OPA_COVER, 8);
+    lv_obj_t* b = box(o, 6 + col * (cw + gap), 36 + row * (ch + gap), cw, ch, pet.phase == PH_NONE ? 0x1b1236 : 0x2a1d5c, LV_OPA_COVER, 8);
     lv_obj_set_style_border_width(b, 2, 0);
     lv_obj_set_style_border_color(b, lv_color_hex(border), 0);
     lv_obj_add_flag(b, LV_OBJ_FLAG_CLICKABLE);
@@ -442,26 +522,26 @@ static void select_pet_menu_locked() {
       if (const lv_image_dsc_t* d = assets::get(eg[pet.egg_type % 6])) {
         lv_obj_t* im = lv_image_create(b);
         lv_image_set_src(im, d);
-        lv_image_set_scale(im, 224);
+        lv_image_set_scale(im, sc);
         lv_obj_align(im, LV_ALIGN_TOP_MID, 0, 2);
       }
-      lv_obj_t* l = label(b, 0, 62, "Trứng", 0xffd86a);
-      lv_obj_align(l, LV_ALIGN_BOTTOM_MID, 0, -4);
+      lv_obj_t* l = label(b, 0, 0, "Trứng", 0xffd86a);
+      lv_obj_align(l, LV_ALIGN_BOTTOM_MID, 0, -2);
     } else if (pet.phase == PH_PET) {
       lv_obj_t* im = lv_image_create(b);
-      set_pose(im, pet.species, pet.sleeping ? "sleep" : "idle0", 224);
+      set_pose(im, pet.species, pet.sleeping ? "sleep" : "idle0", sc);
       lv_obj_align(im, LV_ALIGN_TOP_MID, 0, 2);
       char nm[32];
       snprintf(nm, sizeof nm, "%s Lv%d", pet.name, pet.lvl);
-      lv_obj_t* l = label(b, 0, 62, nm, pet.rarity >= 2 ? 0xffd86a : 0xffffff);
-      lv_obj_align(l, LV_ALIGN_BOTTOM_MID, 0, -4);
+      lv_obj_t* l = label(b, 0, 0, nm, pet.rarity >= 2 ? 0xffd86a : 0xffffff);
+      lv_obj_align(l, LV_ALIGN_BOTTOM_MID, 0, -2);
     } else {
       lv_obj_t* l = label(b, 0, 0, "+ Ấp trứng", 0x9a8fc8);
       lv_obj_center(l);
     }
 
     if (MP->active_pet == i) {
-      box(b, 82, 4, 10, 10, 0xffd86a, LV_OPA_COVER, 5);
+      box(b, cw - 14, 4, 10, 10, 0xffd86a, LV_OPA_COVER, 5);
     }
     lv_obj_add_event_cb(b, [](lv_event_t* e) {
       int idx = (int)(intptr_t)lv_event_get_user_data(e);
@@ -500,39 +580,43 @@ void show_hatch_result(const PetSave& p) {
   lvgl_port_lock(0);
   lv_obj_t* o = open_overlay();
   uint32_t rc = (p.rarity >= 3) ? 0x6ee7ff : (p.rarity == 2) ? 0xffd86a : (p.rarity == 1) ? 0x6ee7a0 : 0xd0d0e0;
-  lv_obj_t* card = box(o, 14, 14, 292, 212, 0x1e1442, LV_OPA_COVER, 12);
+  int cw = g_W - 20, ch = g_H - 18;
+  lv_obj_t* card = box(o, 10, 9, cw, ch, 0x1e1442, LV_OPA_COVER, 12);
   lv_obj_set_style_border_width(card, 3, 0);
   lv_obj_set_style_border_color(card, lv_color_hex(rc), 0);
 
   char title[64];
   snprintf(title, sizeof title, "%s%s NỞ RỒI!", p.rarity >= 2 ? "[*] " : "", p.name);
-  lv_obj_t* tl = label(card, 0, 8, title, rc);
-  lv_obj_align(tl, LV_ALIGN_TOP_MID, 0, 8);
+  lv_obj_t* tl = label(card, 0, 0, title, rc);
+  lv_obj_align(tl, LV_ALIGN_TOP_MID, 0, 6);
 
   char rar[48];
   snprintf(rar, sizeof rar, "Phẩm chất: %s (IV %d/90)", rarity_name(p.rarity), iv_sum(p));
-  lv_obj_t* rl = label(card, 0, 28, rar, rc);
-  lv_obj_align(rl, LV_ALIGN_TOP_MID, 0, 28);
+  lv_obj_t* rl = label(card, 0, 0, rar, rc);
+  lv_obj_align(rl, LV_ALIGN_TOP_MID, 0, 24);
 
+  int spr_sc = clamp_ui(ch * 35 / 100 * 256 / 64, 192, 320);
   lv_obj_t* im = lv_image_create(card);
-  set_pose(im, p.species, "win", 320);
-  lv_obj_set_pos(im, 14, 54);
-  anim_hop(im, 54, 10, 380);
+  set_pose(im, p.species, "win", spr_sc);
+  lv_obj_set_pos(im, 8, 44);
+  anim_hop(im, 44, 8, 380);
 
   static const char* sn[6] = {"HP", "ATK", "DEF", "MAG", "RES", "SPD"};
   int st[6]; calc_stats(p, st);
+  int stat_x = cw >= 260 ? 96 : 82;
+  int col_w = (cw - stat_x - 8) / 2;
   for (int i = 0; i < 6; i++) {
     int col = i / 3, row = i % 3;
     char b[32];
-    snprintf(b, sizeof b, "%s:%d (%+d)", sn[i], st[i], (int)p.iv[i]);
+    snprintf(b, sizeof b, "%s:%d", sn[i], st[i]);
     uint32_t c = (p.iv[i] >= 12) ? 0x6ee7a0 : (p.iv[i] <= 4) ? 0xff8080 : 0xffffff;
-    label(card, 112 + col * 92, 62 + row * 24, b, c);
+    label(card, stat_x + col * col_w, 50 + row * clamp_ui(ch / 9, 18, 24), b, c);
   }
-  const char* note = (p.rarity >= 2) ? "Thú Đặc Biệt! Chỉ số nổi bật!" : (iv_sum(p) < 30 ? "Chỉ số thấp — hãy chăm luyện tập!" : "Sẵn sàng phiêu lưu!");
-  lv_obj_t* nl = label(card, 0, 144, note, 0xc9bff0);
-  lv_obj_align(nl, LV_ALIGN_TOP_MID, 0, 144);
+  const char* note = (p.rarity >= 2) ? "Thú Đặc Biệt!" : (iv_sum(p) < 30 ? "Hãy chăm luyện tập!" : "Sẵn sàng phiêu lưu!");
+  lv_obj_t* nl = label(card, 0, 0, note, 0xc9bff0);
+  lv_obj_align(nl, LV_ALIGN_BOTTOM_MID, 0, -40);
 
-  button(card, 86, 170, 120, 30, "Nuôi ngay!", [](lv_event_t*) {
+  button(card, (cw - 116) / 2, ch - 36, 116, 28, "Nuôi ngay!", [](lv_event_t*) {
     audio::play(audio::Sfx::Happy);
     close_overlay();
   }, nullptr, 0x247a49, 0x6ee7a0);
@@ -544,7 +628,7 @@ void show_hatch_result(const PetSave& p) {
   lvgl_port_unlock();
 }
 
-// ---------- Màn hình dò đối thủ P2P LAN ----------
+// ---------- Màn hình tự quét đối thủ P2P LAN (không cần nút BOOT) ----------
 void show_p2p_overlay(bool visible, const char* msg) {
   lvgl_port_lock(0);
   if (!visible) {
@@ -553,24 +637,26 @@ void show_p2p_overlay(bool visible, const char* msg) {
     lvgl_port_unlock();
     return;
   }
+  int cy_ring = g_H * 41 / 100;
   if (!p2p_ovl) {
-    p2p_ovl = box(scr, 0, 0, 320, 240, 0x0e1828, 242, 0);
+    p2p_ovl = box(scr, 0, 0, g_W, g_H, 0x0e1828, 242, 0);
     lv_obj_add_flag(p2p_ovl, LV_OBJ_FLAG_CLICKABLE);
-    lv_obj_t* t = label(p2p_ovl, 0, 18, "GHÉP ĐẤU P2P (LAN)", 0x52e0a8);
-    lv_obj_align(t, LV_ALIGN_TOP_MID, 0, 18);
+    lv_obj_t* t = label(p2p_ovl, 0, 0, "GHÉP ĐẤU P2P (LAN)", 0x52e0a8);
+    lv_obj_align(t, LV_ALIGN_TOP_MID, 0, clamp_ui(sy(14), 6, 22));
 
-    p2p_ring = box(p2p_ovl, 120, 58, 80, 80, 0x1c7a5c, 120, 40);
+    int r0 = clamp_ui(sy(72), 48, 86);
+    p2p_ring = box(p2p_ovl, g_W / 2 - r0 / 2, cy_ring - r0 / 2, r0, r0, 0x1c7a5c, 120, r0 / 2);
     lv_obj_set_style_border_width(p2p_ring, 3, 0);
     lv_obj_set_style_border_color(p2p_ring, lv_color_hex(0x52e0a8), 0);
-    lv_obj_t* dot = box(p2p_ring, 30, 30, 20, 20, 0xffd86a, LV_OPA_COVER, 10);
+    lv_obj_t* dot = box(p2p_ring, r0 / 2 - 9, r0 / 2 - 9, 18, 18, 0xffd86a, LV_OPA_COVER, 9);
     (void)dot;
 
-    p2p_lbl = label(p2p_ovl, 0, 152, msg ? msg : "Đang dò đối thủ...", 0xffffff);
-    lv_obj_align(p2p_lbl, LV_ALIGN_TOP_MID, 0, 152);
-    lv_obj_t* sub = label(p2p_ovl, 0, 174, "Cả 2 board cùng nhấn nút BOOT", 0x9bd8c8);
-    lv_obj_align(sub, LV_ALIGN_TOP_MID, 0, 174);
+    p2p_lbl = label(p2p_ovl, 0, 0, msg ? msg : "Đang tự quét đối thủ...", 0xffffff);
+    lv_obj_align(p2p_lbl, LV_ALIGN_TOP_MID, 0, g_H * 64 / 100);
+    lv_obj_t* sub = label(p2p_ovl, 0, 0, "2 máy cùng chọn Đấu P2P LAN", 0x9bd8c8);
+    lv_obj_align(sub, LV_ALIGN_TOP_MID, 0, g_H * 73 / 100);
 
-    button(p2p_ovl, 108, 198, 104, 30, "Hủy tìm", [](lv_event_t*) {
+    button(p2p_ovl, (g_W - 104) / 2, g_H - 36, 104, 28, "Hủy tìm", [](lv_event_t*) {
       audio::play(audio::Sfx::Tap);
       if (A.p2p_cancel) A.p2p_cancel();
     }, nullptr, 0x9c2d4a, 0xe87a98);
@@ -579,16 +665,18 @@ void show_p2p_overlay(bool visible, const char* msg) {
       static int phase = 0;
       if (!p2p_ring) return;
       phase = (phase + 1) % 6;
-      int sz = 56 + phase * 10;
+      int base_sz = clamp_ui(sy(52), 34, 62);
+      int sz = base_sz + phase * clamp_ui(sy(9), 6, 12);
+      int cy_now = g_H * 41 / 100;
       lv_obj_set_size(p2p_ring, sz, sz);
       lv_obj_set_style_radius(p2p_ring, sz / 2, 0);
-      lv_obj_set_pos(p2p_ring, 160 - sz / 2, 98 - sz / 2);
+      lv_obj_set_pos(p2p_ring, g_W / 2 - sz / 2, cy_now - sz / 2);
       lv_obj_set_style_bg_opa(p2p_ring, 150 - phase * 22, 0);
       if (phase == 0) audio::play(audio::Sfx::P2pSeek);
     }, 260, nullptr);
   } else if (p2p_lbl && msg) {
     lv_label_set_text(p2p_lbl, msg);
-    lv_obj_align(p2p_lbl, LV_ALIGN_TOP_MID, 0, 152);
+    lv_obj_align(p2p_lbl, LV_ALIGN_TOP_MID, 0, g_H * 64 / 100);
   }
   lvgl_port_unlock();
 }
@@ -597,7 +685,7 @@ void update_p2p_status(const char* msg) {
   lvgl_port_lock(0);
   if (p2p_lbl && msg) {
     lv_label_set_text(p2p_lbl, msg);
-    lv_obj_align(p2p_lbl, LV_ALIGN_TOP_MID, 0, 152);
+    lv_obj_align(p2p_lbl, LV_ALIGN_TOP_MID, 0, g_H * 64 / 100);
   }
   lvgl_port_unlock();
 }
@@ -606,6 +694,7 @@ void update_p2p_status(const char* msg) {
 void init(const Actions& a, MultiPetSave* mp) {
   A = a; MP = mp; P = nullptr;
   assets::init();
+  update_layout_metrics();
 
   lvgl_port_lock(0);
   scr = lv_screen_active();
@@ -613,26 +702,29 @@ void init(const Actions& a, MultiPetSave* mp) {
   lv_obj_set_style_bg_opa(scr, LV_OPA_COVER, 0);
   lv_obj_remove_flag(scr, LV_OBJ_FLAG_SCROLLABLE);
 
-  // Nền cảnh theo giờ
-  bgA = lv_image_create(scr); lv_obj_set_pos(bgA, 0, 0);
-  bgB = lv_image_create(scr); lv_obj_set_pos(bgB, 0, 0); lv_obj_set_style_opa(bgB, 0, 0);
+  // Nền cảnh theo giờ (tự co giãn theo W x H)
+  bgA = lv_image_create(scr); fit_bg_image(bgA);
+  bgB = lv_image_create(scr); fit_bg_image(bgB); lv_obj_set_style_opa(bgB, 0, 0);
 
   // Vòng sáng cho thú đặc biệt + bóng dưới chân
-  aura_obj = box(scr, 92, 52, 136, 126, 0xffd86a, 0, 68);
+  int pet_px = g_pet_scale * 64 / 256;
+  int aura_w = pet_px + 24, aura_h = pet_px + 14;
+  aura_obj = box(scr, g_base_pet_x - 12, g_base_pet_y - 4, aura_w, aura_h, 0xffd86a, 0, aura_w / 2);
   lv_obj_set_style_border_width(aura_obj, 2, 0);
   lv_obj_set_style_border_color(aura_obj, lv_color_hex(0xffd86a), 0);
   lv_obj_add_flag(aura_obj, LV_OBJ_FLAG_HIDDEN);
 
-  shadow_obj = box(scr, 118, 158, 84, 18, 0x000000, 95, 9);
+  int sh_w = pet_px * 3 / 4, sh_h = clamp_ui(pet_px / 6, 12, 20);
+  shadow_obj = box(scr, (g_W - sh_w) / 2, g_base_pet_y + pet_px - sh_h / 2 - 4, sh_w, sh_h, 0x000000, 95, sh_h / 2);
   lv_obj_add_flag(shadow_obj, LV_OBJ_FLAG_HIDDEN);
 
-  // Sprite thú / trứng (scale 448 = 1.75x -> 112x112 sắc nét, cân đối!)
+  // Sprite thú / trứng
   pet_img = lv_image_create(scr);
   lv_obj_set_pos(pet_img, g_base_pet_x, g_base_pet_y);
   lv_image_set_pivot(pet_img, 0, 0);
 
   // Vùng chạm rộng để gõ trứng / vuốt ve thú thật nhạy
-  pet_hit = mk(scr, 90, 44, 140, 120);
+  pet_hit = mk(scr, g_base_pet_x - 14, g_hud_h + 4, pet_px + 28, g_stage_h - 8);
   lv_obj_add_flag(pet_hit, LV_OBJ_FLAG_CLICKABLE);
   lv_obj_add_event_cb(pet_hit, [](lv_event_t*) {
     if (bt.on || p2p_ovl || ovl) return;
@@ -643,8 +735,8 @@ void init(const Actions& a, MultiPetSave* mp) {
       if (A.knock_egg) A.knock_egg();
     } else if (active->phase == PH_PET) {
       if (!active->sleeping) {
-        anim_hop(pet_img, g_base_pet_y, 16, 260);
-        show_fx_float("Yêu!", 0xff6b9d, 146, 56);
+        anim_hop(pet_img, g_base_pet_y, clamp_ui(sy(16), 10, 22), 260);
+        show_fx_float("Yêu!", 0xff6b9d, g_W / 2 - 14, g_base_pet_y);
         const SpeciesDef* d = species_def(active->species);
         if (d) audio::play_cry(d->type, d->stage);
         if (A.pet_touch) A.pet_touch();
@@ -655,41 +747,45 @@ void init(const Actions& a, MultiPetSave* mp) {
   }, LV_EVENT_CLICKED, nullptr);
 
   // Pill trạng thái (đói / ngủ / ốm) + hiệu ứng bay lên
-  lbl_info_pill = box(scr, 6, 40, 176, 20, 0x120c26, 180, 6);
+  lbl_info_pill = box(scr, 6, g_hud_h + 2, clamp_ui(g_W * 56 / 100, 140, 210), 20, 0x120c26, 180, 6);
   lv_obj_add_flag(lbl_info_pill, LV_OBJ_FLAG_HIDDEN);
   lbl_info = label(lbl_info_pill, 6, 2, "", 0xffd86a);
-  fx_lbl = label(scr, 150, 60, "", 0xffd86a);
+  fx_lbl = label(scr, g_W / 2, g_base_pet_y, "", 0xffd86a);
   lv_obj_add_flag(fx_lbl, LV_OBJ_FLAG_HIDDEN);
 
   // Thanh ấp trứng & nút "Gõ trứng" (chỉ hiện khi phase == PH_EGG)
-  egg_panel = box(scr, 16, 154, 288, 34, 0x120c26, 210, 8);
+  int ep_w = g_W - 16;
+  int ep_h = 34;
+  egg_panel = box(scr, 8, g_H - g_menu_h - ep_h - 4, ep_w, ep_h, 0x120c26, 210, 8);
   lv_obj_set_style_border_width(egg_panel, 1, 0);
   lv_obj_set_style_border_color(egg_panel, lv_color_hex(0xffd86a), 0);
+  int eb_btn_w = clamp_ui(ep_w * 30 / 100, 72, 92);
+  int eb_bar_w = ep_w - eb_btn_w - 22;
   egg_bar = lv_bar_create(egg_panel);
   lv_obj_set_pos(egg_bar, 8, 6);
-  lv_obj_set_size(egg_bar, 176, 10);
+  lv_obj_set_size(egg_bar, eb_bar_w, 10);
   lv_bar_set_range(egg_bar, 0, 100);
   lv_obj_set_style_bg_color(egg_bar, lv_color_hex(0x3a2a60), LV_PART_MAIN);
   lv_obj_set_style_bg_opa(egg_bar, LV_OPA_COVER, LV_PART_MAIN);
   lv_obj_set_style_bg_color(egg_bar, lv_color_hex(0xffa83a), LV_PART_INDICATOR);
   egg_hint = label(egg_panel, 8, 17, "Chờ lâu: chỉ số cao!", 0xc9bff0);
-  egg_btn = button(egg_panel, 194, 4, 86, 26, "Gõ trứng", [](lv_event_t*) {
+  egg_btn = button(egg_panel, ep_w - eb_btn_w - 6, 4, eb_btn_w, 26, "Gõ trứng", [](lv_event_t*) {
     if (bt.on || p2p_ovl || ovl) return;
-    anim_shake_x(pet_img, g_base_pet_x, 10);
+    anim_shake_x(pet_img, g_egg_x, 10);
     if (A.knock_egg) A.knock_egg();
   }, nullptr, 0xc96a1a, 0xffd86a);
   lv_obj_add_flag(egg_panel, LV_OBJ_FLAG_HIDDEN);
 
-  // Top HUD (x=0, y=0, w=320, h=38) — KHÔNG ĐÈ NHAU!
-  lv_obj_t* hud = box(scr, 0, 0, 320, 38, 0x120c26, 205, 0);
+  // Top HUD (tự co giãn theo g_W x g_hud_h)
+  lv_obj_t* hud = box(scr, 0, 0, g_W, g_hud_h, 0x120c26, 205, 0);
   lv_obj_set_style_border_width(hud, 1, 0);
   lv_obj_set_style_border_side(hud, LV_BORDER_SIDE_BOTTOM, 0);
   lv_obj_set_style_border_color(hud, lv_color_hex(0x5c48a8), 0);
 
-  lbl_name = label(hud, 6, 3, "Linh Thú", 0xffffff);
-  lbl_coin = label(hud, 168, 3, "", 0xffd86a);
+  lbl_name = label(hud, 6, 2, "Linh Thú", 0xffffff);
+  lbl_coin = label(hud, g_W - (MP ? 142 : 96), 2, "", 0xffd86a);
   if (MP) {
-    button(hud, 266, 2, 50, 20, "Thú", [](lv_event_t*) {
+    button(hud, g_W - 50, 2, 46, 19, "Thú", [](lv_event_t*) {
       if (bt.on) return;
       g_picking_for_rematch = false;
       select_pet_menu_locked();
@@ -697,20 +793,23 @@ void init(const Actions& a, MultiPetSave* mp) {
   }
 
   static const uint32_t bc[5] = {0xff7a4a, 0xffd83a, 0x5aa5ff, 0x6ee7ff, 0x6ee7a0};
+  int bar_gap = 4;
+  int bar_w = (g_W - 12 - bar_gap * 4) / 5;
+  int bar_y = g_hud_h - 11;
   for (int i = 0; i < 5; i++) {
     bars[i] = lv_bar_create(hud);
-    lv_obj_set_pos(bars[i], 6 + i * 62, 25);
-    lv_obj_set_size(bars[i], 56, 8);
+    lv_obj_set_pos(bars[i], 6 + i * (bar_w + bar_gap), bar_y);
+    lv_obj_set_size(bars[i], bar_w, 7);
     lv_bar_set_range(bars[i], 0, 1000);
-    lv_obj_set_style_radius(bars[i], 4, LV_PART_MAIN);
-    lv_obj_set_style_radius(bars[i], 4, LV_PART_INDICATOR);
+    lv_obj_set_style_radius(bars[i], 3, LV_PART_MAIN);
+    lv_obj_set_style_radius(bars[i], 3, LV_PART_INDICATOR);
     lv_obj_set_style_bg_color(bars[i], lv_color_hex(0x2a1f4a), LV_PART_MAIN);
     lv_obj_set_style_bg_opa(bars[i], LV_OPA_COVER, LV_PART_MAIN);
     lv_obj_set_style_bg_color(bars[i], lv_color_hex(bc[i]), LV_PART_INDICATOR);
   }
 
-  // Bottom 6 Action Slots (y=192, h=48) — CÓ CHỮ RÕ RÀNG DƯỚI MỖI ICON!
-  menu = box(scr, 0, 192, 320, 48, 0x120c26, 225, 0);
+  // Bottom 6 Action Slots (tự chia đều theo g_W)
+  menu = box(scr, 0, g_H - g_menu_h, g_W, g_menu_h, 0x120c26, 225, 0);
   lv_obj_set_style_border_width(menu, 1, 0);
   lv_obj_set_style_border_side(menu, LV_BORDER_SIDE_TOP, 0);
   lv_obj_set_style_border_color(menu, lv_color_hex(0x6e56c2), 0);
@@ -719,23 +818,31 @@ void init(const Actions& a, MultiPetSave* mp) {
   static const char* menu_labels[6] = {"Túi", "Chơi", "Tập", "Đấu", "Ngủ", "Tắm"};
   static const uint32_t slot_border[6] = {0xe88a54, 0xffd84a, 0x5aa5ff, 0xff5a6a, 0x9b80e8, 0x6ee7ff};
 
+  int m_gap = 2;
+  int slot_w = (g_W - 6 - m_gap * 5) / 6;
+  int slot_h = g_menu_h - 6;
   for (int i = 0; i < 6; i++) {
-    lv_obj_t* b = box(menu, 4 + i * 52, 3, 50, 42, 0x2a1d5c, LV_OPA_COVER, 6);
+    lv_obj_t* b = box(menu, 3 + i * (slot_w + m_gap), 3, slot_w, slot_h, 0x2a1d5c, LV_OPA_COVER, 6);
     lv_obj_set_style_border_width(b, 2, 0);
     lv_obj_set_style_border_color(b, lv_color_hex(slot_border[i]), 0);
     lv_obj_set_style_bg_color(b, lv_color_hex(0x5239a8), LV_STATE_PRESSED);
     lv_obj_add_flag(b, LV_OBJ_FLAG_CLICKABLE);
 
-    lv_obj_t* im = lv_image_create(b);
-    if (const lv_image_dsc_t* d = assets::get(ic[i])) {
-      lv_image_set_src(im, d);
-      lv_image_set_scale(im, 256);  // 16x16 sắc nét tuyệt đối
+    if (slot_h >= 38) {
+      lv_obj_t* im = lv_image_create(b);
+      if (const lv_image_dsc_t* d = assets::get(ic[i])) {
+        lv_image_set_src(im, d);
+        lv_image_set_scale(im, 256);
+      }
+      lv_obj_align(im, LV_ALIGN_TOP_MID, 0, 2);
+      lv_obj_t* lbl = label(b, 0, 0, menu_labels[i], 0xffffff);
+      lv_obj_align(lbl, LV_ALIGN_BOTTOM_MID, 0, -1);
+      menu_lbls[i] = lbl;
+    } else {
+      lv_obj_t* lbl = label(b, 0, 0, menu_labels[i], 0xffffff);
+      lv_obj_center(lbl);
+      menu_lbls[i] = lbl;
     }
-    lv_obj_align(im, LV_ALIGN_TOP_MID, 0, 3);
-
-    lv_obj_t* lbl = label(b, 0, 0, menu_labels[i], 0xffffff);
-    lv_obj_align(lbl, LV_ALIGN_BOTTOM_MID, 0, -2);
-    menu_lbls[i] = lbl;
 
     lv_obj_add_event_cb(b, [](lv_event_t* e) {
       if (bt.on || p2p_ovl) return;
@@ -751,7 +858,8 @@ void init(const Actions& a, MultiPetSave* mp) {
   }
 
   // Toast pill
-  toast_pill = box(scr, 28, 128, 264, 26, 0x1a1038, 240, 8);
+  int tw = clamp_ui(g_W - 28, 180, 300);
+  toast_pill = box(scr, (g_W - tw) / 2, g_H - g_menu_h - 32, tw, 26, 0x1a1038, 240, 8);
   lv_obj_set_style_border_width(toast_pill, 1, 0);
   lv_obj_set_style_border_color(toast_pill, lv_color_hex(0xffd86a), 0);
   toast_lbl = label(toast_pill, 0, 0, "", 0xffd86a);
@@ -779,7 +887,7 @@ void notify_action_anim(const char* pose, int duration_ms) {
       anim_hop(pet_img, g_base_pet_y, 20, 320);
       show_fx_float("Tuyệt!", 0xffd86a, 140, 50);
     }
-    set_pose(pet_img, P->species, strcmp(pose, "bath") == 0 ? "happy" : pose, 448);
+    set_pose(pet_img, P->species, strcmp(pose, "bath") == 0 ? "happy" : pose, g_pet_scale);
     strncpy(cur_pose, pose, 15);
   }
   lvgl_port_unlock();
@@ -853,8 +961,8 @@ void refresh(int64_t now, bool wifi, bool ws, const PetSave& snap) {
       snprintf(n, sizeof n, "egg_%s_%s", eg[P->egg_type % 6], est);
       if (const lv_image_dsc_t* d = assets::get(n)) {
         lv_image_set_src(pet_img, d);
-        lv_image_set_scale(pet_img, 384);  // 96x96 vừa vặn trên thanh ấp trứng
-        lv_obj_set_pos(pet_img, 112, 54);
+        lv_image_set_scale(pet_img, g_egg_scale);
+        lv_obj_set_pos(pet_img, g_egg_x, g_egg_y);
       }
 
       int total_s = P->hatch_total_s ? P->hatch_total_s : bal::kHatchSeconds;
@@ -919,7 +1027,7 @@ void refresh(int64_t now, bool wifi, bool ws, const PetSave& snap) {
       }
 
       if (cur_species != P->species || strcmp(cur_pose, pose) != 0) {
-        set_pose(pet_img, P->species, pose, 448);  // 112x112 sắc nét
+        set_pose(pet_img, P->species, pose, g_pet_scale);
         cur_species = P->species;
         strncpy(cur_pose, pose, 15);
       }
@@ -1009,8 +1117,8 @@ static void bt_text(const char* t) {
 
 static void bt_float(int sc, const char* txt, uint32_t col) {
   if (!bt.flt[sc]) return;
-  int x = sc ? 202 : 42;
-  int y = sc ? 24 : 62;
+  int x = bt.base_x[sc] + bt.spr_px[sc] / 4;
+  int y = bt.base_y[sc] + 4;
   lv_label_set_text(bt.flt[sc], txt);
   lv_obj_set_style_text_color(bt.flt[sc], lv_color_hex(col), 0);
   lv_obj_set_pos(bt.flt[sc], x, y);
@@ -1029,28 +1137,34 @@ static void bt_show_end_panel() {
   bt_clear_skills();
   if (bt.end_box) { lv_obj_delete(bt.end_box); bt.end_box = nullptr; }
 
-  bt.end_box = mk(bt.console, 0, 22, 320, 64);
+  int eh = bt.console_h - 20;
+  bt.end_box = mk(bt.console, 0, 20, g_W, eh);
   char msg[80];
   if (bt.end_won) snprintf(msg, sizeof msg, "CHIẾN THẮNG!  +%d XP  +%d TQ", bt.end_xp, bt.end_coins);
   else snprintf(msg, sizeof msg, "THẤT BẠI…  +%d XP  +%d TQ", bt.end_xp, bt.end_coins);
   lv_obj_t* r = label(bt.end_box, 0, 0, msg, bt.end_won ? 0xffd86a : 0xff8080);
   lv_obj_align(r, LV_ALIGN_TOP_MID, 0, 0);
 
-  bt.peer_note = label(bt.end_box, 0, 16, bt.is_p2p ? "Chọn hành động (P2P LAN):" : "Chọn hành động:", 0xc9bff0);
-  lv_obj_align(bt.peer_note, LV_ALIGN_TOP_MID, 0, 16);
+  bt.peer_note = label(bt.end_box, 0, 0, bt.is_p2p ? "Chọn hành động (P2P LAN):" : "Chọn hành động:", 0xc9bff0);
+  lv_obj_align(bt.peer_note, LV_ALIGN_TOP_MID, 0, eh >= 60 ? 16 : 14);
 
-  button(bt.end_box, 6, 33, 98, 28, "Đấu lại", [](lv_event_t*) {
+  int gap = 5;
+  int bw = (g_W - 12 - gap * 2) / 3;
+  int bh = clamp_ui(eh - 34, 22, 28);
+  int by = eh - bh - 2;
+
+  button(bt.end_box, 6, by, bw, bh, "Đấu lại", [](lv_event_t*) {
     audio::play(audio::Sfx::Rematch);
     if (bt.peer_note) lv_label_set_text(bt.peer_note, "Đang gửi yêu cầu đấu lại…");
     if (A.battle_rematch) A.battle_rematch();
   }, nullptr, 0x1c7a5c, 0x52e0a8);
 
-  button(bt.end_box, 111, 33, 100, 28, "Đổi thú", [](lv_event_t*) {
+  button(bt.end_box, 6 + bw + gap, by, bw, bh, "Đổi thú", [](lv_event_t*) {
     audio::play(audio::Sfx::Tap);
     if (A.battle_switch_pet) A.battle_switch_pet();
   }, nullptr, 0x2d6a9c, 0x6aa5ff);
 
-  button(bt.end_box, 218, 33, 96, 28, "Về nhà", [](lv_event_t*) {
+  button(bt.end_box, 6 + 2 * (bw + gap), by, bw, bh, "Về nhà", [](lv_event_t*) {
     audio::play(audio::Sfx::Tap);
     if (A.battle_leave) A.battle_leave();
   }, nullptr, 0x9c2d4a, 0xe87a98);
@@ -1070,17 +1184,22 @@ static void bt_step(lv_timer_t*) {
   char t[96];
   int sc = (e.side == bt.side) ? 0 : 1;
 
+  auto cx = [](int s) { return bt.base_x[s] + bt.spr_px[s] / 2; };
+  auto cy = [](int s) { return bt.base_y[s] + bt.spr_px[s] / 2; };
+
   if (!strcmp(e.e, "use")) {
     const SkillDef* k = skill_def(e.a);
-    snprintf(t, sizeof t, "%s dùng %s!", sc ? "Đối thủ" : "Bạn", k ? k->name : "?");
+    snprintf(t, sizeof t, "%s dùng %s!", sc ? "Đối thủ" : "Bạn", k ? k->name : (e.a == 0 ? "Vùng Vẫy" : "?"));
     bt_text(t);
-    set_pose(bt.img[sc], bt.species[sc], "attack", sc ? 352 : 384);
-    int dx = sc ? -34 : 34;
-    int dy = sc ? 10 : -10;
+    set_pose(bt.img[sc], bt.species[sc], "attack", bt.spr_scale[sc]);
+    int dx = sc ? -sx(34) : sx(34);
+    int dy = sc ? sy(10) : -sy(10);
     anim_x(bt.img[sc], bt.base_x[sc], bt.base_x[sc] + dx, 140);
     anim_y(bt.img[sc], bt.base_y[sc], bt.base_y[sc] + dy, 140);
     anim_x(bt.img[sc], bt.base_x[sc] + dx, bt.base_x[sc], 160, 170);
     anim_y(bt.img[sc], bt.base_y[sc] + dy, bt.base_y[sc], 160, 170);
+    skill_fx::Ctx fxc = {bt.fx_layer, bt.root, g_W, bt.arena_h, cx(sc), cy(sc), cx(1 - sc), cy(1 - sc), sc == 1};
+    skill_fx::play(fxc, e.a);
     audio::play(audio::Sfx::Attack);
   }
   else if (!strcmp(e.e, "hit")) {
@@ -1092,15 +1211,16 @@ static void bt_step(lv_timer_t*) {
     char fb[24];
     snprintf(fb, sizeof fb, "-%d%s", e.a, (e.c & 1) ? "!" : "");
     bt_float(sc, fb, (e.c & 1) ? 0xffd83a : 0xff5a5a);
-    set_pose(bt.img[sc], bt.species[sc], "hurt", sc ? 352 : 384);
+    set_pose(bt.img[sc], bt.species[sc], "hurt", bt.spr_scale[sc]);
     anim_shake_x(bt.img[sc], bt.base_x[sc], (e.c & 1) ? 11 : 7);
     anim_flash_recolor(bt.img[sc], 0xff2a2a);
+    skill_fx::play_impact(bt.fx_layer, bt.root, g_W, bt.arena_h, cx(sc), cy(sc), (e.c & 1) != 0, (e.c & 2) != 0);
     audio::play((e.c & 1) ? audio::Sfx::Crit : audio::Sfx::Hit);
   }
   else if (!strcmp(e.e, "miss")) {
     bt_text("Đòn đánh trượt!");
     bt_float(1 - sc, "TRƯỢT!", 0xc8c8d8);
-    set_pose(bt.img[sc], bt.species[sc], "idle0", sc ? 352 : 384);
+    set_pose(bt.img[sc], bt.species[sc], "idle0", bt.spr_scale[sc]);
     audio::play(audio::Sfx::Miss);
   }
   else if (!strcmp(e.e, "heal")) {
@@ -1108,12 +1228,15 @@ static void bt_step(lv_timer_t*) {
     bt_float(sc, "+HP", 0x6ee7a0);
     bt_text(sc ? "Đối thủ hồi máu!" : "Bạn hồi máu!");
     anim_flash_recolor(bt.img[sc], 0x4cc45a);
+    skill_fx::play_heal(bt.fx_layer, g_W, bt.arena_h, cx(sc), cy(sc));
     audio::play(audio::Sfx::Heal);
   }
   else if (!strcmp(e.e, "recoil") || !strcmp(e.e, "dot")) {
     bt_update_hp(sc, e.b);
     bt_float(sc, !strcmp(e.e, "dot") ? "BỎNG!" : "DỘI!", 0xff8a3a);
     anim_shake_x(bt.img[sc], bt.base_x[sc], 5);
+    if (!strcmp(e.e, "dot")) skill_fx::play_burn_dot(bt.fx_layer, g_W, bt.arena_h, cx(sc), cy(sc));
+    else skill_fx::play_impact(bt.fx_layer, bt.root, g_W, bt.arena_h, cx(sc), cy(sc), false, false);
     audio::play(audio::Sfx::Hit);
   }
   else if (!strcmp(e.e, "stat")) {
@@ -1121,6 +1244,7 @@ static void bt_step(lv_timer_t*) {
     bt_float(sc, up ? "+CAP" : "-CAP", up ? 0x6ee7ff : 0xffa040);
     snprintf(t, sizeof t, "%s %s %s", sc ? "Đối thủ" : "Bạn", up ? "tăng" : "giảm", e.s);
     bt_text(t);
+    skill_fx::play_stat(bt.fx_layer, g_W, bt.arena_h, cx(sc), cy(sc), up);
     audio::play(up ? audio::Sfx::Buff : audio::Sfx::Debuff);
   }
   else if (!strcmp(e.e, "status")) {
@@ -1131,11 +1255,12 @@ static void bt_step(lv_timer_t*) {
       lv_obj_set_style_text_color(bt.st[sc], lv_color_hex(col), 0);
       lv_obj_remove_flag(bt.st[sc], LV_OBJ_FLAG_HIDDEN);
     }
+    skill_fx::play_status(bt.fx_layer, g_W, bt.arena_h, cx(sc), cy(sc), e.s);
     audio::play(audio::Sfx::Debuff);
   }
   else if (!strcmp(e.e, "skip")) {
     bt_text(e.a ? "Bị tê liệt, mất lượt!" : "Đang ngủ gục…");
-    set_pose(bt.img[sc], bt.species[sc], e.a ? "sad" : "sleep", sc ? 352 : 384);
+    set_pose(bt.img[sc], bt.species[sc], e.a ? "sad" : "sleep", bt.spr_scale[sc]);
     audio::play(audio::Sfx::Error);
   }
   else if (!strcmp(e.e, "wake")) {
@@ -1151,12 +1276,12 @@ static void bt_step(lv_timer_t*) {
   }
   else if (!strcmp(e.e, "end")) {
     int win_sc = (e.side == bt.side) ? 0 : 1;
-    set_pose(bt.img[win_sc], bt.species[win_sc], "win", win_sc ? 352 : 384);
+    set_pose(bt.img[win_sc], bt.species[win_sc], "win", bt.spr_scale[win_sc]);
     anim_hop(bt.img[win_sc], bt.base_y[win_sc], 14, 340);
   }
   else if (!strcmp(e.e, "turn")) {
     for (int i = 0; i < 2; i++) {
-      if (bt.cur_hp[i] > 0) set_pose(bt.img[i], bt.species[i], "idle0", i ? 352 : 384);
+      if (bt.cur_hp[i] > 0) set_pose(bt.img[i], bt.species[i], "idle0", bt.spr_scale[i]);
     }
   }
 }
@@ -1167,6 +1292,8 @@ void battle_close() {
   lvgl_port_lock(0);
   if (bt.t) { lv_timer_delete(bt.t); bt.t = nullptr; }
   if (bt.root) { lv_obj_delete(bt.root); bt.root = nullptr; }
+  bt.fx_layer = nullptr;
+  skill_fx::reset();
   memset(bt.skills, 0, sizeof bt.skills);
   bt.end_box = nullptr;
   bt.peer_note = nullptr;
@@ -1187,24 +1314,41 @@ void battle_begin(int id, int side, cJSON* info, const char* opp, bool is_p2p) {
 
   if (bt.t) { lv_timer_delete(bt.t); bt.t = nullptr; }
   if (bt.root) { lv_obj_delete(bt.root); bt.root = nullptr; }
+  bt.fx_layer = nullptr;
+  skill_fx::reset();
 
   bt = Battle{};
   bt.on = true;
   bt.is_p2p = is_p2p;
   bt.id = id;
   bt.side = side;
-  bt.base_x[0] = 26;  bt.base_y[0] = 56;
-  bt.base_x[1] = 200; bt.base_y[1] = 14;
+  bt.console_h = clamp_ui(sy(86), 64, 100);
+  bt.arena_h = g_H - bt.console_h;
+  if (bt.arena_h < 90) bt.arena_h = 90;
+
+  int ref = g_W < bt.arena_h * 2 ? g_W : bt.arena_h * 2;
+  int my_px = clamp_ui(ref * 30 / 100, 58, 118);
+  int opp_px = clamp_ui(my_px * 90 / 100, 52, 106);
+  bt.spr_px[0] = my_px;
+  bt.spr_px[1] = opp_px;
+  bt.spr_scale[0] = my_px * 256 / 64;
+  bt.spr_scale[1] = opp_px * 256 / 64;
+  bt.base_x[0] = clamp_ui(sx(20), 6, 36);
+  bt.base_y[0] = bt.arena_h - my_px - 2;
+  bt.base_x[1] = g_W - opp_px - clamp_ui(sx(20), 6, 36);
+  bt.base_y[1] = clamp_ui(sy(10), 4, 20);
   evq.clear();
 
-  // Nền sàn đấu TỐI RÕ RÀNG — không bao giờ trắng!
-  bt.root = box(scr, 0, 0, 320, 240, 0x160f2e, LV_OPA_COVER, 0);
+  // Nền sàn đấu tự co giãn theo g_W x g_H
+  bt.root = box(scr, 0, 0, g_W, g_H, 0x160f2e, LV_OPA_COVER, 0);
   if (const lv_image_dsc_t* d = assets::get("bg_arena")) {
     lv_obj_t* b = lv_image_create(bt.root);
     lv_image_set_src(b, d);
-    lv_obj_set_pos(b, 0, 0);
+    fit_bg_image(b);
   }
 
+  int hud_w = clamp_ui(g_W * 48 / 100, 110, 200);
+  int hud_h = clamp_ui(bt.arena_h * 29 / 100, 36, 46);
   for (int sc = 0; sc < 2; sc++) {
     cJSON* item = cJSON_GetArrayItem(info, sc == 0 ? side : 1 - side);
     bt.species[sc] = item && cJSON_GetObjectItem(item, "species") ? cJSON_GetObjectItem(item, "species")->valueint : 1;
@@ -1213,18 +1357,21 @@ void battle_begin(int id, int side, cJSON* info, const char* opp, bool is_p2p) {
     int lvl = item && cJSON_GetObjectItem(item, "lvl") ? cJSON_GetObjectItem(item, "lvl")->valueint : 1;
 
     // Bóng dưới chân mỗi thú
-    bt.shadow[sc] = box(bt.root, bt.base_x[sc] + 10, bt.base_y[sc] + (sc ? 76 : 86), 72, 14, 0x000000, 110, 7);
+    int sh_w = bt.spr_px[sc] * 3 / 4;
+    int sh_h = clamp_ui(bt.spr_px[sc] / 6, 10, 16);
+    bt.shadow[sc] = box(bt.root, bt.base_x[sc] + (bt.spr_px[sc] - sh_w) / 2,
+                        bt.base_y[sc] + bt.spr_px[sc] - sh_h, sh_w, sh_h, 0x000000, 110, sh_h / 2);
 
     // Sprite thú
     bt.img[sc] = lv_image_create(bt.root);
     lv_obj_set_pos(bt.img[sc], bt.base_x[sc], bt.base_y[sc]);
     lv_image_set_pivot(bt.img[sc], 0, 0);
-    set_pose(bt.img[sc], bt.species[sc], "idle0", sc ? 352 : 384);
+    set_pose(bt.img[sc], bt.species[sc], "idle0", bt.spr_scale[sc]);
 
-    // Thẻ HUD tối bán trong suốt (đối thủ trên-trái, mình dưới-phải — KHÔNG CHE THÚ!)
-    int hx = sc ? 6 : 158;
-    int hy = sc ? 6 : 104;
-    bt.hud[sc] = box(bt.root, hx, hy, 156, 44, 0x120c26, 225, 8);
+    // Thẻ HUD tối bán trong suốt (đối thủ trên-trái, mình dưới-phải)
+    int hx = sc ? 4 : g_W - hud_w - 4;
+    int hy = sc ? 4 : bt.arena_h - hud_h - 4;
+    bt.hud[sc] = box(bt.root, hx, hy, hud_w, hud_h, 0x120c26, 225, 8);
     lv_obj_set_style_border_width(bt.hud[sc], 2, 0);
     lv_obj_set_style_border_color(bt.hud[sc], lv_color_hex(sc ? 0xff6a6a : 0x52e0a8), 0);
 
@@ -1232,36 +1379,45 @@ void battle_begin(int id, int side, cJSON* info, const char* opp, bool is_p2p) {
     const char* my_name = (act && act->phase == PH_PET) ? act->name : "Bạn";
     char nm[48];
     snprintf(nm, sizeof nm, "%s Lv%d", sc ? (opp ? opp : "Địch") : my_name, lvl);
-    bt.nm[sc] = label(bt.hud[sc], 6, 3, nm, 0xffffff);
+    bt.nm[sc] = label(bt.hud[sc], 5, 2, nm, 0xffffff);
 
-    bt.st[sc] = label(bt.hud[sc], 112, 3, "", 0xffd83a);
+    bt.st[sc] = label(bt.hud[sc], hud_w - 44, 2, "", 0xffd83a);
     lv_obj_add_flag(bt.st[sc], LV_OBJ_FLAG_HIDDEN);
 
     bt.hp[sc] = lv_bar_create(bt.hud[sc]);
-    lv_obj_set_pos(bt.hp[sc], 6, 22);
-    lv_obj_set_size(bt.hp[sc], 142, 8);
+    lv_obj_set_pos(bt.hp[sc], 5, hud_h - 20);
+    lv_obj_set_size(bt.hp[sc], hud_w - 12, 7);
     lv_bar_set_range(bt.hp[sc], 0, bt.max_hp[sc] > 0 ? bt.max_hp[sc] : 1);
-    lv_obj_set_style_radius(bt.hp[sc], 4, LV_PART_MAIN);
-    lv_obj_set_style_radius(bt.hp[sc], 4, LV_PART_INDICATOR);
+    lv_obj_set_style_radius(bt.hp[sc], 3, LV_PART_MAIN);
+    lv_obj_set_style_radius(bt.hp[sc], 3, LV_PART_INDICATOR);
     lv_obj_set_style_bg_color(bt.hp[sc], lv_color_hex(0x2b2048), LV_PART_MAIN);
     lv_obj_set_style_bg_opa(bt.hp[sc], LV_OPA_COVER, LV_PART_MAIN);
 
-    bt.hp_txt[sc] = label(bt.hud[sc], 84, 30, "", 0xd8d0f0);
+    bt.hp_txt[sc] = label(bt.hud[sc], hud_w - 64, hud_h - 14, "", 0xd8d0f0);
     bt_update_hp(sc, bt.cur_hp[sc]);
 
-    bt.flt[sc] = label(bt.root, bt.base_x[sc] + 16, bt.base_y[sc], "", 0xffd83a);
+    bt.flt[sc] = label(bt.root, bt.base_x[sc] + 12, bt.base_y[sc], "", 0xffd83a);
     lv_obj_add_flag(bt.flt[sc], LV_OBJ_FLAG_HIDDEN);
   }
 
-  // Console điều khiển phía dưới (y=154..240)
-  bt.console = box(bt.root, 0, 154, 320, 86, 0x120c26, 240, 0);
+  // Lớp hiệu ứng skill (tự co giãn theo g_W x bt.arena_h, dưới HUD / số sát thương / console)
+  bt.fx_layer = mk(bt.root, 0, 0, g_W, bt.arena_h);
+  lv_obj_remove_flag(bt.fx_layer, LV_OBJ_FLAG_CLICKABLE);
+  skill_fx::reset();
+  for (int sc = 0; sc < 2; sc++) {
+    if (bt.hud[sc]) lv_obj_move_foreground(bt.hud[sc]);
+    if (bt.flt[sc]) lv_obj_move_foreground(bt.flt[sc]);
+  }
+
+  // Console điều khiển phía dưới
+  bt.console = box(bt.root, 0, bt.arena_h, g_W, bt.console_h, 0x120c26, 240, 0);
   lv_obj_set_style_border_width(bt.console, 2, 0);
   lv_obj_set_style_border_side(bt.console, LV_BORDER_SIDE_TOP, 0);
   lv_obj_set_style_border_color(bt.console, lv_color_hex(is_p2p ? 0x52e0a8 : 0xffd86a), 0);
 
-  bt.log = label(bt.console, 8, 3, is_p2p ? "Đấu LAN P2P bắt đầu!" : "Trận đấu bắt đầu!", 0xffd86a);
+  bt.log = label(bt.console, 6, 2, is_p2p ? "Đấu LAN P2P bắt đầu!" : "Trận đấu bắt đầu!", 0xffd86a);
 
-  bt.t = lv_timer_create(bt_step, 380, nullptr);
+  bt.t = lv_timer_create(bt_step, 560, nullptr);
 
   audio::play(audio::Sfx::MatchFound);
   if (const SpeciesDef* d = species_def(bt.species[0])) audio::play_cry(d->type, d->stage);
@@ -1276,6 +1432,10 @@ void battle_ask(const int pp[4]) {
   if (!active) { lvgl_port_unlock(); return; }
 
   bool any = false;
+  int gap = 4;
+  int sw = (g_W - 8 - gap) / 2;
+  int sh = clamp_ui((bt.console_h - 24 - gap) / 2, 19, 32);
+  int y0 = 20;
   for (int i = 0; i < active->nslots; i++) if (pp[i] > 0) any = true;
   for (int i = 0; i < active->nslots; i++) {
     const SkillDef* s = skill_def(active->slots[i].id);
@@ -1284,7 +1444,7 @@ void battle_ask(const int pp[4]) {
     snprintf(t, sizeof t, "%s (%d)", s->name, pp[i]);
     uint32_t bg = pp[i] > 0 ? 0x2f2066 : 0x333333;
     uint32_t bd = pp[i] > 0 ? kTypeColors[s->type % 7] : 0x666666;
-    bt.skills[i] = button(bt.console, 4 + (i % 2) * 158, 25 + (i / 2) * 30, 154, 27, t, [](lv_event_t* e) {
+    bt.skills[i] = button(bt.console, 4 + (i % 2) * (sw + gap), y0 + (i / 2) * (sh + gap), sw, sh, t, [](lv_event_t* e) {
       int sl = (int)(intptr_t)lv_event_get_user_data(e);
       audio::play(audio::Sfx::Tap);
       bt_clear_skills();
@@ -1293,7 +1453,8 @@ void battle_ask(const int pp[4]) {
     }, (void*)(intptr_t)i, bg, bd);
   }
   if (!any) {
-    bt.skills[0] = button(bt.console, 70, 34, 180, 32, "Vùng Vẫy", [](lv_event_t*) {
+    int vw = clamp_ui(g_W - 80, 140, 200);
+    bt.skills[0] = button(bt.console, (g_W - vw) / 2, y0 + sh / 2, vw, clamp_ui(sh + 4, 24, 34), "Vùng Vẫy", [](lv_event_t*) {
       audio::play(audio::Sfx::Tap);
       bt_clear_skills();
       if (A.pick_skill) A.pick_skill(-1);

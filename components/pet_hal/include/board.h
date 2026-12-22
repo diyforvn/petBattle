@@ -1,23 +1,108 @@
 #pragma once
-// Pin map lấy từ diyfor_xz_m.cc (project xiaozhi) — chỉ phần phần cứng, không kèm logic xiaozhi.
+// Kiến trúc HAL đa board / đa chip ESP32 / đa kích cỡ LCD (mở rộng kiểu xiaozhi).
+// Thêm board mới: tạo 1 file trong components/pet_hal/boards/, thêm vào Kconfig.projbuild và bảng g_boards[].
+#include <stdint.h>
 #include <driver/gpio.h>
-#define LT_LCD_BL GPIO_NUM_16
-#define LT_LCD_MOSI GPIO_NUM_18
-#define LT_LCD_CLK GPIO_NUM_17
-#define LT_LCD_DC GPIO_NUM_3
-#define LT_LCD_RST GPIO_NUM_46
-#define LT_LCD_CS GPIO_NUM_10
-#define LT_BOOT_BTN GPIO_NUM_0
-#define LT_LED GPIO_NUM_48
-#define LT_I2S_WS GPIO_NUM_12
-#define LT_I2S_BCLK GPIO_NUM_11
-#define LT_I2S_DIN GPIO_NUM_14
-#define LT_I2S_DOUT GPIO_NUM_13
-#define LT_LCD_W 320
-#define LT_LCD_H 240
+#include <driver/spi_master.h>
+
 namespace lt::hal {
-bool init_display_and_touch();      // LCD + LVGL port + touch XPT2046
+
+enum class LcdDriver : uint8_t {
+  ILI9341 = 0,
+  ST7789 = 1,
+};
+
+enum class TouchDriver : uint8_t {
+  None = 0,
+  Xpt2046 = 1,
+};
+
+enum class RgbOrder : uint8_t {
+  RGB = 0,
+  BGR = 1,
+};
+
+struct LcdConfig {
+  LcdDriver driver = LcdDriver::ILI9341;
+  uint16_t width = 320;
+  uint16_t height = 240;
+  int16_t offset_x = 0;
+  int16_t offset_y = 0;
+  bool swap_xy = true;
+  bool mirror_x = false;
+  bool mirror_y = false;
+  bool invert_color = false;
+  RgbOrder rgb_order = RgbOrder::BGR;
+  bool swap_bytes = true;
+  spi_host_device_t spi_host = SPI2_HOST;
+  uint32_t pclk_hz = 40'000'000;
+  int8_t pin_mosi = -1;
+  int8_t pin_clk = -1;
+  int8_t pin_miso = -1;
+  int8_t pin_cs = -1;
+  int8_t pin_dc = -1;
+  int8_t pin_rst = -1;
+  int8_t pin_bl = -1;
+  bool bl_active_low = false;
+  uint16_t buf_lines = 40;
+};
+
+struct TouchConfig {
+  TouchDriver driver = TouchDriver::None;
+  spi_host_device_t spi_host = SPI2_HOST;  // thường chia sẻ SPI bus với LCD
+  int8_t cs = -1;
+  int8_t irq = -1;
+  int8_t miso = -1;
+  uint16_t x_min = 200;
+  uint16_t x_max = 3900;
+  uint16_t y_min = 200;
+  uint16_t y_max = 3900;
+  bool swap_xy = true;
+  bool mirror_x = true;
+  bool mirror_y = true;
+};
+
+struct AudioConfig {
+  bool enabled = false;
+  int8_t bclk = -1;
+  int8_t ws = -1;
+  int8_t dout = -1;
+  int8_t din = -1;
+};
+
+struct ButtonConfig {
+  int8_t boot_btn = -1;     // -1 nếu board không dùng nút vật lý
+  bool active_low = true;
+  int8_t led = -1;          // -1 nếu không có LED trạng thái
+};
+
+struct BoardProfile {
+  const char* id;
+  const char* name;
+  LcdConfig lcd;
+  TouchConfig touch;
+  AudioConfig audio;
+  ButtonConfig btn;
+};
+
+// Lấy cấu hình board đang chọn qua menuconfig (hoặc override trước khi gọi init_display_and_touch).
+const BoardProfile& board();
+int screen_w();
+int screen_h();
+bool has_touch();
+bool has_audio();
+
+bool init_display_and_touch();      // Khởi tạo LCD + LVGL port + touch theo BoardProfile
 void set_backlight(int percent);
-void init_boot_button();            // nút BOOT (GPIO 0, active LOW)
-bool boot_button_pressed();         // trả true 1 lần mỗi khi nhấn (debounce)
-}
+void init_boot_button();            // Khởi tạo nút tùy chọn (no-op nếu boot_btn < 0)
+bool boot_button_pressed();         // Trả true 1 lần mỗi khi nhấn (debounce)
+
+// Tương thích ngược cho code cũ nếu còn gọi macro kích cỡ mặc định
+#ifndef LT_LCD_W
+#define LT_LCD_W (lt::hal::screen_w())
+#endif
+#ifndef LT_LCD_H
+#define LT_LCD_H (lt::hal::screen_h())
+#endif
+
+}  // namespace lt::hal

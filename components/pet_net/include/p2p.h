@@ -1,6 +1,6 @@
 #pragma once
 // Ghép đấu LAN trực tiếp không qua server (UDP broadcast/unicast trên cùng mạng WiFi).
-// Cả 2 board phải nhấn BOOT (hoặc chọn Đấu P2P) thì mới dò & ghép đấu với nhau.
+// Chỉ cần chọn chế độ "Đấu P2P LAN" trên cả 2 board là máy tự quét & ghép đấu (không cần nhấn nút BOOT).
 #include <stdint.h>
 #include "battle_engine.h"
 

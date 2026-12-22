@@ -1,5 +1,6 @@
-// Driver I2S cho loa (pin map diyfor_xz_m).
+// Driver I2S cho loa — lấy chân động từ lt::hal::board().audio (hỗ trợ đa board / đa chip ESP32).
 #include "audio.h"
+#include "board.h"
 #include <driver/i2s_std.h>
 #include <esp_heap_caps.h>
 #include <esp_log.h>
@@ -33,6 +34,11 @@ static void task(void*) {
 }
 
 void init() {
+  const auto& ac = lt::hal::board().audio;
+  if (!lt::hal::has_audio()) {
+    ESP_LOGI(TAG, "Audio disabled on board '%s'", lt::hal::board().id);
+    return;
+  }
   i2s_chan_config_t cc = I2S_CHANNEL_DEFAULT_CONFIG(I2S_NUM_0, I2S_ROLE_MASTER);
   cc.auto_clear = true;
   if (i2s_new_channel(&cc, &g_tx, nullptr) != ESP_OK) { ESP_LOGE(TAG, "i2s_new_channel lỗi"); return; }
@@ -40,9 +46,9 @@ void init() {
   sc.clk_cfg = I2S_STD_CLK_DEFAULT_CONFIG(kRate);
   sc.slot_cfg = I2S_STD_PHILIPS_SLOT_DEFAULT_CONFIG(I2S_DATA_BIT_WIDTH_16BIT, I2S_SLOT_MODE_MONO);
   sc.gpio_cfg.mclk = I2S_GPIO_UNUSED;
-  sc.gpio_cfg.bclk = GPIO_NUM_11;
-  sc.gpio_cfg.ws = GPIO_NUM_12;
-  sc.gpio_cfg.dout = GPIO_NUM_13;
+  sc.gpio_cfg.bclk = (gpio_num_t)ac.bclk;
+  sc.gpio_cfg.ws = (gpio_num_t)ac.ws;
+  sc.gpio_cfg.dout = (gpio_num_t)ac.dout;
   sc.gpio_cfg.din = I2S_GPIO_UNUSED;
   if (i2s_channel_init_std_mode(g_tx, &sc) != ESP_OK || i2s_channel_enable(g_tx) != ESP_OK) {
     ESP_LOGE(TAG, "i2s init lỗi");
@@ -50,6 +56,7 @@ void init() {
   }
   g_q = xQueueCreate(8, sizeof(Cmd));
   xTaskCreate(task, "audio", 4096, nullptr, 3, nullptr);
+  ESP_LOGI(TAG, "Audio I2S ready (BCLK=%d WS=%d DOUT=%d)", ac.bclk, ac.ws, ac.dout);
 }
 
 void play(Sfx s) {

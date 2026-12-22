@@ -522,13 +522,13 @@ static void on_connect() {
   net::send_hello(j[0] ? j : nullptr);
 }
 
-// ---------- Task nút BOOT (50ms debounce) ----------
+// ---------- Task nút vật lý tùy chọn (chỉ bật nếu board profile có boot_btn >= 0) ----------
 static void boot_btn_task(void*) {
   hal::init_boot_button();
   for (;;) {
     vTaskDelay(pdMS_TO_TICKS(50));
     if (hal::boot_button_pressed()) {
-      ESP_LOGI(TAG, "BOOT button pressed -> toggle LAN P2P seek!");
+      ESP_LOGI(TAG, "Optional button pressed -> toggle LAN P2P auto-scan!");
       audio::play(audio::Sfx::Tap);
       trigger_p2p_seek();
     }
@@ -620,8 +620,11 @@ extern "C" void app_main(void) {
   net::start(cfg.wifi_ssid, cfg.wifi_pass, cfg.server_url, on_msg, on_connect);
   p2p::start(kP2pCb);
 
-  xTaskCreate(boot_btn_task, "boot_btn", 3072, nullptr, 6, nullptr);
+  if (hal::board().btn.boot_btn >= 0) {
+    xTaskCreate(boot_btn_task, "boot_btn", 3072, nullptr, 6, nullptr);
+  }
   xTaskCreate(game_task, "game", 6144, nullptr, 5, nullptr);
 
-  ESP_LOGI(TAG, "NORMAL MODE ACTIVE | WiFi=%s | Server=%s | P2P=UDP:42110 (BOOT)", cfg.wifi_ssid, cfg.server_url);
+  ESP_LOGI(TAG, "NORMAL MODE ACTIVE | Board=%s (%dx%d) | WiFi=%s | Server=%s | P2P=UDP:42110 (auto-scan)",
+           hal::board().id, hal::screen_w(), hal::screen_h(), cfg.wifi_ssid, cfg.server_url);
 }
