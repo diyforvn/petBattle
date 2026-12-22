@@ -207,7 +207,6 @@ $<TARGET_FILE:idf::perfmon>
 $<TARGET_FILE:idf::rt>
 $<TARGET_FILE:idf::spiffs>
 $<TARGET_FILE:idf::pet_core>
-$<TARGET_FILE:idf::pet_audio>
 $<TARGET_FILE:idf::espressif__esp_lcd_ili9341>
 $<TARGET_FILE:__idf_esp_lcd>
 $<TARGET_FILE:__idf_driver>
@@ -219,6 +218,8 @@ $<TARGET_FILE:idf::pet_hal>
 $<TARGET_FILE:__idf_esp_driver_ledc>
 $<TARGET_FILE:__idf_espressif__esp_lcd_ili9341>
 $<TARGET_FILE:__idf_jbrilha__esp_lcd_st7789>
+$<TARGET_FILE:idf::pet_audio>
+$<TARGET_FILE:__idf_pet_hal>
 $<TARGET_FILE:idf::espressif__cjson>
 $<TARGET_FILE:idf::espressif__esp_websocket_client>
 $<TARGET_FILE:idf::pet_net>
@@ -229,7 +230,6 @@ $<TARGET_FILE:idf::pet_ui>
 $<TARGET_FILE:__idf_pet_audio>
 $<TARGET_FILE:idf::pet_config>
 $<TARGET_FILE:idf::main>
-$<TARGET_FILE:__idf_pet_hal>
 $<TARGET_FILE:__idf_pet_net>
 $<TARGET_FILE:__idf_pet_ui>
 $<TARGET_FILE:__idf_pet_config>

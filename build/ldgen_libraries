@@ -207,7 +207,6 @@ F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-
 F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/rt/librt.a
 F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/spiffs/libspiffs.a
 F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/pet_core/libpet_core.a
-F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/pet_audio/libpet_audio.a
 F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/espressif__esp_lcd_ili9341/libespressif__esp_lcd_ili9341.a
 F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/esp_lcd/libesp_lcd.a
 F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/driver/libdriver.a
@@ -219,6 +218,8 @@ F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-
 F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/esp_driver_ledc/libesp_driver_ledc.a
 F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/espressif__esp_lcd_ili9341/libespressif__esp_lcd_ili9341.a
 F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/jbrilha__esp_lcd_st7789/libjbrilha__esp_lcd_st7789.a
+F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/pet_audio/libpet_audio.a
+F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/pet_hal/libpet_hal.a
 F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/espressif__cjson/libespressif__cjson.a
 F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/espressif__esp_websocket_client/libespressif__esp_websocket_client.a
 F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/pet_net/libpet_net.a
@@ -229,7 +230,6 @@ F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-
 F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/pet_audio/libpet_audio.a
 F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/pet_config/libpet_config.a
 F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/main/libmain.a
-F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/pet_hal/libpet_hal.a
 F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/pet_net/libpet_net.a
 F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/pet_ui/libpet_ui.a
 F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/pet_config/libpet_config.a
