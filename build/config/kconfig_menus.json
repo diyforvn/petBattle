@@ -6241,151 +6241,521 @@
     {
         "children": [
             {
-                "children": [],
-                "depends_on": null,
-                "help": null,
-                "id": "LT_WIFI_SSID",
-                "name": "LT_WIFI_SSID",
-                "range": null,
-                "title": "WiFi SSID",
-                "type": "string"
-            },
-            {
-                "children": [],
-                "depends_on": null,
-                "help": null,
-                "id": "LT_WIFI_PASS",
-                "name": "LT_WIFI_PASS",
-                "range": null,
-                "title": "WiFi password",
-                "type": "string"
-            },
-            {
-                "children": [],
-                "depends_on": null,
-                "help": null,
-                "id": "LT_SERVER_URL",
-                "name": "LT_SERVER_URL",
-                "range": null,
-                "title": "URL server (ws://IP:8080/ws)",
-                "type": "string"
-            },
-            {
-                "children": [],
-                "depends_on": null,
-                "help": null,
-                "id": "LT_LCD_ST7789",
-                "name": "LT_LCD_ST7789",
-                "range": null,
-                "title": "D\u00f9ng ST7789 thay v\u00ec ILI9341",
-                "type": "bool"
-            },
-            {
                 "children": [
                     {
                         "children": [],
                         "depends_on": null,
                         "help": null,
-                        "id": "LT_TOUCH_CS",
-                        "name": "LT_TOUCH_CS",
+                        "id": "LT_WIFI_SSID",
+                        "name": "LT_WIFI_SSID",
                         "range": null,
-                        "title": "CS",
-                        "type": "int"
+                        "title": "WiFi SSID",
+                        "type": "string"
                     },
                     {
                         "children": [],
                         "depends_on": null,
                         "help": null,
-                        "id": "LT_TOUCH_IRQ",
-                        "name": "LT_TOUCH_IRQ",
+                        "id": "LT_WIFI_PASS",
+                        "name": "LT_WIFI_PASS",
                         "range": null,
-                        "title": "IRQ (-1 = kh\u00f4ng d\u00f9ng)",
-                        "type": "int"
+                        "title": "WiFi password",
+                        "type": "string"
                     },
                     {
                         "children": [],
                         "depends_on": null,
                         "help": null,
-                        "id": "LT_TOUCH_MISO",
-                        "name": "LT_TOUCH_MISO",
+                        "id": "LT_SERVER_URL",
+                        "name": "LT_SERVER_URL",
                         "range": null,
-                        "title": "MISO (chia s\u1ebb bus SPI3 v\u1edbi LCD)",
-                        "type": "int"
-                    },
-                    {
-                        "children": [],
-                        "depends_on": null,
-                        "help": null,
-                        "id": "LT_TOUCH_X_MIN",
-                        "name": "LT_TOUCH_X_MIN",
-                        "range": null,
-                        "title": "X min",
-                        "type": "int"
-                    },
-                    {
-                        "children": [],
-                        "depends_on": null,
-                        "help": null,
-                        "id": "LT_TOUCH_X_MAX",
-                        "name": "LT_TOUCH_X_MAX",
-                        "range": null,
-                        "title": "X max",
-                        "type": "int"
-                    },
-                    {
-                        "children": [],
-                        "depends_on": null,
-                        "help": null,
-                        "id": "LT_TOUCH_Y_MIN",
-                        "name": "LT_TOUCH_Y_MIN",
-                        "range": null,
-                        "title": "Y min",
-                        "type": "int"
-                    },
-                    {
-                        "children": [],
-                        "depends_on": null,
-                        "help": null,
-                        "id": "LT_TOUCH_Y_MAX",
-                        "name": "LT_TOUCH_Y_MAX",
-                        "range": null,
-                        "title": "Y max",
-                        "type": "int"
-                    },
-                    {
-                        "children": [],
-                        "depends_on": null,
-                        "help": null,
-                        "id": "LT_TOUCH_SWAP_XY",
-                        "name": "LT_TOUCH_SWAP_XY",
-                        "range": null,
-                        "title": "swap XY",
-                        "type": "bool"
-                    },
-                    {
-                        "children": [],
-                        "depends_on": null,
-                        "help": null,
-                        "id": "LT_TOUCH_MIRROR_X",
-                        "name": "LT_TOUCH_MIRROR_X",
-                        "range": null,
-                        "title": "mirror X",
-                        "type": "bool"
-                    },
-                    {
-                        "children": [],
-                        "depends_on": null,
-                        "help": null,
-                        "id": "LT_TOUCH_MIRROR_Y",
-                        "name": "LT_TOUCH_MIRROR_Y",
-                        "range": null,
-                        "title": "mirror Y",
-                        "type": "bool"
+                        "title": "URL server (ws://IP:8080/ws)",
+                        "type": "string"
                     }
                 ],
                 "depends_on": null,
-                "id": "linh-thu-touch-xpt2046-copy-t\u1eeb-sdkconfig-c\u1ee7a-project-xiaozhi--F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-main-Kconfig.projbuild-14",
-                "title": "Touch XPT2046 (copy t\u1eeb sdkconfig c\u1ee7a project xiaozhi)",
+                "id": "linh-thu-m\u1ea1ng-server-m\u1eb7c-\u0111\u1ecbnh-c\u00f3-th\u1ec3-\u0111\u1ed5i-qua-ap-mode--F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-main-Kconfig.projbuild-2",
+                "title": "M\u1ea1ng & Server m\u1eb7c \u0111\u1ecbnh (c\u00f3 th\u1ec3 \u0111\u1ed5i qua AP mode)",
+                "type": "menu"
+            },
+            {
+                "children": [
+                    {
+                        "children": [
+                            {
+                                "children": [],
+                                "depends_on": "<choice LT_BOARD_SELECT>",
+                                "help": null,
+                                "id": "LT_BOARD_DIYFOR_XZ_M",
+                                "name": "LT_BOARD_DIYFOR_XZ_M",
+                                "range": null,
+                                "title": "DIYFOR XZ_M (ESP32-S3, ILI9341/ST7789 320x240, I2S)",
+                                "type": "bool"
+                            },
+                            {
+                                "children": [],
+                                "depends_on": "<choice LT_BOARD_SELECT>",
+                                "help": null,
+                                "id": "LT_BOARD_CYD_2432S028",
+                                "name": "LT_BOARD_CYD_2432S028",
+                                "range": null,
+                                "title": "CYD ESP32-2432S028 (ESP32, ILI9341 320x240, XPT2046)",
+                                "type": "bool"
+                            },
+                            {
+                                "children": [],
+                                "depends_on": "<choice LT_BOARD_SELECT>",
+                                "help": null,
+                                "id": "LT_BOARD_ST7789_240X240",
+                                "name": "LT_BOARD_ST7789_240X240",
+                                "range": null,
+                                "title": "Generic ST7789 240x240 vu\u00f4ng (1.3\"/1.54\")",
+                                "type": "bool"
+                            },
+                            {
+                                "children": [],
+                                "depends_on": "<choice LT_BOARD_SELECT>",
+                                "help": null,
+                                "id": "LT_BOARD_ST7789_240X280",
+                                "name": "LT_BOARD_ST7789_240X280",
+                                "range": null,
+                                "title": "Generic ST7789 240x280 (1.69\")",
+                                "type": "bool"
+                            },
+                            {
+                                "children": [],
+                                "depends_on": "<choice LT_BOARD_SELECT>",
+                                "help": null,
+                                "id": "LT_BOARD_ST7789_240X320",
+                                "name": "LT_BOARD_ST7789_240X320",
+                                "range": null,
+                                "title": "Generic ST7789 240x320 d\u1ecdc (2.0\"/2.4\"/2.8\")",
+                                "type": "bool"
+                            },
+                            {
+                                "children": [],
+                                "depends_on": "<choice LT_BOARD_SELECT>",
+                                "help": null,
+                                "id": "LT_BOARD_ST7789_320X170",
+                                "name": "LT_BOARD_ST7789_320X170",
+                                "range": null,
+                                "title": "Generic ST7789 320x170 ngang (1.9\")",
+                                "type": "bool"
+                            },
+                            {
+                                "children": [],
+                                "depends_on": "<choice LT_BOARD_SELECT>",
+                                "help": null,
+                                "id": "LT_BOARD_CUSTOM",
+                                "name": "LT_BOARD_CUSTOM",
+                                "range": null,
+                                "title": "Custom (t\u1ef1 c\u1ea5u h\u00ecnh ho\u00e0n to\u00e0n trong menuconfig)",
+                                "type": "bool"
+                            }
+                        ],
+                        "depends_on": null,
+                        "help": "Ch\u1ecdn c\u1ea5u h\u00ecnh board c\u00f3 s\u1eb5n ho\u1eb7c ch\u1ecdn 'Custom' \u0111\u1ec3 t\u1ef1 khai b\u00e1o to\u00e0n b\u1ed9 ch\u00e2n GPIO,\ndriver LCD, \u0111\u1ed9 ph\u00e2n gi\u1ea3i, touch v\u00e0 I2S loa cho m\u1ecdi d\u00f2ng chip ESP32/S2/S3/C3/C6.",
+                        "id": "linh-thu-ph\u1ea7n-c\u1ee9ng-board-h\u1ed7-tr\u1ee3-\u0111a-chip-esp32-lcd--ch\u1ecdn-lo\u1ea1i-board-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-main-Kconfig.projbuild-15",
+                        "name": "LT_BOARD_SELECT",
+                        "title": "Ch\u1ecdn lo\u1ea1i Board",
+                        "type": "choice"
+                    },
+                    {
+                        "children": [],
+                        "depends_on": "LT_BOARD_DIYFOR_XZ_M || LT_BOARD_CUSTOM",
+                        "help": null,
+                        "id": "LT_LCD_ST7789",
+                        "name": "LT_LCD_ST7789",
+                        "range": null,
+                        "title": "D\u00f9ng ST7789 thay v\u00ec ILI9341",
+                        "type": "bool"
+                    },
+                    {
+                        "children": [],
+                        "depends_on": "LT_BOARD_CUSTOM",
+                        "help": null,
+                        "id": "LT_LCD_W",
+                        "name": "LT_LCD_W",
+                        "range": null,
+                        "title": "Chi\u1ec1u r\u1ed9ng LCD (px)",
+                        "type": "int"
+                    },
+                    {
+                        "children": [],
+                        "depends_on": "LT_BOARD_CUSTOM",
+                        "help": null,
+                        "id": "LT_LCD_H",
+                        "name": "LT_LCD_H",
+                        "range": null,
+                        "title": "Chi\u1ec1u cao LCD (px)",
+                        "type": "int"
+                    },
+                    {
+                        "children": [],
+                        "depends_on": "LT_BOARD_CUSTOM",
+                        "help": null,
+                        "id": "LT_LCD_OFFSET_X",
+                        "name": "LT_LCD_OFFSET_X",
+                        "range": null,
+                        "title": "LCD offset X (gap)",
+                        "type": "int"
+                    },
+                    {
+                        "children": [],
+                        "depends_on": "LT_BOARD_CUSTOM",
+                        "help": null,
+                        "id": "LT_LCD_OFFSET_Y",
+                        "name": "LT_LCD_OFFSET_Y",
+                        "range": null,
+                        "title": "LCD offset Y (gap)",
+                        "type": "int"
+                    },
+                    {
+                        "children": [],
+                        "depends_on": "LT_BOARD_CUSTOM",
+                        "help": null,
+                        "id": "LT_LCD_INVERT",
+                        "name": "LT_LCD_INVERT",
+                        "range": null,
+                        "title": "\u0110\u1ea3o m\u00e0u LCD (invert color)",
+                        "type": "bool"
+                    },
+                    {
+                        "children": [],
+                        "depends_on": "LT_BOARD_CUSTOM",
+                        "help": null,
+                        "id": "LT_LCD_SWAP_XY",
+                        "name": "LT_LCD_SWAP_XY",
+                        "range": null,
+                        "title": "LCD swap XY (ngang/d\u1ecdc)",
+                        "type": "bool"
+                    },
+                    {
+                        "children": [],
+                        "depends_on": "LT_BOARD_CUSTOM",
+                        "help": null,
+                        "id": "LT_LCD_MIRROR_X",
+                        "name": "LT_LCD_MIRROR_X",
+                        "range": null,
+                        "title": "LCD mirror X",
+                        "type": "bool"
+                    },
+                    {
+                        "children": [],
+                        "depends_on": "LT_BOARD_CUSTOM",
+                        "help": null,
+                        "id": "LT_LCD_MIRROR_Y",
+                        "name": "LT_LCD_MIRROR_Y",
+                        "range": null,
+                        "title": "LCD mirror Y",
+                        "type": "bool"
+                    },
+                    {
+                        "children": [],
+                        "depends_on": "LT_BOARD_CUSTOM",
+                        "help": null,
+                        "id": "LT_LCD_RGB_BGR",
+                        "name": "LT_LCD_RGB_BGR",
+                        "range": null,
+                        "title": "Th\u1ee9 t\u1ef1 m\u00e0u BGR (t\u1eaft = RGB)",
+                        "type": "bool"
+                    },
+                    {
+                        "children": [],
+                        "depends_on": "LT_BOARD_CUSTOM",
+                        "help": null,
+                        "id": "LT_LCD_USE_SPI3",
+                        "name": "LT_LCD_USE_SPI3",
+                        "range": null,
+                        "title": "D\u00f9ng SPI3_HOST (ch\u1ec9 ESP32/S2/S3; t\u1eaft = SPI2_HOST cho C3/C6)",
+                        "type": "bool"
+                    },
+                    {
+                        "children": [],
+                        "depends_on": "LT_BOARD_CUSTOM",
+                        "help": null,
+                        "id": "LT_LCD_PCLK_MHZ",
+                        "name": "LT_LCD_PCLK_MHZ",
+                        "range": null,
+                        "title": "T\u1ea7n s\u1ed1 SPI LCD (MHz)",
+                        "type": "int"
+                    },
+                    {
+                        "children": [
+                            {
+                                "children": [],
+                                "depends_on": "LT_BOARD_CUSTOM",
+                                "help": null,
+                                "id": "LT_LCD_MOSI",
+                                "name": "LT_LCD_MOSI",
+                                "range": null,
+                                "title": "MOSI",
+                                "type": "int"
+                            },
+                            {
+                                "children": [],
+                                "depends_on": "LT_BOARD_CUSTOM",
+                                "help": null,
+                                "id": "LT_LCD_CLK",
+                                "name": "LT_LCD_CLK",
+                                "range": null,
+                                "title": "CLK / SCK",
+                                "type": "int"
+                            },
+                            {
+                                "children": [],
+                                "depends_on": "LT_BOARD_CUSTOM",
+                                "help": null,
+                                "id": "LT_LCD_CS",
+                                "name": "LT_LCD_CS",
+                                "range": null,
+                                "title": "CS (-1 = n\u1ed1i c\u1ee9ng GND)",
+                                "type": "int"
+                            },
+                            {
+                                "children": [],
+                                "depends_on": "LT_BOARD_CUSTOM",
+                                "help": null,
+                                "id": "LT_LCD_DC",
+                                "name": "LT_LCD_DC",
+                                "range": null,
+                                "title": "DC",
+                                "type": "int"
+                            },
+                            {
+                                "children": [],
+                                "depends_on": "LT_BOARD_CUSTOM",
+                                "help": null,
+                                "id": "LT_LCD_RST",
+                                "name": "LT_LCD_RST",
+                                "range": null,
+                                "title": "RST (-1 = kh\u00f4ng d\u00f9ng)",
+                                "type": "int"
+                            },
+                            {
+                                "children": [],
+                                "depends_on": "LT_BOARD_CUSTOM",
+                                "help": null,
+                                "id": "LT_LCD_BL",
+                                "name": "LT_LCD_BL",
+                                "range": null,
+                                "title": "Backlight BL (-1 = kh\u00f4ng d\u00f9ng)",
+                                "type": "int"
+                            },
+                            {
+                                "children": [],
+                                "depends_on": "LT_BOARD_CUSTOM",
+                                "help": null,
+                                "id": "LT_LCD_BL_ACTIVE_LOW",
+                                "name": "LT_LCD_BL_ACTIVE_LOW",
+                                "range": null,
+                                "title": "Backlight active LOW",
+                                "type": "bool"
+                            }
+                        ],
+                        "depends_on": "LT_BOARD_CUSTOM",
+                        "id": "linh-thu-ph\u1ea7n-c\u1ee9ng-board-h\u1ed7-tr\u1ee3-\u0111a-chip-esp32-lcd--ch\u00e2n-gpio-lcd-custom--F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-main-Kconfig.projbuild-102",
+                        "title": "Ch\u00e2n GPIO LCD (Custom)",
+                        "type": "menu"
+                    },
+                    {
+                        "children": [
+                            {
+                                "children": [],
+                                "depends_on": "LT_BOARD_CUSTOM",
+                                "help": null,
+                                "id": "LT_I2S_ENABLED",
+                                "name": "LT_I2S_ENABLED",
+                                "range": null,
+                                "title": "B\u1eadt loa I2S",
+                                "type": "bool"
+                            },
+                            {
+                                "children": [],
+                                "depends_on": "LT_BOARD_CUSTOM",
+                                "help": null,
+                                "id": "LT_I2S_BCLK",
+                                "name": "LT_I2S_BCLK",
+                                "range": null,
+                                "title": "BCLK",
+                                "type": "int"
+                            },
+                            {
+                                "children": [],
+                                "depends_on": "LT_BOARD_CUSTOM",
+                                "help": null,
+                                "id": "LT_I2S_WS",
+                                "name": "LT_I2S_WS",
+                                "range": null,
+                                "title": "WS / LRCK",
+                                "type": "int"
+                            },
+                            {
+                                "children": [],
+                                "depends_on": "LT_BOARD_CUSTOM",
+                                "help": null,
+                                "id": "LT_I2S_DOUT",
+                                "name": "LT_I2S_DOUT",
+                                "range": null,
+                                "title": "DOUT (ra loa)",
+                                "type": "int"
+                            },
+                            {
+                                "children": [],
+                                "depends_on": "LT_BOARD_CUSTOM",
+                                "help": null,
+                                "id": "LT_I2S_DIN",
+                                "name": "LT_I2S_DIN",
+                                "range": null,
+                                "title": "DIN (mic, -1 n\u1ebfu kh\u00f4ng d\u00f9ng)",
+                                "type": "int"
+                            }
+                        ],
+                        "depends_on": "LT_BOARD_CUSTOM",
+                        "id": "linh-thu-ph\u1ea7n-c\u1ee9ng-board-h\u1ed7-tr\u1ee3-\u0111a-chip-esp32-lcd--\u00e2m-thanh-i2s-custom--F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-main-Kconfig.projbuild-127",
+                        "title": "\u00c2m thanh I2S (Custom)",
+                        "type": "menu"
+                    },
+                    {
+                        "children": [
+                            {
+                                "children": [],
+                                "depends_on": "LT_BOARD_CUSTOM",
+                                "help": null,
+                                "id": "LT_BOOT_BTN",
+                                "name": "LT_BOOT_BTN",
+                                "range": null,
+                                "title": "N\u00fat t\u00f9y ch\u1ecdn (vd GPIO 0, -1 = kh\u00f4ng d\u00f9ng)",
+                                "type": "int"
+                            },
+                            {
+                                "children": [],
+                                "depends_on": "LT_BOARD_CUSTOM",
+                                "help": null,
+                                "id": "LT_LED_PIN",
+                                "name": "LT_LED_PIN",
+                                "range": null,
+                                "title": "LED tr\u1ea1ng th\u00e1i (-1 = kh\u00f4ng d\u00f9ng)",
+                                "type": "int"
+                            }
+                        ],
+                        "depends_on": "LT_BOARD_CUSTOM",
+                        "id": "linh-thu-ph\u1ea7n-c\u1ee9ng-board-h\u1ed7-tr\u1ee3-\u0111a-chip-esp32-lcd--n\u00fat-b\u1ea5m-led-custom--F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-main-Kconfig.projbuild-146",
+                        "title": "N\u00fat b\u1ea5m & LED (Custom)",
+                        "type": "menu"
+                    },
+                    {
+                        "children": [
+                            {
+                                "children": [],
+                                "depends_on": null,
+                                "help": null,
+                                "id": "LT_TOUCH_CS",
+                                "name": "LT_TOUCH_CS",
+                                "range": null,
+                                "title": "CS",
+                                "type": "int"
+                            },
+                            {
+                                "children": [],
+                                "depends_on": null,
+                                "help": null,
+                                "id": "LT_TOUCH_IRQ",
+                                "name": "LT_TOUCH_IRQ",
+                                "range": null,
+                                "title": "IRQ (-1 = kh\u00f4ng d\u00f9ng)",
+                                "type": "int"
+                            },
+                            {
+                                "children": [],
+                                "depends_on": null,
+                                "help": null,
+                                "id": "LT_TOUCH_MISO",
+                                "name": "LT_TOUCH_MISO",
+                                "range": null,
+                                "title": "MISO (chia s\u1ebb bus SPI v\u1edbi LCD)",
+                                "type": "int"
+                            },
+                            {
+                                "children": [],
+                                "depends_on": null,
+                                "help": null,
+                                "id": "LT_TOUCH_X_MIN",
+                                "name": "LT_TOUCH_X_MIN",
+                                "range": null,
+                                "title": "X min",
+                                "type": "int"
+                            },
+                            {
+                                "children": [],
+                                "depends_on": null,
+                                "help": null,
+                                "id": "LT_TOUCH_X_MAX",
+                                "name": "LT_TOUCH_X_MAX",
+                                "range": null,
+                                "title": "X max",
+                                "type": "int"
+                            },
+                            {
+                                "children": [],
+                                "depends_on": null,
+                                "help": null,
+                                "id": "LT_TOUCH_Y_MIN",
+                                "name": "LT_TOUCH_Y_MIN",
+                                "range": null,
+                                "title": "Y min",
+                                "type": "int"
+                            },
+                            {
+                                "children": [],
+                                "depends_on": null,
+                                "help": null,
+                                "id": "LT_TOUCH_Y_MAX",
+                                "name": "LT_TOUCH_Y_MAX",
+                                "range": null,
+                                "title": "Y max",
+                                "type": "int"
+                            },
+                            {
+                                "children": [],
+                                "depends_on": null,
+                                "help": null,
+                                "id": "LT_TOUCH_SWAP_XY",
+                                "name": "LT_TOUCH_SWAP_XY",
+                                "range": null,
+                                "title": "swap XY",
+                                "type": "bool"
+                            },
+                            {
+                                "children": [],
+                                "depends_on": null,
+                                "help": null,
+                                "id": "LT_TOUCH_MIRROR_X",
+                                "name": "LT_TOUCH_MIRROR_X",
+                                "range": null,
+                                "title": "mirror X",
+                                "type": "bool"
+                            },
+                            {
+                                "children": [],
+                                "depends_on": null,
+                                "help": null,
+                                "id": "LT_TOUCH_MIRROR_Y",
+                                "name": "LT_TOUCH_MIRROR_Y",
+                                "range": null,
+                                "title": "mirror Y",
+                                "type": "bool"
+                            }
+                        ],
+                        "depends_on": null,
+                        "id": "linh-thu-ph\u1ea7n-c\u1ee9ng-board-h\u1ed7-tr\u1ee3-\u0111a-chip-esp32-lcd--touch-xpt2046-\u0111\u1ec3-cs-1-n\u1ebfu-board-kh\u00f4ng-c\u00f3-c\u1ea3m-\u1ee9ng--F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-main-Kconfig.projbuild-156",
+                        "title": "Touch XPT2046 (\u0111\u1ec3 CS = -1 n\u1ebfu board kh\u00f4ng c\u00f3 c\u1ea3m \u1ee9ng)",
+                        "type": "menu"
+                    }
+                ],
+                "depends_on": null,
+                "id": "linh-thu-ph\u1ea7n-c\u1ee9ng-board-h\u1ed7-tr\u1ee3-\u0111a-chip-esp32-lcd--F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-main-Kconfig.projbuild-14",
+                "title": "Ph\u1ea7n c\u1ee9ng & Board (h\u1ed7 tr\u1ee3 \u0111a chip ESP32 & LCD)",
                 "type": "menu"
             }
         ],
