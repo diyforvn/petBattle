@@ -1,6 +1,6 @@
 'use strict';
 // Linh Thú server: HTTP (web + /data) + WebSocket (board & viewer). Chạy: node index.js [port]
-const http = require('http'), fs = require('fs'), path = require('path');
+const http = require('http'), fs = require('fs'), path = require('path'), os = require('os');
 const { WebSocketServer } = require('ws');
 const D = require('./lib/data');
 const rng = require('./lib/rng');
@@ -165,15 +165,42 @@ function onMsg(c, m) {
 }
 
 // ---------- HTTP + WS ----------
+const WEB_ROOT = path.resolve(WEB) + path.sep;
+const DATA_ROOT = path.resolve(DATA) + path.sep;
+
+function lanIps() {
+  const out = [];
+  const nets = os.networkInterfaces();
+  for (const list of Object.values(nets)) {
+    for (const n of list || []) {
+      if (n.family === 'IPv4' && !n.internal) out.push(n.address);
+    }
+  }
+  return out;
+}
+
 const server = http.createServer((req, res) => {
-  const url = decodeURIComponent(req.url.split('?')[0]);
+  let url = '/';
+  try { url = decodeURIComponent((req.url || '/').split('?')[0]); }
+  catch (_) { res.writeHead(400); return res.end('Bad URL'); }
+
+  if (url === '/api/health') {
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+    return res.end(JSON.stringify({ ok: true, app: 'linhthu', hash: D.hash }));
+  }
+  if (url === '/favicon.ico') { res.writeHead(204); return res.end(); }
+
   let file;
-  if (url.startsWith('/data/')) file = path.join(DATA, path.basename(url));
-  else file = path.join(WEB, url === '/' ? 'index.html' : url);
-  if (!file.startsWith(WEB) && !file.startsWith(DATA)) { res.writeHead(403); return res.end(); }
+  if (url.startsWith('/data/')) file = path.resolve(DATA, path.basename(url));
+  else file = path.resolve(WEB, url === '/' ? 'index.html' : url.replace(/^\/+/, ''));
+
+  const okWeb = file.toLowerCase().startsWith(WEB_ROOT.toLowerCase());
+  const okData = file.toLowerCase().startsWith(DATA_ROOT.toLowerCase());
+  if (!okWeb && !okData) { res.writeHead(403); return res.end('Forbidden'); }
+
   fs.readFile(file, (err, buf) => {
-    if (err) { res.writeHead(404); return res.end('404'); }
-    res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
+    if (err) { res.writeHead(404); return res.end('404 Not Found'); }
+    res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream', 'Cache-Control': 'no-cache' });
     res.end(buf);
   });
 });
@@ -192,5 +219,25 @@ wss.on('connection', (ws) => {
 });
 setInterval(() => { for (const c of clients) { if (!c.alive) { c.ws.terminate(); continue; } c.alive = false; try { c.ws.ping(); } catch (_) {} } }, 15000).unref();
 
-if (require.main === module) server.listen(PORT, '0.0.0.0', () => console.log(`Linh Thú server: http://0.0.0.0:${PORT}  (data ${D.hash})`));
+if (require.main === module) {
+  server.on('error', (err) => {
+    if (err.code === 'EADDRINUSE') {
+      console.error(`Cong ${PORT} dang duoc su dung. Neu server da chay san, hay mo http://localhost:${PORT}`);
+      process.exit(2);
+    }
+    console.error('Loi khoi dong server:', err.message);
+    process.exit(1);
+  });
+  server.listen(PORT, '0.0.0.0', () => {
+    console.log('====================================================');
+    console.log(`  LINH THU SERVER DANG CHAY  (data ${D.hash})`);
+    console.log(`  Web (PC nay):   http://localhost:${PORT}`);
+    for (const ip of lanIps()) {
+      console.log(`  Web (LAN):      http://${ip}:${PORT}`);
+      console.log(`  ESP32 WS URL:   ws://${ip}:${PORT}/ws`);
+    }
+    console.log('  Dong cua so nay de tat server.');
+    console.log('====================================================');
+  });
+}
 module.exports = { server, wss, D };

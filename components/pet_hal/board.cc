@@ -228,8 +228,8 @@ bool init_display_and_touch() {
 
   esp_lcd_panel_io_handle_t io = nullptr;
   esp_lcd_panel_io_spi_config_t ic = {};
-  ic.cs_gpio_num = lcd.pin_cs;
-  ic.dc_gpio_num = lcd.pin_dc;
+  ic.cs_gpio_num = static_cast<gpio_num_t>(lcd.pin_cs);
+  ic.dc_gpio_num = static_cast<gpio_num_t>(lcd.pin_dc);
   ic.spi_mode = 0;
   ic.pclk_hz = lcd.pclk_hz;
   ic.trans_queue_depth = 10;
@@ -243,7 +243,7 @@ bool init_display_and_touch() {
 
   esp_lcd_panel_handle_t panel = nullptr;
   esp_lcd_panel_dev_config_t pc = {};
-  pc.reset_gpio_num = lcd.pin_rst;
+  pc.reset_gpio_num = static_cast<gpio_num_t>(lcd.pin_rst);
   pc.bits_per_pixel = 16;
   pc.rgb_ele_order = (lcd.rgb_order == RgbOrder::BGR) ? LCD_RGB_ELEMENT_ORDER_BGR : LCD_RGB_ELEMENT_ORDER_RGB;
   err = pe->create(io, &pc, &panel);

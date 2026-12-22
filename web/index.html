@@ -88,36 +88,63 @@ button.gold:hover:not(:disabled){background:#f0b030}
 const $ = id => document.getElementById(id);
 const CELL = 64, SC = 2;                       // sprite 64px phóng 2x => 128px trên canvas 320x240 gốc
 const POSES = [];
-let D = {}, atlas = null, meta = null, bgImg = null;
-let ws, hash = '';
+let D = { species: new Map(), skills: new Map(), types: [] }, atlas = null, meta = null, bgImg = null;
+let ws = null, hash = '';
 const state = { boards: [], battles: [], queue: 0, top: [], sel: [], focus: null };
-const B = new Map();                           // id -> client-side battle view {sides:[{name,species,lvl,hp,max,status,pose,dx,fade}], q:[], busy}
+const B = new Map();                           // id -> client-side battle view
 const floats = [];
-let clock = 0;
+const fxList = [];                             // active canvas VFX instances
+let flashFx = { col: '#fff', opa: 0, t: 0, dur: 1 };
+let shakeFx = { amp: 0, t: 0, dur: 1 };
+let lastT = 0;
 
 // ---------- tải dữ liệu & asset ----------
 async function boot() {
-  const j = u => fetch(u).then(r => r.json());
-  const [sp, sk, ty] = await Promise.all([j('/data/species.json'), j('/data/skills.json'), j('/data/types.json')]);
-  D.species = new Map(sp.species.map(s => [s.id, s])); D.skills = new Map(sk.skills.map(s => [s.id, s])); D.types = ty.types;
-  meta = await j('/assets/atlas.json'); meta.poses.forEach(p => POSES.push(p));
-  const img = (u) => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = u; });
-  atlas = await img('/assets/atlas.png'); bgImg = await img('/assets/arena.png');
-  setHeader(); connect(); requestAnimationFrame(loop);
+  if (location.protocol === 'file:') {
+    $('conn').innerHTML = '<span class="off">● hãy chạy LinhThu_Arena.bat</span>';
+    log('Bạn đang mở trực tiếp file HTML (file://). Hãy kích đúp file LinhThu_Arena.bat để khởi động server và mở đấu trường đúng cách!', 'bad');
+    return;
+  }
+  try {
+    const j = async u => { const r = await fetch(u); if (!r.ok) throw new Error(`${u} (${r.status})`); return r.json(); };
+    const [sp, sk, ty] = await Promise.all([j('/data/species.json'), j('/data/skills.json'), j('/data/types.json')]);
+    D.species = new Map(sp.species.map(s => [s.id, s]));
+    D.skills = new Map(sk.skills.map(s => [s.id, s]));
+    D.types = ty.types;
+    meta = await j('/assets/atlas.json');
+    meta.poses.forEach(p => POSES.push(p));
+    const img = u => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error(`Không tải được ${u}`)); i.src = u; });
+    [atlas, bgImg] = await Promise.all([img('/assets/atlas.png'), img('/assets/arena.png')]);
+    setHeader();
+    connect();
+    requestAnimationFrame(loop);
+  } catch (err) {
+    $('conn').innerHTML = '<span class="off">● lỗi tải dữ liệu</span>';
+    log('Không thể khởi tạo đấu trường: ' + (err?.message || err) + '. Hãy kiểm tra server đang chạy qua LinhThu_Arena.bat.', 'bad');
+    console.error(err);
+  }
 }
 function sceneNow() { const h = new Date().getHours() + new Date().getMinutes() / 60; return h < 5 ? 'night' : h < 8 ? 'dawn' : h < 17 ? 'day' : h < 19.5 ? 'dusk' : h < 22 ? 'evening' : 'night'; }
 const SN = { dawn: 'bình minh', day: 'ban ngày', dusk: 'hoàng hôn', evening: 'buổi tối', night: 'ban đêm' };
-function setHeader() { const s = sceneNow(); document.body.style.setProperty('--hdr', `url(/assets/${s}.png)`); $('scene').textContent = SN[s];
-  $('clock').textContent = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }); setTimeout(setHeader, 30000); }
+function setHeader() {
+  const s = sceneNow();
+  document.body.style.setProperty('--hdr', `url(/assets/${s}.png)`);
+  $('scene').textContent = SN[s];
+  $('clock').textContent = new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+  setTimeout(setHeader, 30000);
+}
 
 // ---------- websocket ----------
 function connect() {
-  ws = new WebSocket(`ws://${location.host}/ws`);
+  const proto = location.protocol === 'https:' ? 'wss:' : 'ws:';
+  try { ws = new WebSocket(`${proto}//${location.host}/ws`); }
+  catch (e) { $('conn').innerHTML = '<span class="off">● không mở được WS</span>'; setTimeout(connect, 2000); return; }
   ws.onopen = () => { $('conn').innerHTML = '<span class="on">● đã kết nối</span>'; ws.send(JSON.stringify({ v: 1, t: 'hello', role: 'viewer' })); };
+  ws.onerror = () => { $('conn').innerHTML = '<span class="off">● lỗi kết nối WS</span>'; };
   ws.onclose = () => { $('conn').innerHTML = '<span class="off">● mất kết nối – thử lại…</span>'; setTimeout(connect, 2000); };
-  ws.onmessage = e => handle(JSON.parse(e.data));
+  ws.onmessage = e => { try { handle(JSON.parse(e.data)); } catch (err) { console.error(err); } };
 }
-const send = o => ws.readyState === 1 && ws.send(JSON.stringify({ v: 1, ...o }));
+const send = o => ws && ws.readyState === 1 && ws.send(JSON.stringify({ v: 1, ...o }));
 
 function handle(m) {
   if (m.t === 'welcome') { hash = m.data_hash; $('hash').textContent = hash; }
@@ -132,7 +159,11 @@ function handle(m) {
 function startView(m) {
   const v = { id: m.battle, mode: m.mode, labels: m.sides.map(s => s.label), sides: m.info.map(i => ({ ...i, pose: 'idle0', dx: 0, dy: 0, fade: 1, flash: 0 })), q: [], busy: false, turn: 0, over: false };
   B.set(m.battle, v);
-  if (state.focus == null || B.get(state.focus)?.over) { state.focus = m.battle; $('log').innerHTML = ''; log(`Trận #${m.battle} (${modeName(m.mode)}): ${v.labels[0]} ⚔ ${v.labels[1]}`, 'sys'); $('banner').style.display = 'none'; updTitle(); }
+  if (state.focus == null || B.get(state.focus)?.over) {
+    state.focus = m.battle; fxList.length = 0; floats.length = 0;
+    $('log').innerHTML = ''; log(`Trận #${m.battle} (${modeName(m.mode)}): ${v.labels[0]} ⚔ ${v.labels[1]}`, 'sys');
+    $('banner').style.display = 'none'; updTitle();
+  }
 }
 const modeName = m => ({ pvp: 'PvP', training: 'Tập luyện', bot: 'Đấu bot', demo: 'Demo' }[m] || m);
 const spdMs = () => [0, 1.8, 1, 0.55, 0.25][+$('spd').value];
@@ -141,7 +172,7 @@ function foc() { return B.get(state.focus); }
 function updTitle() { const v = foc(); if (!v) return; $('title').textContent = `#${v.id} ${modeName(v.mode)}`; $('turn').textContent = v.over ? 'kết thúc' : `lượt ${v.turn}`; }
 function log(t, cls = '') { if (!$('log')) return; const d = document.createElement('div'); d.className = cls; d.textContent = t; $('log').appendChild(d); $('log').scrollTop = 1e9; }
 const nm = (v, s) => `${v.sides[s].name}`;
-const sname = id => D.skills.get(id)?.name || '?';
+const sname = id => id === 0 ? 'Vùng Vẫy' : (D.skills.get(id)?.name || '?');
 
 async function pump(v) {
   if (v.busy) return; v.busy = true;
@@ -150,32 +181,265 @@ async function pump(v) {
   if (v.over) setTimeout(() => B.delete(v.id), 20000);
 }
 function addFloat(side, txt, col) { floats.push({ side, txt, col, t: 0 }); }
+
+// =========================================================================
+// HỆ THỐNG HIỆU ỨNG SKILL (đồng bộ 35 skill 0..34 với firmware LCD skill_fx.cc)
+// =========================================================================
+const POS = [[170, 390], [470, 340]];
+const CTR = [[170, 325], [470, 275]]; // tâm cơ thể linh thú trên canvas 640x480
+const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const easeOut = t => 1 - (1 - t) * (1 - t);
+
+function triggerFlash(col, opa = 0.45, dur = 200) { flashFx = { col, opa, t: 0, dur }; }
+function triggerShake(amp = 8, dur = 280) { shakeFx = { amp, t: 0, dur }; }
+function spawnFx(dur, draw, delay = 0) { fxList.push({ t: -delay, dur, draw }); }
+
+function fxRing(cx, cy, r1, r2, col, lw = 6, fillOpa = 0, dur = 320, delay = 0) {
+  spawnFx(dur, (p) => {
+    const k = easeOut(p), r = lerp(r1, r2, k);
+    g.save();
+    g.globalAlpha = 1 - p * 0.92;
+    if (fillOpa > 0) { g.fillStyle = col; g.globalAlpha = fillOpa * (1 - p); g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill(); }
+    g.globalAlpha = 1 - p; g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
+    g.restore();
+  }, delay);
+}
+function fxBurst(cx, cy, cnt, dist, sz, c1, c2, dur = 320, delay = 0) {
+  for (let i = 0; i < cnt; i++) {
+    const ang = (Math.PI * 2 * i) / cnt + (i % 2) * 0.12;
+    const col = i % 2 ? c2 : c1;
+    spawnFx(dur, (p) => {
+      const k = easeOut(p), x = cx + Math.cos(ang) * dist * k, y = cy + Math.sin(ang) * dist * k;
+      g.save(); g.globalAlpha = 1 - p; g.fillStyle = col;
+      g.beginPath(); g.arc(x, y, sz * (1 - p * 0.45), 0, Math.PI * 2); g.fill();
+      g.restore();
+    }, delay);
+  }
+}
+function fxSlash(x1, y1, x2, y2, col, lw = 7, dur = 260, delay = 0) {
+  spawnFx(dur, (p) => {
+    g.save(); g.globalAlpha = 1 - p; g.strokeStyle = col; g.lineWidth = lw * (1 - p * 0.35); g.lineCap = 'round';
+    g.beginPath(); g.moveTo(x1, y1); g.lineTo(lerp(x1, x2, Math.min(1, p * 2.2)), lerp(y1, y2, Math.min(1, p * 2.2))); g.stroke();
+    g.restore();
+  }, delay);
+}
+function fxZigzag(x1, y1, x2, y2, segs, amp, col, lw = 6, dur = 280, delay = 0) {
+  const pts = [];
+  const steep = Math.abs(y2 - y1) > Math.abs(x2 - x1);
+  for (let i = 0; i <= segs; i++) {
+    let x = lerp(x1, x2, i / segs), y = lerp(y1, y2, i / segs);
+    if (i > 0 && i < segs) { const j = (i % 2 === 0 ? 1 : -1) * amp; if (steep) x += j; else y += j; }
+    pts.push([x, y]);
+  }
+  spawnFx(dur, (p) => {
+    g.save(); g.globalAlpha = 1 - p; g.strokeStyle = col; g.lineWidth = lw; g.lineJoin = 'round'; g.lineCap = 'round';
+    g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke();
+    g.restore();
+  }, delay);
+}
+function fxStream(ax, ay, tx, ty, cnt, r, c1, c2, dur = 260, gap = 36) {
+  for (let i = 0; i < cnt; i++) {
+    const col = i % 2 ? c2 : c1, rr = Math.max(4, r - (i % 2) * 2);
+    spawnFx(dur, (p) => {
+      const k = easeOut(p), x = lerp(ax, tx, k), y = lerp(ay, ty, k);
+      g.save(); g.globalAlpha = 1 - Math.max(0, (p - 0.65) / 0.35); g.fillStyle = col;
+      g.beginPath(); g.arc(x, y, rr, 0, Math.PI * 2); g.fill();
+      g.restore();
+    }, i * gap);
+  }
+}
+function fxSpeedLines(ax, ay, tx, ty, cnt, col, lw = 4, dur = 240) {
+  for (let i = 0; i < cnt; i++) {
+    const oy = (i - Math.floor(cnt / 2)) * 22;
+    fxSlash(ax, ay + oy, tx, ty + oy * 0.45, col, lw, dur, i * 35);
+  }
+}
+function fxRisingMotes(cx, cy, cnt, r, c1, c2, dur = 420) {
+  for (let i = 0; i < cnt; i++) {
+    const ox = (i - cnt / 2) * 22 + (i % 2 ? 6 : -6), oy = (i % 3) * 14, col = i % 2 ? c2 : c1;
+    spawnFx(dur, (p) => {
+      g.save(); g.globalAlpha = 1 - p; g.fillStyle = col;
+      g.beginPath(); g.arc(cx + ox + Math.sin(p * 6 + i) * 8, cy + oy - p * 84, r, 0, Math.PI * 2); g.fill();
+      g.restore();
+    }, i * 45);
+  }
+}
+function fxArc(cx, cy, r1, r2, a0, a1, rot0, rot1, col, lw = 8, dur = 320, delay = 0) {
+  spawnFx(dur, (p) => {
+    const k = easeOut(p), r = lerp(r1, r2, k), rot = lerp(rot0, rot1, k);
+    g.save(); g.globalAlpha = 1 - p; g.strokeStyle = col; g.lineWidth = lw; g.lineCap = 'round';
+    g.beginPath(); g.arc(cx, cy, r, a0 + rot, a1 + rot); g.stroke();
+    g.restore();
+  }, delay);
+}
+function fxCrossPlus(cx, cy, arm, lw, col, dur = 420, delay = 0) {
+  spawnFx(dur, (p) => {
+    const y = cy - p * 44;
+    g.save(); g.globalAlpha = 1 - p; g.fillStyle = col;
+    g.fillRect(cx - arm, y - lw / 2, arm * 2, lw);
+    g.fillRect(cx - lw / 2, y - arm, lw, arm * 2);
+    g.restore();
+  }, delay);
+}
+
+// Registry mở rộng: có thể gọi registerSkillFx(id, fn) để thêm/ghi đè skill mới
+const SKILL_FX = {};
+function registerSkillFx(id, fn) { SKILL_FX[id] = fn; }
+
+// ===== HỆ THƯỜNG & VÙNG VẪY (0..4) =====
+registerSkillFx(0, (c) => { fxSlash(c.tx-40,c.ty-36,c.tx+40,c.ty+36,'#e8e8f0',7,220); fxSlash(c.tx+40,c.ty-36,c.tx-40,c.ty+36,'#fff',6,220,50); fxBurst(c.tx,c.ty,6,56,8,'#d8d8e8','#ffb878',280,40); });
+registerSkillFx(1, (c) => { fxSpeedLines(c.ax,c.ay,c.tx,c.ty,4,'#fff',5,240); fxRing(c.tx,c.ty,18,74,'#fff0b0',7,0.2,280,100); fxBurst(c.tx,c.ty,7,68,9,'#fff','#ffd86a',280,100); });
+registerSkillFx(2, (c) => { const br = c.enemy ? Math.PI - 0.5 : -0.5; for (let i=0;i<3;i++) fxArc(c.ax,c.ay,28,98+i*18,-0.7,0.7,br,br,i===1?'#ffd86a':'#ff8a3a',5,340,i*70); });
+registerSkillFx(3, (c) => { fxRing(c.ax,c.ay,20,86,'#6ee7a0',6,0.22,380); fxCrossPlus(c.ax,c.ay,22,8,'#9bffc0',420,40); fxRisingMotes(c.ax,c.ay+24,7,9,'#6ee7a0','#fff',440); });
+registerSkillFx(4, (c) => { fxRing(c.ax,c.ay,92,20,'#6ee7ff',6,0,320); fxRing(c.ax,c.ay,66,14,'#ffd86a',5,0,280,80); fxSlash(c.ax-46,c.ay,c.ax+46,c.ay,'#fff',4,240,120); fxSlash(c.ax,c.ay-46,c.ax,c.ay+46,'#6ee7ff',4,240,120); });
+
+// ===== HỆ LỬA (5..9) =====
+registerSkillFx(5, (c) => { for (let i=0;i<3;i++){ const o=(i-1)*24; fxSlash(c.tx-46+o/2,c.ty-46+o,c.tx+46+o/2,c.ty+38+o,i===1?'#ffea60':'#ff4a1a',i===1?9:7,260,i*45); } fxBurst(c.tx,c.ty,6,56,8,'#ff6a1a','#ffd83a',280,90); });
+registerSkillFx(6, (c) => { fxRing(c.ax,c.ay,20,98,'#ff4a1a',7,0.24,360); fxRing(c.ax,c.ay,14,72,'#ffd83a',5,0,320,85); fxRisingMotes(c.ax,c.ay+26,8,11,'#ff5a1a','#ffea55',440); });
+registerSkillFx(7, (c) => { fxStream(c.ax,c.ay,c.tx,c.ty,6,20,'#ff4a1a','#ffd83a',260,36); fxRing(c.tx,c.ty,18,86,'#ff6a1a',8,0.35,300,190); fxBurst(c.tx,c.ty,8,82,11,'#ff3a1a','#ffe050',300,190); });
+registerSkillFx(8, (c) => { const cols=['#ff5a1a','#ffea55','#ff60a8']; for (let i=0;i<3;i++){ const oy=(i-1)*38, r=i===1?18:14; spawnFx(320,(p)=>{ const k=easeOut(p), x=lerp(c.ax,c.tx+(i-1)*18,k), y=lerp(c.ay+oy,c.ty+(i-1)*10,k)+Math.sin(p*Math.PI)*(i-1)*22; g.save(); g.globalAlpha=1-Math.max(0,(p-0.7)/0.3); g.fillStyle=cols[i]; g.strokeStyle='#fff'; g.lineWidth=3; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); g.stroke(); g.restore(); },i*65); } fxBurst(c.tx,c.ty,7,68,9,'#ff7a2a','#ffe055',280,220); });
+registerSkillFx(9, (c) => { triggerFlash('#ff5a1a',0.55,240); triggerShake(11,380); fxRing(c.tx,c.ty,16,155,'#ff3a1a',11,0.38,420); fxRing(c.tx,c.ty,14,112,'#ffa020',9,0.42,360,60); fxRing(c.tx,c.ty,10,68,'#fff080',7,0.52,300,120); fxBurst(c.tx,c.ty,10,120,14,'#ff4a1a','#ffee66',400,40); });
+
+// ===== HỆ NƯỚC (10..14) =====
+registerSkillFx(10, (c) => { fxStream(c.ax,c.ay,c.tx,c.ty,7,13,'#3aa0ff','#9ce0ff',240,28); fxBurst(c.tx,c.ty,6,58,8,'#3aa0ff','#fff',260,180); });
+registerSkillFx(11, (c) => { const pts=[[-52,-24],[52,-24],[-40,30],[40,30],[0,-48],[0,40]]; pts.forEach(([ox,oy],i)=>fxRing(c.ax+ox,c.ay+oy,8,28+i%2*10,'#7ad8ff',4,0.42,360,i*40)); });
+registerSkillFx(12, (c) => { const d=c.enemy?-1:1; fxArc(c.tx,c.ty,68,78,3.3,6.1,d*0.6,-d*0.9,'#2a88ff',12,300); fxArc(c.tx,c.ty,54,64,3.5,5.9,d*0.5,-d*1.0,'#b8f0ff',6,300,45); fxBurst(c.tx,c.ty,7,68,8,'#4ab0ff','#fff',280,90); });
+registerSkillFx(13, (c) => { spawnFx(440,(p)=>{ const hh=Math.sin(Math.min(1,p*1.4)*Math.PI/2)*360; const opa=p<0.65?0.78:0.78*(1-(p-0.65)/0.35); g.save(); g.globalAlpha=Math.max(0,opa); g.fillStyle='#2486ff'; g.strokeStyle='#a8ecff'; g.lineWidth=4; g.fillRect(c.tx-52,480-hh,104,hh); g.strokeRect(c.tx-52,480-hh,104,hh); g.restore(); }); fxRisingMotes(c.tx,c.ty+46,8,10,'#7ad8ff','#fff',400); });
+registerSkillFx(14, (c) => { triggerFlash('#1a78ff',0.45,240); triggerShake(9,360); for(let i=0;i<3;i++){ const ww=190-i*26, hh=340-i*42, sx=c.enemy?640:-ww, ex=c.enemy?-ww:640, col=['#1a68d8','#3aa8ff','#c8f4ff'][i]; spawnFx(460,(p)=>{ const x=lerp(sx,ex,easeOut(p)); g.save(); g.globalAlpha=0.72-i*0.1; g.fillStyle=col; g.beginPath(); g.roundRect(x,480-hh,ww,hh,36); g.fill(); g.restore(); },i*50); } fxBurst(c.tx,c.ty,10,98,11,'#60c8ff','#fff',360,150); });
+
+// ===== HỆ MỘC (15..19) =====
+registerSkillFx(15, (c) => { fxZigzag(c.ax,c.ay+18,c.tx+18,c.ty-24,5,18,'#38a84a',8,280); fxZigzag(c.ax,c.ay-10,c.tx-18,c.ty+28,5,18,'#6ee77a',6,280,75); fxBurst(c.tx,c.ty,6,50,7,'#4cc45a','#a8ff88',260,100); });
+registerSkillFx(16, (c) => { for(let i=0;i<8;i++){ const oy=(i%3-1)*30, r=7+i%2*4, col=i%2?'#c090ff':'#ffe866'; spawnFx(440,(p)=>{ const k=easeOut(p), x=lerp(c.ax,c.tx-40+i*14,k), y=lerp(c.ay+oy,c.ty+28-(i%3)*18,k)+Math.sin(p*8+i)*10; g.save(); g.globalAlpha=1-Math.max(0,(p-0.6)/0.4); g.fillStyle=col; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); g.restore(); },i*45); } });
+registerSkillFx(17, (c) => { for(let i=0;i<4;i++){ const oy=(i-1)*28-14, col=i%2?'#6ee7a0':'#2ec45a'; spawnFx(240,(p)=>{ const k=easeOut(p), x=lerp(c.ax,c.tx+(i%2)*20,k), y=lerp(c.ay+oy,c.ty+oy*0.45,k); g.save(); g.globalAlpha=1-Math.max(0,(p-0.7)/0.3); g.fillStyle=col; g.translate(x,y); g.rotate(c.enemy?-0.25:0.25); g.beginPath(); g.ellipse(0,0,18,7,0,0,7); g.fill(); g.restore(); },i*42); } fxSlash(c.tx-38,c.ty-28,c.tx+38,c.ty+28,'#88ffb0',5,220,150); });
+registerSkillFx(18, (c) => { fxStream(c.tx,c.ty,c.ax,c.ay,7,13,'#6ee7a0','#d8ff78',320,42); fxRing(c.ax,c.ay,18,76,'#6ee7a0',6,0.2,340,230); });
+registerSkillFx(19, (c) => { spawnFx(520,(p)=>{ const k=easeOut(Math.min(1,p*2.1)), y=lerp(-180,c.ty-60,k), opa=p<0.55?1:1-(p-0.55)/0.45; g.save(); g.globalAlpha=Math.max(0,opa); g.fillStyle='#7a4e28'; g.fillRect(c.tx-24,y,48,136); g.fillStyle='#2ea84a'; g.strokeStyle='#7ee78a'; g.lineWidth=5; g.beginPath(); g.ellipse(c.tx,y-10,72,46,0,0,7); g.fill(); g.stroke(); g.restore(); }); fxRing(c.tx,c.ty+28,20,118,'#6ee77a',7,0,340,220); fxBurst(c.tx,c.ty+18,9,90,11,'#4cc45a','#9b6e3a',320,220); triggerShake(10,360); });
+
+// ===== HỆ ĐIỆN (20..24) =====
+registerSkillFx(20, (c) => { fxRing(c.tx,c.ty,18,74,'#ffd83a',6,0,260); fxZigzag(c.tx-46,c.ty-42,c.tx+46,c.ty+42,4,14,'#fff070',5,220,20); fxZigzag(c.tx+46,c.ty-38,c.tx-46,c.ty+38,4,14,'#fff',4,220,60); });
+registerSkillFx(21, (c) => { fxRing(c.ax,c.ay,90,22,'#ffd83a',7,0,320); fxZigzag(c.ax-56,c.ay,c.ax+56,c.ay,4,20,'#ffee55',4,260,60); fxZigzag(c.ax,c.ay-56,c.ax,c.ay+56,4,20,'#fff',4,260,90); });
+registerSkillFx(22, (c) => { triggerFlash('#fff29a',0.38,140); fxZigzag(c.ax,c.ay,c.tx,c.ty,6,24,'#ffd83a',9,260); fxZigzag(c.ax,c.ay,c.tx,c.ty,6,14,'#fff',4,220,20); fxBurst(c.tx,c.ty,7,68,9,'#ffea44','#fff',260,60); });
+registerSkillFx(23, (c) => { for(let i=0;i<6;i++){ fxSlash(c.tx-66+i*26,10,c.tx-46+i*18,c.ty+18,i%2?'#fff':'#ffd83a',5,200,i*48); } fxRing(c.tx,c.ty,18,78,'#ffea55',6,0,300,150); });
+registerSkillFx(24, (c) => { triggerFlash('#fff5aa',0.6,220); triggerShake(11,380); spawnFx(380,(p)=>{ g.save(); g.globalAlpha=(1-p)*0.82; g.fillStyle='#fff49a'; g.fillRect(c.tx-28,0,56,c.ty+56); g.restore(); }); fxZigzag(c.tx,0,c.tx,c.ty+42,7,28,'#ffd83a',10,320); fxZigzag(c.tx,0,c.tx,c.ty+42,7,15,'#fff',5,280,20); fxRing(c.tx,c.ty+24,20,126,'#ffd83a',7,0,360,40); fxBurst(c.tx,c.ty,10,108,11,'#ffea3a','#fff',340,40); });
+
+// ===== HỆ ĐẤT (25..29) =====
+registerSkillFx(25, (c) => { for(let i=0;i<2;i++){ const oy=i*24-12; spawnFx(280,(p)=>{ const k=easeOut(p), x=lerp(c.ax,c.tx+i*14,k), y=lerp(c.ay+oy,c.ty,k)-Math.sin(p*Math.PI)*36; g.save(); g.globalAlpha=1-Math.max(0,(p-0.75)/0.25); g.fillStyle=i?'#9b7444':'#7c603e'; g.strokeStyle='#d0b080'; g.lineWidth=3; g.beginPath(); g.roundRect(x-16,y-14,32,28,8); g.fill(); g.stroke(); g.restore(); },i*70); } fxBurst(c.tx,c.ty,7,68,10,'#b98a4e','#7c603e',300,210); });
+registerSkillFx(26, (c) => { fxArc(c.ax,c.ay,64,64,0,2.4,0,Math.PI*1.8,'#c8a060',10,400); fxArc(c.ax,c.ay,64,64,Math.PI,Math.PI+2.4,0,Math.PI*1.8,'#8a643a',10,400); });
+registerSkillFx(27, (c) => { fxRing(c.tx,c.ty+46,20,108,'#b98a4e',9,0,340); fxRisingMotes(c.tx,c.ty+44,7,12,'#8a643a','#d4b078',380); triggerShake(9,300); });
+registerSkillFx(28, (c) => { fxSlash(c.ax-44,c.ay-36,c.ax+44,c.ay+36,'#d8e0e8',5,240); fxSlash(c.ax+44,c.ay-28,c.ax-44,c.ay+36,'#ffd86a',5,240,70); fxRing(c.ax,c.ay,24,78,'#b9c8d8',4,0,300,60); });
+registerSkillFx(29, (c) => { triggerFlash('#b98a4e',0.42,180); triggerShake(12,420); const gy=c.ty+52; fxZigzag(20,gy,620,gy,9,18,'#5c3e1c',9,400); fxZigzag(40,gy-6,600,gy-6,9,12,'#e8c888',4,360,20); fxRing(c.tx,c.ty+32,24,140,'#c89a58',9,0,380,40); fxBurst(c.tx,c.ty+24,10,112,13,'#8a643a','#d4b078',380,40); });
+
+// ===== HỆ GIÓ (30..34) =====
+registerSkillFx(30, (c) => { const d=c.enemy?-1:1; for(let i=0;i<3;i++){ const oy=(i-1)*24; fxSlash(c.tx-d*52,c.ty+oy-10,c.tx+d*46,c.ty+oy+10,i===1?'#fff':'#9be0d8',5,220,i*45); } });
+registerSkillFx(31, (c) => { const d=c.enemy?-1:1; for(let i=0;i<4;i++){ const y=c.ay-42+i*28; fxSlash(c.ax-d*78,y,c.ax+d*88,y-10,i%2?'#fff':'#9be0d8',5,280,i*48); } fxRing(c.ax,c.ay,24,80,'#9be0d8',4,0,320,50); });
+registerSkillFx(32, (c) => { const r=c.enemy?Math.PI:0; fxArc(c.tx,c.ty,24,96,2.1,4.5,r,r,'#9be0d8',9,300); fxArc(c.tx,c.ty,24,96,5.2,7.6,r,r,'#fff',6,300,55); });
+registerSkillFx(33, (c) => { fxSpeedLines(c.ax,c.ay,c.tx,c.ty,5,'#c8fff8',5,200); fxSlash(c.tx-42,c.ty-42,c.tx+42,c.ty+42,'#fff',7,200,80); fxRing(c.tx,c.ty,14,68,'#9be0d8',5,0,240,80); });
+registerSkillFx(34, (c) => { triggerFlash('#b8fff8',0.42,200); triggerShake(9,360); for(let i=0;i<3;i++){ const r=46+i*22; fxArc(c.tx,c.ty,r,r,0,4.2,i*1.9,i*1.9+7.2,i%2?'#fff':'#7ae8dc',8-i*2,420,i*35); } fxBurst(c.tx,c.ty,10,104,10,'#9be0d8','#fff',360,60); });
+
+function playSkillFx(attackerSide, skillId) {
+  const fn = SKILL_FX[skillId];
+  const [ax, ay] = CTR[attackerSide], [tx, ty] = CTR[1 - attackerSide];
+  const ctx = { ax, ay, tx, ty, enemy: attackerSide === 1 };
+  if (fn) fn(ctx);
+  else { fxRing(tx, ty, 18, 74, '#fff', 6, 0, 280); fxBurst(tx, ty, 6, 62, 8, '#ffd86a', '#fff', 280); }
+}
+
 async function play(v, e, show) {
   const S = v.sides, fast = !show;
   const w = ms => fast ? Promise.resolve() : sleep(ms);
   switch (e.e) {
     case 'turn': v.turn = e.n; if (show) { updTitle(); log(`— Lượt ${e.n} —`, 'sys'); } break;
-    case 'use': { S[e.side].pose = 'attack'; S[e.side].dx = (e.side ? -1 : 1) * 14; if (show) log(`${nm(v, e.side)} dùng ${sname(e.skill)}!`); await w(520); S[e.side].dx = 0; if (!fast) S[e.side].pose = 'idle0'; break; }
+    case 'use': {
+      S[e.side].pose = 'attack';
+      S[e.side].dx = (e.side ? -1 : 1) * 28;
+      S[e.side].dy = (e.side ? 1 : -1) * 8;
+      if (show) {
+        log(`${nm(v, e.side)} dùng ${sname(e.skill)}!`);
+        playSkillFx(e.side, e.skill);
+      }
+      await w(540);
+      S[e.side].dx = 0; S[e.side].dy = 0;
+      if (!fast) S[e.side].pose = 'idle0';
+      break;
+    }
     case 'skip': S[e.side].pose = e.why === 'sleep' ? 'sleep' : 'sad'; if (show) log(`${nm(v, e.side)} ${e.why === 'sleep' ? 'đang ngủ gục…' : 'bị tê liệt, không cử động được!'}`, 'bad'); await w(500); S[e.side].pose = 'idle0'; break;
     case 'wake': if (show) log(`${nm(v, e.side)} tỉnh dậy!`, 'sup'); break;
     case 'miss': if (show) log('…trượt!', 'sys'); addFloat(1 - e.side, 'TRƯỢT', '#bbb'); await w(350); break;
-    case 'hit': { const t = S[e.side]; t.hp = e.hp; t.pose = 'hurt'; t.flash = 1; addFloat(e.side, '-' + e.dmg, e.crit ? '#ffd86a' : '#fff');
-      if (show) log(`${nm(v, e.side)} mất ${e.dmg} HP${e.eff > 1 ? ' – Hiệu quả cao!' : e.eff < 1 ? ' – Không hiệu quả lắm…' : ''}${e.crit ? ' – Chí mạng!' : ''}`, 'hit'); await w(480); if (t.hp > 0) t.pose = 'idle0'; break; }
-    case 'status': S[e.side].status = e.status; addFloat(e.side, { burn: 'BỎNG', paralysis: 'TÊ', sleep: 'NGỦ' }[e.status] || e.status, '#ff9a5a'); if (show) log(`${nm(v, e.side)} bị ${{ burn: 'bỏng', paralysis: 'tê liệt', sleep: 'ngủ gục' }[e.status]}!`, 'bad'); await w(420); break;
-    case 'stat': addFloat(e.side, `${{ atk: 'Công', def: 'Thủ', mag: 'Phép', res: 'Kháng', spd: 'Tốc' }[e.stat]}${e.n > 0 ? '▲' : '▼'}`, e.n > 0 ? '#6ee7a0' : '#ff7a8a'); if (show) log(`${nm(v, e.side)}: ${e.stat} ${e.n > 0 ? 'tăng' : 'giảm'}`, e.n > 0 ? 'sup' : 'bad'); await w(380); break;
-    case 'heal': S[e.side].hp = e.hp; addFloat(e.side, '+' + e.amt, '#6ee7a0'); if (show) log(`${nm(v, e.side)} hồi ${e.amt} HP`, 'sup'); await w(380); break;
-    case 'recoil': case 'dot': S[e.side].hp = e.hp; addFloat(e.side, '-' + e.amt, '#ff9a5a'); if (show) log(`${nm(v, e.side)} chịu ${e.amt} sát thương ${e.e === 'dot' ? 'bỏng' : 'dội lại'}`, 'bad'); await w(380); break;
+    case 'hit': {
+      const t = S[e.side]; t.hp = e.hp; t.pose = 'hurt'; t.flash = 1;
+      addFloat(e.side, '-' + e.dmg + (e.crit ? '!' : ''), e.crit ? '#ffd86a' : '#fff');
+      if (show) {
+        const [cx, cy] = CTR[e.side];
+        const col = e.crit ? '#ffd83a' : (e.eff > 1 ? '#6ee7a0' : '#fff');
+        fxRing(cx, cy, 14, e.crit ? 92 : 62, col, e.crit ? 8 : 5, e.crit ? 0.25 : 0, 260);
+        fxBurst(cx, cy, e.crit ? 9 : 6, e.crit ? 86 : 54, e.crit ? 10 : 7, col, '#ff7a3a', 280);
+        if (e.crit) { triggerFlash('#ffea88', 0.42, 160); triggerShake(9, 280); }
+        else if (e.eff > 1) { triggerShake(5, 200); }
+        log(`${nm(v, e.side)} mất ${e.dmg} HP${e.eff > 1 ? ' – Hiệu quả cao!' : e.eff < 1 ? ' – Không hiệu quả lắm…' : ''}${e.crit ? ' – Chí mạng!' : ''}`, 'hit');
+      }
+      await w(480); if (t.hp > 0) t.pose = 'idle0'; break;
+    }
+    case 'status': {
+      S[e.side].status = e.status;
+      addFloat(e.side, { burn: 'BỎNG', paralysis: 'TÊ', sleep: 'NGỦ' }[e.status] || e.status, '#ff9a5a');
+      if (show) {
+        const [cx, cy] = CTR[e.side];
+        if (e.status === 'burn') fxRisingMotes(cx, cy + 20, 6, 10, '#ff5a1a', '#ffd83a', 400);
+        else if (e.status === 'paralysis') { fxZigzag(cx-46,cy-48,cx+40,cy+36,4,15,'#ffea55',5,260); fxZigzag(cx+40,cy-38,cx-38,cy+42,4,13,'#fff',4,260,60); }
+        else if (e.status === 'sleep') { for (let i=0;i<3;i++) fxRing(cx+18+i*14,cy-18-i*18,10+i*4,18+i*6,'#a8c8ff',3,0.3,420,i*80); }
+        log(`${nm(v, e.side)} bị ${{ burn: 'bỏng', paralysis: 'tê liệt', sleep: 'ngủ gục' }[e.status]}!`, 'bad');
+      }
+      await w(420); break;
+    }
+    case 'stat': {
+      const up = e.n > 0;
+      addFloat(e.side, `${{ atk: 'Công', def: 'Thủ', mag: 'Phép', res: 'Kháng', spd: 'Tốc' }[e.stat]}${up ? '▲' : '▼'}`, up ? '#6ee7a0' : '#ff7a8a');
+      if (show) {
+        const [cx, cy] = CTR[e.side];
+        if (up) { fxRing(cx, cy + 16, 76, 28, '#6ee7ff', 5, 0, 320); fxRisingMotes(cx, cy + 26, 6, 8, '#6ee7ff', '#fff', 380); }
+        else { fxRing(cx, cy - 12, 24, 80, '#ff9a3a', 5, 0, 320); }
+        log(`${nm(v, e.side)}: ${e.stat} ${up ? 'tăng' : 'giảm'}`, up ? 'sup' : 'bad');
+      }
+      await w(380); break;
+    }
+    case 'heal': {
+      S[e.side].hp = e.hp; addFloat(e.side, '+' + e.amt, '#6ee7a0');
+      if (show) {
+        const [cx, cy] = CTR[e.side];
+        fxRing(cx, cy, 24, 92, '#6ee7a0', 6, 0.2, 380); fxRisingMotes(cx, cy + 22, 6, 9, '#6ee7a0', '#fff', 420);
+        log(`${nm(v, e.side)} hồi ${e.amt} HP`, 'sup');
+      }
+      await w(380); break;
+    }
+    case 'recoil': case 'dot': {
+      S[e.side].hp = e.hp; addFloat(e.side, '-' + e.amt, '#ff9a5a');
+      if (show) {
+        const [cx, cy] = CTR[e.side];
+        if (e.e === 'dot') fxRisingMotes(cx, cy + 20, 6, 10, '#ff5a1a', '#ffd83a', 380);
+        else fxBurst(cx, cy, 6, 48, 8, '#ff8a3a', '#fff', 260);
+        log(`${nm(v, e.side)} chịu ${e.amt} sát thương ${e.e === 'dot' ? 'bỏng' : 'dội lại'}`, 'bad');
+      }
+      await w(380); break;
+    }
     case 'nofx': if (show) log('Không có tác dụng.', 'sys'); break;
     case 'faint': S[e.side].hp = 0; S[e.side].pose = 'hurt'; if (show) log(`${nm(v, e.side)} gục ngã!`, 'bad'); await w(300); for (let i = 0; i < 10; i++) { S[e.side].fade = 1 - i / 10; await w(60); } S[e.side].fade = 0; break;
     case 'end': break;
-    case 'finish': { v.over = true; const wn = e.winner; S[wn].pose = 'win'; if (show) { updTitle(); $('bannerTxt').textContent = `${v.labels[wn]} thắng!`; $('banner').style.display = 'flex';
-      log(`🏆 ${v.labels[wn]} thắng sau ${e.turns} lượt.`, 'sup'); e.rewards && e.rewards.forEach((r, i) => v.labels[i] && log(`   ${v.labels[i]}: +${r.xp} XP, +${r.coins} Tinh Quang`, 'sys')); } break; }
+    case 'finish': {
+      v.over = true; const wn = e.winner; S[wn].pose = 'win';
+      if (show) {
+        updTitle(); $('bannerTxt').textContent = `${v.labels[wn]} thắng!`; $('banner').style.display = 'flex';
+        log(`🏆 ${v.labels[wn]} thắng sau ${e.turns} lượt.`, 'sup');
+        e.rewards && e.rewards.forEach((r, i) => v.labels[i] && log(`   ${v.labels[i]}: +${r.xp} XP, +${r.coins} Tinh Quang`, 'sys'));
+      }
+      break;
+    }
   }
 }
 
 // ---------- vẽ ----------
 const cv = $('cv'), g = cv.getContext('2d'); g.imageSmoothingEnabled = false;
 function sprite(species, pose, x, y, flip, alpha = 1, flash = 0, scale = SC) {
+  if (!atlas || !meta || !meta.rows) return;
   const row = meta.rows[species], col = Math.max(0, POSES.indexOf(pose)); if (row == null) return;
   g.save(); g.globalAlpha = alpha; g.translate(x, y); if (flip) g.scale(-1, 1);
   g.drawImage(atlas, col * CELL, row * CELL, CELL, CELL, -CELL * scale / 2, -CELL * scale, CELL * scale, CELL * scale);
@@ -183,11 +447,26 @@ function sprite(species, pose, x, y, flip, alpha = 1, flash = 0, scale = SC) {
   g.restore();
 }
 function hpbar(x, y, w, s) {
-  const f = Math.max(0, s.hp / s.max); g.fillStyle = '#000'; g.fillRect(x - 2, y - 2, w + 4, 12); g.fillStyle = '#3a2a70'; g.fillRect(x, y, w, 8);
+  const f = Math.max(0, s.hp / Math.max(1, s.max)); g.fillStyle = '#000'; g.fillRect(x - 2, y - 2, w + 4, 12); g.fillStyle = '#3a2a70'; g.fillRect(x, y, w, 8);
   g.fillStyle = f > .5 ? '#6ee7a0' : f > .2 ? '#ffd86a' : '#ff5a6a'; g.fillRect(x, y, Math.round(w * f), 8); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x, y, Math.round(w * f), 2);
 }
 function loop(t) {
-  clock = t; g.clearRect(0, 0, 640, 480); g.drawImage(bgImg, 0, 0, 640, 480);
+  const dt = lastT ? Math.min(64, t - lastT) : 16;
+  lastT = t;
+
+  let sxOff = 0;
+  if (shakeFx.t < shakeFx.dur) {
+    shakeFx.t += dt;
+    const k = 1 - shakeFx.t / shakeFx.dur;
+    sxOff = Math.sin(shakeFx.t * 0.08) * shakeFx.amp * k;
+  }
+
+  g.save();
+  g.clearRect(0, 0, 640, 480);
+  g.translate(sxOff, 0);
+  if (bgImg) g.drawImage(bgImg, 0, 0, 640, 480);
+  else { g.fillStyle = '#160f2e'; g.fillRect(0, 0, 640, 480); }
+
   const v = foc(), idle = (Math.floor(t / 450) % 2) ? 'idle1' : 'idle0';
   if (!v) {
     g.fillStyle = 'rgba(10,6,28,.6)'; g.fillRect(0, 0, 640, 480);
@@ -200,25 +479,52 @@ function loop(t) {
       const [x, y, flip] = pos[i]; const pose = s.pose === 'idle0' ? idle : s.pose;
       g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(x, y + 2, 52, 10, 0, 0, 7); g.fill();
       s.flash = Math.max(0, s.flash - .05);
-      sprite(s.species, pose, x + s.dx, y, flip, s.fade, s.flash);
-      const bx = i ? 340 : 20, by = i ? 24 : 304; g.fillStyle = 'rgba(10,6,28,.82)'; g.fillRect(bx - 8, by - 24, 288, 52); g.strokeStyle = '#4a3a8c'; g.lineWidth = 3; g.strokeRect(bx - 8, by - 24, 288, 52);
+      sprite(s.species, pose, x + (s.dx || 0), y + (s.dy || 0), flip, s.fade, s.flash);
+    });
+
+    // Vẽ lớp hiệu ứng skill (nằm trên sprite, dưới thẻ HUD và số sát thương!)
+    for (let i = fxList.length - 1; i >= 0; i--) {
+      const fx = fxList[i];
+      fx.t += dt;
+      if (fx.t < 0) continue;
+      if (fx.t >= fx.dur) { fxList.splice(i, 1); continue; }
+      fx.draw(clamp(fx.t / fx.dur, 0, 1));
+    }
+
+    if (flashFx.t < flashFx.dur) {
+      flashFx.t += dt;
+      const a = flashFx.opa * (1 - flashFx.t / flashFx.dur);
+      if (a > 0) { g.fillStyle = flashFx.col; g.globalAlpha = a; g.fillRect(-16, 0, 672, 480); g.globalAlpha = 1; }
+    }
+
+    // Thẻ HUD máu
+    v.sides.forEach((s, i) => {
+      const bx = i ? 340 : 20, by = i ? 24 : 304;
+      g.fillStyle = 'rgba(10,6,28,.82)'; g.fillRect(bx - 8, by - 24, 288, 52); g.strokeStyle = '#4a3a8c'; g.lineWidth = 3; g.strokeRect(bx - 8, by - 24, 288, 52);
       g.fillStyle = '#efe9ff'; g.font = 'bold 15px Lucida Console, monospace'; g.textAlign = 'left'; g.fillText(`${s.name}`, bx, by - 6);
       g.fillStyle = '#ffd86a'; g.textAlign = 'right'; g.fillText(`Lv${s.lvl}`, bx + 272, by - 6); g.textAlign = 'left';
       hpbar(bx, by + 4, 200, s); g.fillStyle = '#c9bff0'; g.font = '12px Lucida Console, monospace'; g.fillText(`${Math.max(0, s.hp)}/${s.max}`, bx + 208, by + 12);
-      if (s.status) { g.fillStyle = '#ff9a5a'; g.fillText({ burn: 'BỎNG', paralysis: 'TÊ', sleep: 'NGỦ' }[s.status] || '', bx + 210, by - 6 + 0); }
-      const type = D.types[D.species.get(s.species).type]; g.fillStyle = type.color; g.fillRect(bx, by + 18, 10, 6); g.fillStyle = '#9a8fc8'; g.fillText(type.name, bx + 14, by + 24);
+      if (s.status) { g.fillStyle = '#ff9a5a'; g.fillText({ burn: 'BỎNG', paralysis: 'TÊ', sleep: 'NGỦ' }[s.status] || '', bx + 210, by - 6); }
+      const sp = D.species.get(s.species);
+      const type = sp && D.types[sp.type];
+      if (type) { g.fillStyle = type.color; g.fillRect(bx, by + 18, 10, 6); g.fillStyle = '#9a8fc8'; g.fillText(type.name, bx + 14, by + 24); }
     });
+
     for (let i = floats.length - 1; i >= 0; i--) {
       const f = floats[i]; f.t += 1; const x = (f.side ? 470 : 170), y = (f.side ? 250 : 300) - f.t * .8; if (f.t > 60) { floats.splice(i, 1); continue; }
       g.globalAlpha = Math.min(1, (60 - f.t) / 20); g.font = 'bold 26px Lucida Console, monospace'; g.textAlign = 'center'; g.lineWidth = 5; g.strokeStyle = '#000'; g.strokeText(f.txt, x, y); g.fillStyle = f.col; g.fillText(f.txt, x, y); g.globalAlpha = 1;
     }
   }
+  g.restore();
   requestAnimationFrame(loop);
 }
 
 // ---------- bảng bên ----------
-function thumb(species) { const c = document.createElement('canvas'); c.width = c.height = 48; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
-  const r = meta.rows[species]; if (r != null) x.drawImage(atlas, 0, r * CELL, CELL, CELL, -4, -4, 56, 56); return c; }
+function thumb(species) {
+  const c = document.createElement('canvas'); c.width = c.height = 48; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+  if (atlas && meta && meta.rows) { const r = meta.rows[species]; if (r != null) x.drawImage(atlas, 0, r * CELL, CELL, CELL, -4, -4, 56, 56); }
+  return c;
+}
 function renderSide() {
   const bd = $('boards'); bd.innerHTML = ''; $('qn').textContent = state.queue ? `${state.queue} đang chờ ghép` : '';
   state.sel = state.sel.filter(id => state.boards.some(b => b.id === id && b.status === 'idle'));
