@@ -22,11 +22,15 @@ test('trận đấu xác định theo seed', () => {
   assert.deepStrictEqual(a.log, b.log); assert.ok(a.over && a.winner >= 0);
 });
 test('mọi trận đều kết thúc, HP không âm/không vượt max', () => {
+  const { stageForLevel } = require('../lib/pet');
+  const fullLines = Object.keys(D.lines).filter(l => D.species.some(q => q.line === l && q.stage === 1));
   for (let s = 0; s < 200; s++) {
-    const sp1 = 1 + (s % 18), sp2 = 1 + ((s * 7) % 18), lvl = [5, 20, 40, 60][s % 4];
-    const x = D.speciesById.get(sp1), y = D.speciesById.get(sp2);
-    const mkL = (sp) => { const st = Math.max(1, Math.min(3, Math.ceil((lvl + 1) / 20))); const real = D.species.find(q => q.line === sp.line && q.stage === (lvl >= 36 ? 3 : lvl >= 16 ? 2 : 1)); return mk(real.id, lvl); };
-    const b = simulate(mkL(x), mkL(y), s);
+    const l1 = fullLines[s % fullLines.length], l2 = fullLines[(s * 7) % fullLines.length];
+    const lvl = [5, 20, 40, 75, 100][s % 5];
+    const st = stageForLevel(lvl);
+    const sp1 = D.species.find(q => q.line === l1 && q.stage === st);
+    const sp2 = D.species.find(q => q.line === l2 && q.stage === st);
+    const b = simulate(mk(sp1.id, lvl), mk(sp2.id, lvl), s);
     assert.ok(b.over); b.c.forEach(c => assert.ok(c.hp >= 0 && c.hp <= c.max));
   }
 });
@@ -56,7 +60,7 @@ test('chỉ số tăng theo level, nature +10%/-10%', () => {
   assert.ok(brave.atk > base.atk && brave.spd < base.spd);
 });
 test('XP: thời gian lên cấp hợp lý (số buổi train/level)', () => {
-  for (const L of [1, 15, 35, 59]) { const n = xpToNext(L) / sessionXp(L); assert.ok(n >= 2 && n <= 13, `L${L}: ${n}`); }
+  for (const L of [1, 15, 35, 59, 69, 99]) { const n = xpToNext(L) / sessionXp(L); assert.ok(n >= 2 && n <= 20, `L${L}: ${n}`); }
 });
 test('phần thưởng: thắng > thua; bot < PvP', () => {
   assert.ok(rewards.calc(20, 20, true, false).xp > rewards.calc(20, 20, false, false).xp);

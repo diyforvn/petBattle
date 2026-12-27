@@ -23,9 +23,23 @@ LV_FONT_DECLARE(lt_font_vi_14);
 
 namespace lt::ui {
 
-static const char* kLine[6] = {"fire", "water", "wood", "electric", "earth", "wind"};
 static const char* kLineNames[6] = {"Lửa", "Nước", "Mộc", "Điện", "Đất", "Gió"};
+static const char* kNatureNames[7] = {
+  "Hiền lành (Cân bằng)",
+  "Dũng cảm (+ATK -SPD)",
+  "Điềm tĩnh (+MAG -ATK)",
+  "Nhanh nhẹn (+SPD -DEF)",
+  "Kiên định (+DEF -SPD)",
+  "Tinh anh (+MAG -RES)",
+  "Bình thản (+RES -MAG)"
+};
+static const char* kStatNames[6] = {"HP", "ATK", "DEF", "MAG", "RES", "SPD"};
 static const uint32_t kTypeColors[7] = {0xff7a2f, 0x3aa0ff, 0x4cc45a, 0xffd83a, 0xb98a4e, 0x9be0d8, 0xc8c8d0};
+static lv_obj_t* g_kb = nullptr;
+static int g_dex_type = -1;
+static bool g_dex_admin = false;
+static int g_admin_slot = 0;
+static int g_admin_lvl = 0;  // 0 = auto theo stage
 
 static Actions A;
 static MultiPetSave* MP = nullptr;
@@ -170,12 +184,12 @@ static const char* scene_for(int64_t now) {
 static void set_pose(lv_obj_t* img, int species, const char* pose, int zoom256) {
   if (!img) return;
   const SpeciesDef* d = species_def(species);
-  if (!d) return;
+  if (!d || d->line >= kLineCount) return;
   char n[40];
-  snprintf(n, sizeof n, "%s_%d_%s", kLine[d->line], d->stage, pose);
+  snprintf(n, sizeof n, "%s_%d_%s", kLineKeys[d->line], d->stage, pose);
   const lv_image_dsc_t* s = assets::get(n);
   if (!s && strcmp(pose, "idle0") != 0) {
-    snprintf(n, sizeof n, "%s_%d_idle0", kLine[d->line], d->stage);
+    snprintf(n, sizeof n, "%s_%d_idle0", kLineKeys[d->line], d->stage);
     s = assets::get(n);
   }
   if (s) {
@@ -189,6 +203,7 @@ static void close_overlay() {
   if (ovl) {
     lv_obj_delete(ovl);
     ovl = nullptr;
+    g_kb = nullptr;
   }
 }
 
@@ -461,10 +476,294 @@ static void battle_menu() {
   }, nullptr, 0x3b2a7d, 0x8d72e8);
 }
 
+// Forward declarations cho menu mới
+static void show_pokedex(int type_filter, bool admin_mode, int target_slot);
+static void show_species_info(int species_id);
+static void show_pet_detail(int idx);
+static void confirm_delete_pet(int idx);
+static void show_settings();
+static void select_pet_menu_locked();
+
+static uint32_t species_rarity_color(int r) {
+  return (r >= 2) ? 0x6ee7ff : (r == 1) ? 0xffd86a : 0xc9bff0;
+}
+
+// ---------- Hộp xác nhận xoá / thả thú ----------
+static void confirm_delete_pet(int idx) {
+  if (!MP || idx < 0 || idx >= kMaxPets || MP->pets[idx].phase == PH_NONE) return;
+  const PetSave& pet = MP->pets[idx];
+  lv_obj_t* o = open_overlay();
+  int bw = clamp_ui(g_W - 36, 220, 300);
+  int bh = 136;
+  lv_obj_t* card = box(o, (g_W - bw) / 2, (g_H - bh) / 2, bw, bh, 0x241645, LV_OPA_COVER, 12);
+  lv_obj_set_style_border_width(card, 2, 0);
+  lv_obj_set_style_border_color(card, lv_color_hex(0xff5a6a), 0);
+
+  char title[48];
+  snprintf(title, sizeof title, "Thả \"%s\"?", pet.phase == PH_EGG ? "Trứng" : pet.name);
+  lv_obj_t* lt1 = label(card, 0, 14, title, 0xffd86a);
+  lv_obj_align(lt1, LV_ALIGN_TOP_MID, 0, 14);
+  lv_obj_t* lt2 = label(card, 0, 44, "Thú trong slot này sẽ bị xoá vĩnh viễn.", 0xe0d8ff);
+  lv_obj_set_width(lt2, bw - 20);
+  lv_obj_set_style_text_align(lt2, LV_TEXT_ALIGN_CENTER, 0);
+  lv_obj_align(lt2, LV_ALIGN_TOP_MID, 0, 42);
+
+  int bbw = (bw - 36) / 2;
+  button(card, 12, bh - 44, bbw, 32, "Huỷ", [](lv_event_t*) {
+    audio::play(audio::Sfx::Tap);
+    select_pet_menu_locked();
+  }, nullptr, 0x3a2e68, 0x7c68c4);
+
+  button(card, 24 + bbw, bh - 44, bbw, 32, "Xoá thú", [](lv_event_t* e) {
+    int i = (int)(intptr_t)lv_event_get_user_data(e);
+    close_overlay();
+    if (A.delete_pet) A.delete_pet(i);
+    select_pet_menu_locked();
+  }, (void*)(intptr_t)idx, 0x8f2438, 0xff5a6a);
+}
+
+// ---------- Xem thông tin & thuộc tính thú đang nuôi ----------
+static void show_pet_detail(int idx) {
+  if (!MP || idx < 0 || idx >= kMaxPets || MP->pets[idx].phase != PH_PET) return;
+  const PetSave& pet = MP->pets[idx];
+  const SpeciesDef* sp = species_def(pet.species);
+  if (!sp) return;
+  int st[6];
+  calc_stats(pet, st);
+
+  lv_obj_t* o = open_overlay();
+  char hdr[48];
+  snprintf(hdr, sizeof hdr, "%s · Lv%d (Dạng %d)", pet.name, pet.lvl, sp->stage);
+  label(o, 8, 6, hdr, species_rarity_color(sp->rarity));
+  back_btn(o);
+
+  lv_obj_t* body = lv_obj_create(o);
+  lv_obj_set_pos(body, 6, 30);
+  lv_obj_set_size(body, g_W - 12, g_H - 68);
+  lv_obj_set_style_bg_color(body, lv_color_hex(0x1b1136), 0);
+  lv_obj_set_style_border_width(body, 1, 0);
+  lv_obj_set_style_border_color(body, lv_color_hex(kTypeColors[sp->type]), 0);
+  lv_obj_set_style_radius(body, 8, 0);
+  lv_obj_set_style_pad_all(body, 6, 0);
+  lv_obj_set_flex_flow(body, LV_FLEX_FLOW_COLUMN);
+  lv_obj_set_style_pad_row(body, 4, 0);
+
+  // Header sprite + thông tin cơ bản
+  lv_obj_t* top = box(body, 0, 0, g_W - 28, 66, 0x26194d, LV_OPA_COVER, 6);
+  lv_obj_t* im = lv_image_create(top);
+  set_pose(im, pet.species, "idle0", 240);
+  lv_obj_set_pos(im, 2, 1);
+
+  char line1[64], line2[64], line3[64];
+  snprintf(line1, sizeof line1, "Hệ: %s · %s", kLineNames[sp->type], species_rarity_name(sp->rarity));
+  snprintf(line2, sizeof line2, "IV: %s (%d/90)", rarity_name(pet.rarity), iv_sum(pet));
+  snprintf(line3, sizeof line3, "Gắn kết: %d/255 · %uW/%uL", pet.bond, pet.wins, pet.losses);
+  label(top, 70, 4, line1, species_rarity_color(sp->rarity));
+  label(top, 70, 22, line2, 0xfff0b0);
+  label(top, 70, 40, line3, 0xc9bff0);
+
+  label(body, 0, 0, kNatureNames[pet.nature % 7], 0x9be0d8);
+
+  // Nội tại
+  if (sp->passive && sp->passive[0]) {
+    char pv[96];
+    snprintf(pv, sizeof pv, "Nội tại: %s", sp->passive);
+    lv_obj_t* lp = label(body, 0, 0, pv, 0xffd86a);
+    lv_obj_set_width(lp, g_W - 30);
+    lv_label_set_long_mode(lp, LV_LABEL_LONG_WRAP);
+  }
+
+  // Bảng 6 chỉ số (Thực | IV | TP)
+  lv_obj_t* grid = box(body, 0, 0, g_W - 28, 56, 0x160e2e, LV_OPA_COVER, 6);
+  int cw = (g_W - 36) / 2;
+  for (int i = 0; i < 6; i++) {
+    char sb[40];
+    snprintf(sb, sizeof sb, "%s:%d (IV%d TP%d)", kStatNames[i], st[i], pet.iv[i], pet.tp[i]);
+    label(grid, 4 + (i % 2) * cw, 4 + (i / 2) * 16, sb, 0xffffff);
+  }
+
+  // Danh sách chiêu đang mang
+  for (int i = 0; i < pet.nslots; i++) {
+    const SkillDef* sk = skill_def(pet.slots[i].id);
+    if (!sk) continue;
+    char skb[64];
+    snprintf(skb, sizeof skb, "%d. %s (Pow%d M%d)", i + 1, sk->name, sk->power, pet.slots[i].m);
+    label(body, 0, 0, skb, kTypeColors[sk->type < 7 ? sk->type : 6]);
+  }
+
+  // Thanh nút đáy
+  int bw = (g_W - 24) / 3;
+  button(o, 6, g_H - 34, bw, 28, "Chọn nuôi", [](lv_event_t* e) {
+    int i = (int)(intptr_t)lv_event_get_user_data(e);
+    close_overlay();
+    if (A.pick_pet) A.pick_pet(i);
+  }, (void*)(intptr_t)idx, 0x2f6b4a, 0x6ee7a0);
+
+  button(o, 12 + bw, g_H - 34, bw, 28, "Xoá thú", [](lv_event_t* e) {
+    int i = (int)(intptr_t)lv_event_get_user_data(e);
+    confirm_delete_pet(i);
+  }, (void*)(intptr_t)idx, 0x8f2438, 0xff5a6a);
+
+  button(o, 18 + bw * 2, g_H - 34, bw, 28, "Quay lại", [](lv_event_t*) {
+    select_pet_menu_locked();
+  }, nullptr, 0x3a2e68, 0x7c68c4);
+}
+
+// ---------- Xem thông tin chi tiết 1 loài trong Bách khoa ----------
+static void show_species_info(int species_id) {
+  const SpeciesDef* sp = species_def(species_id);
+  if (!sp) return;
+  lv_obj_t* o = open_overlay();
+  char hdr[56];
+  snprintf(hdr, sizeof hdr, "#%d %s (Dạng %d)", sp->id, sp->name, sp->stage);
+  label(o, 8, 6, hdr, species_rarity_color(sp->rarity));
+  button(o, g_W - 64, 4, 58, 24, "Quay lại", [](lv_event_t*) {
+    show_pokedex(g_dex_type, g_dex_admin, g_admin_slot);
+  }, nullptr, 0x3a2e68, 0x7c68c4);
+
+  lv_obj_t* body = box(o, 6, 32, g_W - 12, g_H - 38, 0x1b1136, LV_OPA_COVER, 8);
+  lv_obj_set_style_border_width(body, 1, 0);
+  lv_obj_set_style_border_color(body, lv_color_hex(kTypeColors[sp->type]), 0);
+
+  lv_obj_t* im = lv_image_create(body);
+  set_pose(im, sp->id, "idle0", 280);
+  lv_obj_set_pos(im, 4, 4);
+
+  char l1[48], l2[48], l3[48];
+  snprintf(l1, sizeof l1, "Hệ: %s", kLineNames[sp->type]);
+  snprintf(l2, sizeof l2, "Hiếm: %s", species_rarity_name(sp->rarity));
+  int pct = hatch_chance_pct(sp->id);
+  if (pct > 0) snprintf(l3, sizeof l3, "Tỉ lệ nở trứng %s: %d%%", kLineNames[sp->type], pct);
+  else snprintf(l3, sizeof l3, "Tiến hóa từ dạng trước");
+
+  label(body, 82, 8, l1, kTypeColors[sp->type]);
+  label(body, 82, 26, l2, species_rarity_color(sp->rarity));
+  label(body, 82, 44, l3, 0xfff0b0);
+  if (sp->evolves_to > 0) {
+    const SpeciesDef* nx = species_def(sp->evolves_to);
+    char ev[64];
+    snprintf(ev, sizeof ev, "Tiến hóa Lv%d -> %s", sp->evolve_lvl, nx ? nx->name : "?");
+    label(body, 82, 62, ev, 0x6ee7a0);
+  }
+
+  // Base stats
+  int bst = 0;
+  for (int i = 0; i < 6; i++) bst += sp->base[i];
+  char b1[64], b2[64];
+  snprintf(b1, sizeof b1, "HP:%d  ATK:%d  DEF:%d", sp->base[0], sp->base[1], sp->base[2]);
+  snprintf(b2, sizeof b2, "MAG:%d  RES:%d  SPD:%d  (BST:%d)", sp->base[3], sp->base[4], sp->base[5], bst);
+  label(body, 10, 90, b1, 0xffffff);
+  label(body, 10, 108, b2, 0xc9bff0);
+
+  // Passive
+  if (sp->passive && sp->passive[0]) {
+    char pv[128];
+    snprintf(pv, sizeof pv, "Nội tại: %s", sp->passive);
+    lv_obj_t* lp = label(body, 10, 132, pv, 0xffd86a);
+    lv_obj_set_width(lp, g_W - 32);
+    lv_label_set_long_mode(lp, LV_LABEL_LONG_WRAP);
+  }
+}
+
+// ---------- Bách khoa 84 loài + Tỉ lệ nở trứng + Nhánh Admin ----------
+static void show_pokedex(int type_filter, bool admin_mode, int target_slot) {
+  g_dex_type = type_filter;
+  g_dex_admin = admin_mode;
+  g_admin_slot = target_slot;
+
+  lv_obj_t* o = open_overlay();
+  char hdr[56];
+  if (admin_mode) snprintf(hdr, sizeof hdr, "Admin: Slot %d (Chọn thú)", target_slot + 1);
+  else snprintf(hdr, sizeof hdr, "Bách khoa (%d loài)", kSpeciesCount);
+  label(o, 8, 6, hdr, admin_mode ? 0x6ee7ff : 0xffd86a);
+  button(o, g_W - 60, 4, 54, 22, "Đóng", [](lv_event_t*) { close_overlay(); }, nullptr, 0x3a2e68, 0x7c68c4);
+
+  int y = 28;
+  if (admin_mode) {
+    // Thanh chọn level preset cho Admin
+    static const int kPresets[6] = {0, 1, 16, 36, 70, 100};
+    static const char* kPLbl[6] = {"Auto", "Lv1", "Lv16", "Lv36", "Lv70", "Lv100"};
+    int pw = (g_W - 12 - 5 * 2) / 6;
+    for (int i = 0; i < 6; i++) {
+      bool act = (g_admin_lvl == kPresets[i]);
+      button(o, 6 + i * (pw + 2), y, pw, 20, kPLbl[i], [](lv_event_t* e) {
+        g_admin_lvl = (int)(intptr_t)lv_event_get_user_data(e);
+        show_pokedex(g_dex_type, true, g_admin_slot);
+      }, (void*)(intptr_t)kPresets[i], act ? 0x2f6b4a : 0x26194d, act ? 0x6ee7a0 : 0x504096);
+    }
+    y += 22;
+  } else {
+    char odds[72];
+    snprintf(odds, sizeof odds, "Tỉ lệ nở: Thường %d%% · Hiếm %d%% · Cực Hiếm %d%%",
+             bal::kHatchWeightThuong, bal::kHatchWeightHiem, bal::kHatchWeightCucHiem);
+    label(o, 8, y, odds, 0xfff0b0);
+    y += 18;
+  }
+
+  // Thanh lọc theo hệ
+  static const char* kFilt[7] = {"Tất", "Lửa", "Nước", "Mộc", "Điện", "Đất", "Gió"};
+  int fw = (g_W - 12 - 6 * 2) / 7;
+  for (int i = 0; i < 7; i++) {
+    int tf = i - 1;
+    bool act = (type_filter == tf);
+    button(o, 6 + i * (fw + 2), y, fw, 20, kFilt[i], [](lv_event_t* e) {
+      int t = (int)(intptr_t)lv_event_get_user_data(e);
+      show_pokedex(t, g_dex_admin, g_admin_slot);
+    }, (void*)(intptr_t)tf, act ? 0x4f3a9e : 0x211640, act ? 0xffd86a : 0x504096);
+  }
+  y += 24;
+
+  lv_obj_t* list = lv_obj_create(o);
+  lv_obj_set_pos(list, 6, y);
+  lv_obj_set_size(list, g_W - 12, g_H - y - 4);
+  lv_obj_set_style_bg_color(list, lv_color_hex(0x160e2e), 0);
+  lv_obj_set_style_border_width(list, 1, 0);
+  lv_obj_set_style_border_color(list, lv_color_hex(0x504096), 0);
+  lv_obj_set_style_radius(list, 6, 0);
+  lv_obj_set_style_pad_all(list, 4, 0);
+  lv_obj_set_flex_flow(list, LV_FLEX_FLOW_COLUMN);
+  lv_obj_set_style_pad_row(list, 3, 0);
+
+  for (int i = 0; i < kSpeciesCount; i++) {
+    const SpeciesDef& s = kSpecies[i];
+    if (type_filter >= 0 && s.type != type_filter) continue;
+    lv_obj_t* row = box(list, 0, 0, g_W - 26, 36, 0x26194d, LV_OPA_COVER, 6);
+    lv_obj_set_style_border_width(row, 1, 0);
+    lv_obj_set_style_border_color(row, lv_color_hex(kTypeColors[s.type]), 0);
+    lv_obj_add_flag(row, LV_OBJ_FLAG_CLICKABLE);
+
+    lv_obj_t* im = lv_image_create(row);
+    set_pose(im, s.id, "idle0", 128);
+    lv_obj_set_pos(im, 2, 2);
+
+    const char* rt = (s.rarity == 2) ? "[CH]" : (s.rarity == 1) ? "[H]" : "[T]";
+    char nm[64];
+    int pct = hatch_chance_pct(s.id);
+    if (!admin_mode && pct > 0) snprintf(nm, sizeof nm, "%s %s (D%d · %d%%)", rt, s.name, s.stage, pct);
+    else snprintf(nm, sizeof nm, "%s %s (D%d)", rt, s.name, s.stage);
+    label(row, 38, 10, nm, species_rarity_color(s.rarity));
+
+    lv_obj_add_event_cb(row, [](lv_event_t* e) {
+      int sid = (int)(intptr_t)lv_event_get_user_data(e);
+      audio::play(audio::Sfx::Tap);
+      if (g_dex_admin) {
+        close_overlay();
+        if (A.admin_spawn) A.admin_spawn(g_admin_slot, sid, g_admin_lvl);
+      } else {
+        show_species_info(sid);
+      }
+    }, LV_EVENT_CLICKED, (void*)(intptr_t)s.id);
+  }
+}
+
 // ---------- Menu chọn trứng ----------
 static void choose_egg() {
   lv_obj_t* o = open_overlay();
-  label(o, 8, 8, "Chọn hệ trứng để ấp", 0xffd86a);
+  label(o, 8, 8, "Chọn trứng (80/15/5%)", 0xffd86a);
+  button(o, g_W - 116, 4, 52, 24, "Tỉ lệ", [](lv_event_t*) {
+    audio::play(audio::Sfx::Tap);
+    show_pokedex(-1, false, 0);
+  }, nullptr, 0x2f4b78, 0x6ee7ff);
   back_btn(o);
   static const char* eg[6] = {"egg_fire_idle", "egg_water_idle", "egg_wood_idle", "egg_electric_idle", "egg_earth_idle", "egg_wind_idle"};
   int cols = (g_W >= g_H) ? 3 : 2;
@@ -496,11 +795,275 @@ static void choose_egg() {
   }
 }
 
+// ---------- Cài đặt Board trên LCD (không cần nạp lại firmware) ----------
+static config::AppConfig g_edit_cfg;
+static lv_obj_t* g_set_bl_lbl = nullptr;
+static lv_obj_t* g_set_vol_lbl = nullptr;
+static lv_obj_t* g_set_tz_lbl = nullptr;
+static lv_obj_t* g_ta_ssid = nullptr;
+static lv_obj_t* g_ta_pass = nullptr;
+static lv_obj_t* g_ta_srv = nullptr;
+
+static void close_kb() {
+  if (g_kb) {
+    lv_obj_delete(g_kb);
+    g_kb = nullptr;
+  }
+}
+
+static void pull_textareas_to_cfg() {
+  if (g_ta_ssid) {
+    strncpy(g_edit_cfg.wifi_ssid, lv_textarea_get_text(g_ta_ssid), sizeof(g_edit_cfg.wifi_ssid) - 1);
+    g_edit_cfg.wifi_ssid[sizeof(g_edit_cfg.wifi_ssid) - 1] = 0;
+  }
+  if (g_ta_pass) {
+    strncpy(g_edit_cfg.wifi_pass, lv_textarea_get_text(g_ta_pass), sizeof(g_edit_cfg.wifi_pass) - 1);
+    g_edit_cfg.wifi_pass[sizeof(g_edit_cfg.wifi_pass) - 1] = 0;
+  }
+  if (g_ta_srv) {
+    strncpy(g_edit_cfg.server_url, lv_textarea_get_text(g_ta_srv), sizeof(g_edit_cfg.server_url) - 1);
+    g_edit_cfg.server_url[sizeof(g_edit_cfg.server_url) - 1] = 0;
+  }
+}
+
+static void open_kb_for(lv_obj_t* par, lv_obj_t* ta) {
+  close_kb();
+  g_kb = lv_keyboard_create(par);
+  lv_obj_set_size(g_kb, g_W, clamp_ui(g_H / 2, 108, 150));
+  lv_obj_align(g_kb, LV_ALIGN_BOTTOM_MID, 0, 0);
+  lv_keyboard_set_textarea(g_kb, ta);
+  lv_obj_add_event_cb(g_kb, [](lv_event_t* e) {
+    lv_event_code_t code = lv_event_get_code(e);
+    if (code == LV_EVENT_READY || code == LV_EVENT_CANCEL) {
+      pull_textareas_to_cfg();
+      close_kb();
+    }
+  }, LV_EVENT_ALL, nullptr);
+}
+
+static lv_obj_t* make_toggle_btn(lv_obj_t* par, int x, int y, int w, int h, const char* txt, bool on, lv_event_cb_t cb) {
+  return button(par, x, y, w, h, txt, cb, nullptr, on ? 0x2f6b4a : 0x2a1d4f, on ? 0x6ee7a0 : 0x6a5aa0);
+}
+
+static void show_settings() {
+  close_kb();
+  if (A.get_config) {
+    const config::AppConfig* cur = A.get_config();
+    if (cur) g_edit_cfg = *cur;
+  }
+  g_ta_ssid = g_ta_pass = g_ta_srv = nullptr;
+  g_set_bl_lbl = g_set_vol_lbl = g_set_tz_lbl = nullptr;
+
+  lv_obj_t* o = open_overlay();
+  label(o, 8, 6, "Cài đặt Board", 0xffd86a);
+  button(o, g_W - 60, 4, 54, 22, "Đóng", [](lv_event_t*) {
+    close_kb();
+    close_overlay();
+  }, nullptr, 0x3a2e68, 0x7c68c4);
+
+  lv_obj_t* list = lv_obj_create(o);
+  lv_obj_set_pos(list, 6, 30);
+  lv_obj_set_size(list, g_W - 12, g_H - 34);
+  lv_obj_set_style_bg_color(list, lv_color_hex(0x160e2e), 0);
+  lv_obj_set_style_border_width(list, 1, 0);
+  lv_obj_set_style_border_color(list, lv_color_hex(0x504096), 0);
+  lv_obj_set_style_radius(list, 8, 0);
+  lv_obj_set_style_pad_all(list, 6, 0);
+  lv_obj_set_flex_flow(list, LV_FLEX_FLOW_COLUMN);
+  lv_obj_set_style_pad_row(list, 6, 0);
+  int iw = g_W - 28;
+
+  // --- Độ sáng LCD ---
+  {
+    lv_obj_t* row = box(list, 0, 0, iw, 40, 0x241747, LV_OPA_COVER, 6);
+    char b[32];
+    snprintf(b, sizeof b, "Độ sáng LCD: %d%%", g_edit_cfg.brightness);
+    g_set_bl_lbl = label(row, 8, 4, b, 0xfff0b0);
+    lv_obj_t* sl = lv_slider_create(row);
+    lv_obj_set_pos(sl, 10, 22);
+    lv_obj_set_size(sl, iw - 20, 12);
+    lv_slider_set_range(sl, 10, 100);
+    lv_slider_set_value(sl, g_edit_cfg.brightness, LV_ANIM_OFF);
+    lv_obj_add_event_cb(sl, [](lv_event_t* e) {
+      int v = lv_slider_get_value((lv_obj_t*)lv_event_get_target(e));
+      g_edit_cfg.brightness = (uint8_t)v;
+      hal::set_backlight(v);
+      if (g_set_bl_lbl) {
+        char b2[32];
+        snprintf(b2, sizeof b2, "Độ sáng LCD: %d%%", v);
+        lv_label_set_text(g_set_bl_lbl, b2);
+      }
+    }, LV_EVENT_VALUE_CHANGED, nullptr);
+  }
+
+  // --- Âm lượng & Tắt tiếng ---
+  {
+    lv_obj_t* row = box(list, 0, 0, iw, 40, 0x241747, LV_OPA_COVER, 6);
+    char b[32];
+    snprintf(b, sizeof b, "Âm lượng: %d%%", g_edit_cfg.volume);
+    g_set_vol_lbl = label(row, 8, 4, b, 0xfff0b0);
+    lv_obj_t* sl = lv_slider_create(row);
+    lv_obj_set_pos(sl, 10, 22);
+    lv_obj_set_size(sl, iw - 20, 12);
+    lv_slider_set_range(sl, 0, 100);
+    lv_slider_set_value(sl, g_edit_cfg.volume, LV_ANIM_OFF);
+    lv_obj_add_event_cb(sl, [](lv_event_t* e) {
+      int v = lv_slider_get_value((lv_obj_t*)lv_event_get_target(e));
+      g_edit_cfg.volume = (uint8_t)v;
+      audio::set_volume(v);
+      if (g_set_vol_lbl) {
+        char b2[32];
+        snprintf(b2, sizeof b2, "Âm lượng: %d%%", v);
+        lv_label_set_text(g_set_vol_lbl, b2);
+      }
+    }, LV_EVENT_VALUE_CHANGED, nullptr);
+  }
+
+  // --- Các công tắc màn hình & âm thanh (áp dụng ngay) ---
+  {
+    lv_obj_t* row = box(list, 0, 0, iw, 58, 0x241747, LV_OPA_COVER, 6);
+    int bw = (iw - 16) / 3;
+    make_toggle_btn(row, 4, 4, bw, 23, g_edit_cfg.muted ? "Mute: ON" : "Mute: OFF", g_edit_cfg.muted != 0, [](lv_event_t*) {
+      pull_textareas_to_cfg();
+      g_edit_cfg.muted = g_edit_cfg.muted ? 0 : 1;
+      audio::set_mute(g_edit_cfg.muted != 0);
+      show_settings();
+    });
+    make_toggle_btn(row, 8 + bw, 4, bw, 23, g_edit_cfg.rot180 ? "Xoay180: ON" : "Xoay180: OFF", g_edit_cfg.rot180 != 0, [](lv_event_t*) {
+      pull_textareas_to_cfg();
+      g_edit_cfg.rot180 = g_edit_cfg.rot180 ? 0 : 1;
+      hal::set_rotation_180(g_edit_cfg.rot180 != 0);
+      show_settings();
+    });
+    make_toggle_btn(row, 12 + bw * 2, 4, bw, 23, g_edit_cfg.invert_color ? "Đảo màu: ON" : "Đảo màu: OFF", g_edit_cfg.invert_color != 0, [](lv_event_t*) {
+      pull_textareas_to_cfg();
+      g_edit_cfg.invert_color = g_edit_cfg.invert_color ? 0 : 1;
+      hal::set_invert_color(g_edit_cfg.invert_color != 0);
+      show_settings();
+    });
+    make_toggle_btn(row, 4, 31, bw, 23, g_edit_cfg.touch_flip_x ? "Lật X: ON" : "Lật X: OFF", g_edit_cfg.touch_flip_x != 0, [](lv_event_t*) {
+      pull_textareas_to_cfg();
+      g_edit_cfg.touch_flip_x = g_edit_cfg.touch_flip_x ? 0 : 1;
+      hal::set_touch_flip(g_edit_cfg.touch_flip_x != 0, g_edit_cfg.touch_flip_y != 0);
+      show_settings();
+    });
+    make_toggle_btn(row, 8 + bw, 31, bw, 23, g_edit_cfg.touch_flip_y ? "Lật Y: ON" : "Lật Y: OFF", g_edit_cfg.touch_flip_y != 0, [](lv_event_t*) {
+      pull_textareas_to_cfg();
+      g_edit_cfg.touch_flip_y = g_edit_cfg.touch_flip_y ? 0 : 1;
+      hal::set_touch_flip(g_edit_cfg.touch_flip_x != 0, g_edit_cfg.touch_flip_y != 0);
+      show_settings();
+    });
+    make_toggle_btn(row, 12 + bw * 2, 31, bw, 23, g_edit_cfg.sleep_mute ? "Im ngủ: ON" : "Im ngủ: OFF", g_edit_cfg.sleep_mute != 0, [](lv_event_t*) {
+      pull_textareas_to_cfg();
+      g_edit_cfg.sleep_mute = g_edit_cfg.sleep_mute ? 0 : 1;
+      show_settings();
+    });
+  }
+
+  // --- Múi giờ UTC ---
+  {
+    lv_obj_t* row = box(list, 0, 0, iw, 30, 0x241747, LV_OPA_COVER, 6);
+    char b[32];
+    snprintf(b, sizeof b, "Múi giờ: UTC%+d", g_edit_cfg.tz_offset_h);
+    g_set_tz_lbl = label(row, 8, 6, b, 0xffffff);
+    button(row, iw - 72, 3, 30, 24, "-", [](lv_event_t*) {
+      if (g_edit_cfg.tz_offset_h > -12) g_edit_cfg.tz_offset_h--;
+      if (g_set_tz_lbl) {
+        char b2[32];
+        snprintf(b2, sizeof b2, "Múi giờ: UTC%+d", g_edit_cfg.tz_offset_h);
+        lv_label_set_text(g_set_tz_lbl, b2);
+      }
+    }, nullptr, 0x3a2e68, 0x7c68c4);
+    button(row, iw - 36, 3, 30, 24, "+", [](lv_event_t*) {
+      if (g_edit_cfg.tz_offset_h < 14) g_edit_cfg.tz_offset_h++;
+      if (g_set_tz_lbl) {
+        char b2[32];
+        snprintf(b2, sizeof b2, "Múi giờ: UTC%+d", g_edit_cfg.tz_offset_h);
+        lv_label_set_text(g_set_tz_lbl, b2);
+      }
+    }, nullptr, 0x3a2e68, 0x7c68c4);
+  }
+
+  // --- WiFi SSID / Password / Server URL (mở bàn phím ngay trên LCD) ---
+  auto add_ta = [&](const char* title, const char* val, int max_len, bool pwd) -> lv_obj_t* {
+    lv_obj_t* r = box(list, 0, 0, iw, 48, 0x241747, LV_OPA_COVER, 6);
+    label(r, 8, 2, title, 0x9be0d8);
+    lv_obj_t* ta = lv_textarea_create(r);
+    lv_obj_set_pos(ta, 6, 18);
+    lv_obj_set_size(ta, iw - 12, 26);
+    lv_textarea_set_one_line(ta, true);
+    lv_textarea_set_max_length(ta, max_len);
+    lv_textarea_set_password_mode(ta, pwd);
+    lv_textarea_set_text(ta, val);
+    lv_obj_set_style_pad_top(ta, 3, 0);
+    lv_obj_set_style_pad_bottom(ta, 3, 0);
+    lv_obj_add_event_cb(ta, [](lv_event_t* e) {
+      open_kb_for(ovl, (lv_obj_t*)lv_event_get_target(e));
+    }, LV_EVENT_CLICKED, nullptr);
+    return ta;
+  };
+  g_ta_ssid = add_ta("WiFi SSID (chạm để nhập):", g_edit_cfg.wifi_ssid, 32, false);
+  g_ta_pass = add_ta("WiFi Password:", g_edit_cfg.wifi_pass, 64, true);
+  g_ta_srv  = add_ta("Server URL (ws://IP:8080/ws):", g_edit_cfg.server_url, 64, false);
+
+  // --- Nút Lưu / Lưu & Reboot / AP Mode / Reboot ---
+  {
+    lv_obj_t* row = box(list, 0, 0, iw, 60, 0x1b1136, LV_OPA_COVER, 6);
+    int bw = (iw - 12) / 2;
+    button(row, 4, 4, bw, 24, "Lưu cài đặt", [](lv_event_t*) {
+      pull_textareas_to_cfg();
+      close_kb();
+      if (A.save_config) A.save_config(g_edit_cfg, false);
+      toast("Đã lưu & áp dụng!");
+    }, nullptr, 0x2f6b4a, 0x6ee7a0);
+    button(row, 8 + bw, 4, bw, 24, "Lưu & Reboot", [](lv_event_t*) {
+      pull_textareas_to_cfg();
+      close_kb();
+      toast("Đang khởi động lại…");
+      if (A.save_config) A.save_config(g_edit_cfg, true);
+    }, nullptr, 0x2f4b78, 0x6ee7ff);
+    button(row, 4, 32, bw, 24, "Vào AP Config", [](lv_event_t*) {
+      close_kb();
+      if (A.enter_ap_mode) A.enter_ap_mode();
+    }, nullptr, 0x6b2f5a, 0xff8ae0);
+    button(row, 8 + bw, 32, bw, 24, "Khởi động lại", [](lv_event_t*) {
+      close_kb();
+      if (A.reboot_device) A.reboot_device();
+    }, nullptr, 0x7a3b2a, 0xffa86a);
+  }
+
+  // --- Thông tin thiết bị ---
+  {
+    char info[220] = "";
+    if (A.get_sys_info) A.get_sys_info(info, sizeof info);
+    lv_obj_t* boxi = box(list, 0, 0, iw, 82, 0x120c26, LV_OPA_COVER, 6);
+    lv_obj_t* li = label(boxi, 6, 4, info[0] ? info : "Board info unavailable", 0xc9bff0);
+    lv_obj_set_width(li, iw - 12);
+    lv_label_set_long_mode(li, LV_LABEL_LONG_WRAP);
+  }
+}
+
 // ---------- Menu chọn con thú ----------
 static void select_pet_menu_locked() {
   if (!MP) return;
   lv_obj_t* o = open_overlay();
-  label(o, 8, 8, g_picking_for_rematch ? "Chọn thú ra đấu lại" : "Bộ sưu tập Linh Thú", 0xffd86a);
+  label(o, 6, 8, g_picking_for_rematch ? "Chọn thú đấu lại" : "Linh Thú", 0xffd86a);
+  if (!g_picking_for_rematch) {
+    button(o, g_W - 212, 4, 42, 24, "Dex", [](lv_event_t*) {
+      audio::play(audio::Sfx::Tap);
+      show_pokedex(-1, false, 0);
+    }, nullptr, 0x2f4b78, 0x6ee7ff);
+    button(o, g_W - 166, 4, 50, 24, "Admin", [](lv_event_t*) {
+      audio::play(audio::Sfx::Tap);
+      int slot = (MP && MP->active_pet >= 0 && MP->active_pet < kMaxPets) ? MP->active_pet : 0;
+      for (int i = 0; i < kMaxPets; i++) if (MP && MP->pets[i].phase == PH_NONE) { slot = i; break; }
+      show_pokedex(-1, true, slot);
+    }, nullptr, 0x6b2f5a, 0xff8ae0);
+    button(o, g_W - 112, 4, 48, 24, "C.đặt", [](lv_event_t*) {
+      audio::play(audio::Sfx::Tap);
+      show_settings();
+    }, nullptr, 0x2f6b4a, 0x6ee7a0);
+  }
   back_btn(o);
   int cols = (g_W >= g_H) ? 3 : 2;
   int rows = (kMaxPets + cols - 1) / cols;
@@ -542,6 +1105,14 @@ static void select_pet_menu_locked() {
 
     if (MP->active_pet == i) {
       box(b, cw - 14, 4, 10, 10, 0xffd86a, LV_OPA_COVER, 5);
+    }
+    if (pet.phase != PH_NONE && !g_picking_for_rematch) {
+      button(b, 3, 3, 20, 20, "i", [](lv_event_t* e) {
+        int idx = (int)(intptr_t)lv_event_get_user_data(e);
+        audio::play(audio::Sfx::Tap);
+        if (MP && MP->pets[idx].phase == PH_PET) show_pet_detail(idx);
+        else confirm_delete_pet(idx);
+      }, (void*)(intptr_t)i, 0x3b2a7d, 0x6ee7ff);
     }
     lv_obj_add_event_cb(b, [](lv_event_t* e) {
       int idx = (int)(intptr_t)lv_event_get_user_data(e);

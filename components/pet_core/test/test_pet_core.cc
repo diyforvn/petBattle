@@ -57,9 +57,9 @@ int main() {
     set_lvl(p, 15); p.xp = xp_total(16) - 1; p.need[N_ENERGY] = 1000 * 60; p.need[N_HUNGER] = 900 * 60; now += 3600; p.last_train = 0;
     CHECK(train_stat(p, 0, 150, now, &r) == R_OK); CHECK(p.lvl == 16 && r.evolved && p.species == 2, "Flarix: lvl %d sp %d", p.lvl, p.species);
     CHECK(strcmp(p.name, "Flarix") == 0, "tên mặc định đổi theo dạng mới");
-    CHECK(p.learned & (1ull << 6) && p.learned & (1ull << 7), "học Lao Hỏa(Lv14) & đủ skill đến Lv16: %llx", (unsigned long long)p.learned);
+    CHECK(has_learned(p, 6) && has_learned(p, 7), "học Lao Hỏa(Lv14) & đủ skill đến Lv16: %llx", (unsigned long long)p.learned[0]);
     p.xp = xp_total(36) - 1; p.lvl = 35; p.need[N_ENERGY] = 1000 * 60; p.need[N_HUNGER] = 900 * 60; p.last_train = 0; now += 3600;
-    CHECK(train_stat(p, 0, 150, now, &r) == R_OK); CHECK(p.species == 3 && p.lvl == 36, "Pyrofang"); CHECK(p.learned & (1ull << 9), "Pyro Nova Lv36");
+    CHECK(train_stat(p, 0, 150, now, &r) == R_OK); CHECK(p.species == 3 && p.lvl == 36, "Pyrofang"); CHECK(has_learned(p, 9), "Pyro Nova Lv36");
     for (n = 0; n < 60; n++) { p.need[N_ENERGY] = 1000 * 60; p.need[N_HUNGER] = 900 * 60; p.last_train = 0; now += 3600; train_stat(p, 1, 150, now); }
     CHECK(p.lvl <= kLevelCap); }
 

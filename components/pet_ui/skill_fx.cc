@@ -1,4 +1,5 @@
 #include "skill_fx.h"
+#include "pet_core.h"
 #include <stdlib.h>
 #include <string.h>
 
@@ -8,7 +9,7 @@ namespace {
 
 constexpr int kLinePool = 28;
 constexpr int kMaxPts = 8;
-constexpr int kMaxSkills = 64;  // dự phòng để mở rộng thêm skill mới không cần đổi kiến trúc
+constexpr int kMaxSkills = 128;  // hỗ trợ đủ 106+ skill và mở rộng thêm
 
 static lv_point_precise_t g_line_pts[kLinePool][kMaxPts];
 static int g_line_idx = 0;
@@ -787,6 +788,16 @@ void play(const Ctx& ctx, int skill_id) {
   if (!ctx.layer) return;
   ensure_init();
   FxFn fn = (skill_id >= 0 && skill_id < kMaxSkills) ? g_registry[skill_id] : nullptr;
+  if (!fn) {
+    // Fallback theo hệ cho các skill thần thú mới (ID 35..106)
+    const SkillDef* sk = skill_def(skill_id);
+    if (sk) {
+      static const FxFn kTypePhys[6]   = {fx_07_blaze_dash, fx_12_wave_lash, fx_17_leaf_blade, fx_23_spike_rain, fx_27_stomp, fx_33_quick_dash};
+      static const FxFn kTypeMagic[6]  = {fx_09_pyro_nova,  fx_14_tsunami,   fx_19_ancient_tree, fx_24_thunder_pillar, fx_29_earthquake, fx_34_tempest};
+      static const FxFn kTypeStatus[6] = {fx_06_heat_roar,  fx_11_bubble_veil, fx_16_sleep_spore, fx_21_charge, fx_26_curl_up, fx_31_tailwind};
+      if (sk->type < 6) fn = (sk->cat == 2) ? kTypeStatus[sk->type] : (sk->cat == 1) ? kTypeMagic[sk->type] : kTypePhys[sk->type];
+    }
+  }
   if (fn) fn(ctx);
   else fx_default(ctx);
 }

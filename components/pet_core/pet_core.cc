@@ -27,6 +27,39 @@ const char* rarity_name(int rarity) {
     default: return "Thường";
   }
 }
+const char* species_rarity_name(int rarity) {
+  switch (rarity) {
+    case 2: return "Cực Hiếm";
+    case 1: return "Hiếm";
+    default: return "Thường";
+  }
+}
+// Tìm các loài "gốc" (stage thấp nhất của mỗi dòng) có cùng hệ & cùng độ hiếm loài.
+static int collect_hatch_candidates(int type, int rarity, uint8_t out_ids[8]) {
+  int n = 0;
+  for (int i = 0; i < kSpeciesCount && n < 8; i++) {
+    const SpeciesDef& s = kSpecies[i];
+    if (s.type != type || s.rarity != rarity) continue;
+    // Chỉ giữ stage thấp nhất của dòng đó
+    bool has_lower = false;
+    for (int j = 0; j < kSpeciesCount; j++) {
+      if (kSpecies[j].line == s.line && kSpecies[j].stage < s.stage) { has_lower = true; break; }
+    }
+    if (!has_lower) out_ids[n++] = s.id;
+  }
+  return n;
+}
+int hatch_chance_pct(int species_id) {
+  const SpeciesDef* sp = species_def(species_id);
+  if (!sp) return 0;
+  uint8_t cands[8];
+  int n = collect_hatch_candidates(sp->type, sp->rarity, cands);
+  if (n <= 0) return 0;
+  int total_w = kHatchWeightThuong + kHatchWeightHiem + kHatchWeightCucHiem;
+  if (total_w <= 0) return 0;
+  int tier_w = (sp->rarity == 2) ? kHatchWeightCucHiem : (sp->rarity == 1) ? kHatchWeightHiem : kHatchWeightThuong;
+  return (tier_w * 100) / (total_w * n);
+}
 int calc_egg_crack(const PetSave& p) {
   if (p.phase != PH_EGG) return 0;
   int total = p.hatch_total_s ? p.hatch_total_s : kHatchSeconds;
@@ -45,7 +78,7 @@ uint32_t session_xp(int l) {
   double v = floor((double)xp_to_next(l) / spl);
   return v < 1 ? 1u : (uint32_t)v;
 }
-int stage_for_level(int l) { return l >= kStage3Lvl ? 3 : l >= kStage2Lvl ? 2 : 1; }
+int stage_for_level(int l) { return l >= kStage4Lvl ? 4 : l >= kStage3Lvl ? 3 : l >= kStage2Lvl ? 2 : 1; }
 
 void calc_stats(const PetSave& p, int out[6]) {
   const SpeciesDef* sp = species_def(p.species);
@@ -82,8 +115,8 @@ static void learn_due(PetSave& p, TickResult& r) {
   for (int i = 0; i < kMaxLearn; i++) {
     const LearnEntry& e = kLearnset[sp->line][i];
     if (e.skill == 0 || e.lvl > p.lvl) continue;
-    if (p.learned & (1ull << e.skill)) continue;
-    p.learned |= 1ull << e.skill;
+    if (has_learned(p, e.skill)) continue;
+    set_learned(p, e.skill);
     if (p.nslots < 4) { p.slots[p.nslots++] = SkillSlot{e.skill, 0, 0}; }
     if (r.n_new < 4) r.new_skills[r.n_new++] = e.skill;
   }
@@ -104,9 +137,19 @@ static void gain_xp(PetSave& p, uint32_t amount, TickResult& r) {
   if (r.leveled) { evolve_if_due(p, r); learn_due(p, r); }
 }
 static void hatch(PetSave& p, TickResult& r) {
-  const SpeciesDef* sp = nullptr;
-  for (int i = 0; i < kSpeciesCount; i++) if (kSpecies[i].type == p.egg_type && kSpecies[i].stage == 1) sp = &kSpecies[i];
-  p.phase = PH_PET; p.species = sp->id; p.lvl = 1; p.xp = xp_total(1); p.xp_milli = 0;
+  // Quay gacha độ hiếm theo balance.json (mặc định 80% thường / 15% hiếm / 5% cực hiếm)
+  int total_w = kHatchWeightThuong + kHatchWeightHiem + kHatchWeightCucHiem;
+  int roll = (total_w > 0) ? (int)(rnd(p) % total_w) : 0;
+  int target_rarity = 0;  // 0=thuong, 1=hiem, 2=cuc_hiem
+  if (roll < kHatchWeightCucHiem) target_rarity = 2;
+  else if (roll < kHatchWeightCucHiem + kHatchWeightHiem) target_rarity = 1;
+  uint8_t cands[8];
+  int nc = collect_hatch_candidates(p.egg_type, target_rarity, cands);
+  if (nc == 0) nc = collect_hatch_candidates(p.egg_type, 0, cands);
+  const SpeciesDef* sp = (nc > 0) ? species_def(cands[rnd(p) % nc]) : species_def(1);
+  if (!sp) sp = &kSpecies[0];
+  int start_lvl = (sp->stage >= 4) ? kStage4Lvl : (sp->stage == 3) ? kStage3Lvl : (sp->stage == 2) ? kStage2Lvl : 1;
+  p.phase = PH_PET; p.species = sp->id; p.lvl = (uint8_t)start_lvl; p.xp = xp_total(start_lvl); p.xp_milli = 0;
   strncpy(p.name, sp->name, 16); p.name[16] = 0;
   // Tính chất lượng chỉ số sau nở theo thời gian chờ ấp (incubate_s / hatch_total_s)
   // Càng chờ lâu -> giới hạn dưới/trên của random IV càng cao; vẫn giữ random có thể cao hoặc thấp (thú đặc biệt!)
@@ -136,7 +179,7 @@ static void hatch(PetSave& p, TickResult& r) {
   }
   int sum = iv_sum(p);
   p.rarity = (sum >= 72) ? 3 : (sum >= 56) ? 2 : (sum >= 38) ? 1 : 0;
-  p.nature = rnd(p) % 7; p.bond = 0; p.nslots = 0; p.learned = 0;
+  p.nature = rnd(p) % 7; p.bond = 0; p.nslots = 0; p.learned[0] = p.learned[1] = 0;
   for (int n = 0; n < N_COUNT; n++) p.need[n] = (n == N_HEALTH ? kNeedMax : 700) * 60;
   p.sleeping = 0; p.sleep_forced = 0; p.sick = 0; p.forced_min = 0;
   p.egg_crack = 0;
@@ -305,7 +348,7 @@ Result wake_up(PetSave& p, int64_t now) {
   return R_OK;
 }
 Result equip_skill(PetSave& p, int slot, int skill_id) {
-  if (slot < 0 || slot > 3 || skill_id < 1 || skill_id > 63 || !(p.learned & (1ull << skill_id))) return R_BAD_ARG;
+  if (slot < 0 || slot > 3 || skill_id < 1 || skill_id > kSkillCount || !has_learned(p, skill_id)) return R_BAD_ARG;
   for (int i = 0; i < p.nslots; i++) if (p.slots[i].id == skill_id) return R_BAD_ARG;      // không trùng
   if (slot >= p.nslots) { if (p.nslots >= 4) return R_BAD_ARG; slot = p.nslots++; p.slots[slot] = SkillSlot{(uint8_t)skill_id, 0, 0}; return R_OK; }
   p.slots[slot] = SkillSlot{(uint8_t)skill_id, 0, 0}; return R_OK;
@@ -325,6 +368,59 @@ void apply_battle_result(PetSave& p, int xp, int coins, bool won, TickResult* ou
 void debug_set_level(PetSave& p, int lvl, TickResult* out) {
   if (p.phase != PH_PET || lvl <= p.lvl || lvl > kLevelCap) return;
   TickResult tr; gain_xp(p, xp_total(lvl) - p.xp, tr); if (out) *out = tr;
+}
+
+bool release_pet(MultiPetSave& mp, int index) {
+  if (index < 0 || index >= kMaxPets) return false;
+  if (mp.pets[index].phase == PH_NONE) return false;
+  uint32_t seed = mp.pets[index].rng ? mp.pets[index].rng : (uint32_t)(index + 1);
+  new_game(mp.pets[index], seed);
+  if (mp.active_pet == index) {
+    mp.active_pet = -1;
+    for (int i = 0; i < kMaxPets; i++) {
+      if (mp.pets[i].phase != PH_NONE) { mp.active_pet = (int8_t)i; break; }
+    }
+  }
+  return true;
+}
+
+bool admin_spawn_pet(PetSave& p, int species_id, int lvl, int64_t now) {
+  const SpeciesDef* sp = species_def(species_id);
+  if (!sp) return false;
+  int min_lvl = (sp->stage >= 4) ? kStage4Lvl : (sp->stage == 3) ? kStage3Lvl : (sp->stage == 2) ? kStage2Lvl : 1;
+  int max_lvl = (sp->stage >= 4) ? kLevelCap : (sp->stage == 3) ? (kStage4Lvl - 1) : (sp->stage == 2) ? (kStage3Lvl - 1) : (kStage2Lvl - 1);
+  if (lvl <= 0) lvl = min_lvl;
+  else if (lvl < min_lvl) lvl = min_lvl;
+  else if (lvl > max_lvl && sp->evolves_to == 0) lvl = clampv<int>(lvl, min_lvl, kLevelCap);
+  else if (lvl > max_lvl) lvl = max_lvl;
+
+  uint32_t keep_rng = p.rng ? p.rng : (uint32_t)(now ^ (species_id * 2654435761u));
+  uint32_t keep_coins = p.coins;
+  uint8_t keep_inv[kItemCount + 1];
+  memcpy(keep_inv, p.inv, sizeof keep_inv);
+  memset(&p, 0, sizeof p);
+  p.ver = kSaveVer;
+  p.phase = PH_PET;
+  p.egg_type = sp->type;
+  p.species = sp->id;
+  p.lvl = (uint8_t)lvl;
+  p.xp = xp_total(lvl);
+  p.xp_milli = 0;
+  strncpy(p.name, sp->name, 16); p.name[16] = 0;
+  for (int i = 0; i < 6; i++) { p.iv[i] = 12; p.tp[i] = 0; }  // IV 72/90 -> Huyền Thoại cho test/demo
+  p.rarity = 3;
+  p.nature = 0;
+  p.bond = 100;
+  for (int n = 0; n < N_COUNT; n++) p.need[n] = kNeedMax * 60;
+  p.last_tick = now;
+  p.born_at = now;
+  p.day_key = day_key_of(now);
+  p.rng = keep_rng;
+  p.coins = keep_coins;
+  memcpy(p.inv, keep_inv, sizeof keep_inv);
+  TickResult tr;
+  learn_due(p, tr);
+  return true;
 }
 
 // ---------- tuần tự hóa ----------

@@ -7,7 +7,9 @@ function xpTotal(L) { return L * L * L; }
 function xpToNext(L) { return xpTotal(L + 1) - xpTotal(L); }
 function sessionsPerLevel(L) { return B.xp.sessions_per_level.base + B.xp.sessions_per_level.per_level * L; }
 function sessionXp(L) { return Math.max(1, Math.floor(xpToNext(L) / sessionsPerLevel(L))); }
-function stageForLevel(l) { return l >= B.stage_levels[2] ? 3 : l >= B.stage_levels[1] ? 2 : 1; }
+function stageForLevel(l) {
+  return l >= B.stage_levels[3] ? 4 : l >= B.stage_levels[2] ? 3 : l >= B.stage_levels[1] ? 2 : 1;
+}
 
 function calcStats(p) {
   const sp = D.speciesById.get(p.species);

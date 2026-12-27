@@ -11,7 +11,8 @@
  "stage_levels": [
   1,
   16,
-  36
+  36,
+  70
  ],
  "lines": {
   "fire": {
@@ -253,6 +254,870 @@
      34
     ]
    ]
+  },
+  "phoenix": {
+   "learnset": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     35
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     20,
+     3
+    ],
+    [
+     24,
+     36
+    ],
+    [
+     30,
+     4
+    ],
+    [
+     36,
+     37
+    ]
+   ]
+  },
+  "chutuoc": {
+   "learnset": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     38
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     20,
+     3
+    ],
+    [
+     24,
+     39
+    ],
+    [
+     30,
+     4
+    ],
+    [
+     36,
+     40
+    ]
+   ]
+  },
+  "xichlong": {
+   "learnset": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     41
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     20,
+     3
+    ],
+    [
+     24,
+     42
+    ],
+    [
+     30,
+     4
+    ],
+    [
+     36,
+     43
+    ]
+   ]
+  },
+  "hoasu": {
+   "learnset": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     44
+    ],
+    [
+     5,
+     6
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     20,
+     3
+    ],
+    [
+     24,
+     45
+    ],
+    [
+     30,
+     4
+    ],
+    [
+     36,
+     46
+    ]
+   ]
+  },
+  "dragon": {
+   "learnset": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     47
+    ],
+    [
+     5,
+     11
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     20,
+     3
+    ],
+    [
+     24,
+     48
+    ],
+    [
+     30,
+     4
+    ],
+    [
+     36,
+     49
+    ]
+   ]
+  },
+  "huyenvu": {
+   "learnset": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     50
+    ],
+    [
+     5,
+     11
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     20,
+     3
+    ],
+    [
+     24,
+     51
+    ],
+    [
+     30,
+     4
+    ],
+    [
+     36,
+     52
+    ]
+   ]
+  },
+  "conbang": {
+   "learnset": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     53
+    ],
+    [
+     5,
+     11
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     20,
+     3
+    ],
+    [
+     24,
+     54
+    ],
+    [
+     30,
+     4
+    ],
+    [
+     36,
+     55
+    ]
+   ]
+  },
+  "bachxa": {
+   "learnset": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     56
+    ],
+    [
+     5,
+     11
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     20,
+     3
+    ],
+    [
+     24,
+     57
+    ],
+    [
+     30,
+     4
+    ],
+    [
+     36,
+     58
+    ]
+   ]
+  },
+  "qilin": {
+   "learnset": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     59
+    ],
+    [
+     5,
+     16
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     20,
+     3
+    ],
+    [
+     24,
+     60
+    ],
+    [
+     30,
+     4
+    ],
+    [
+     36,
+     61
+    ]
+   ]
+  },
+  "locthan": {
+   "learnset": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     62
+    ],
+    [
+     5,
+     16
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     20,
+     3
+    ],
+    [
+     24,
+     63
+    ],
+    [
+     30,
+     4
+    ],
+    [
+     36,
+     64
+    ]
+   ]
+  },
+  "thanhloan": {
+   "learnset": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     65
+    ],
+    [
+     5,
+     16
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     20,
+     3
+    ],
+    [
+     24,
+     66
+    ],
+    [
+     30,
+     4
+    ],
+    [
+     36,
+     67
+    ]
+   ]
+  },
+  "moclong": {
+   "learnset": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     68
+    ],
+    [
+     5,
+     16
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     20,
+     3
+    ],
+    [
+     24,
+     69
+    ],
+    [
+     30,
+     4
+    ],
+    [
+     36,
+     70
+    ]
+   ]
+  },
+  "tiger": {
+   "learnset": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     71
+    ],
+    [
+     5,
+     21
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     20,
+     3
+    ],
+    [
+     24,
+     72
+    ],
+    [
+     30,
+     4
+    ],
+    [
+     36,
+     73
+    ]
+   ]
+  },
+  "loilong": {
+   "learnset": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     74
+    ],
+    [
+     5,
+     21
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     20,
+     3
+    ],
+    [
+     24,
+     75
+    ],
+    [
+     30,
+     4
+    ],
+    [
+     36,
+     76
+    ]
+   ]
+  },
+  "loidieu": {
+   "learnset": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     77
+    ],
+    [
+     5,
+     21
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     20,
+     3
+    ],
+    [
+     24,
+     78
+    ],
+    [
+     30,
+     4
+    ],
+    [
+     36,
+     79
+    ]
+   ]
+  },
+  "loilang": {
+   "learnset": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     80
+    ],
+    [
+     5,
+     21
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     20,
+     3
+    ],
+    [
+     24,
+     81
+    ],
+    [
+     30,
+     4
+    ],
+    [
+     36,
+     82
+    ]
+   ]
+  },
+  "turtle": {
+   "learnset": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     83
+    ],
+    [
+     5,
+     26
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     20,
+     3
+    ],
+    [
+     24,
+     84
+    ],
+    [
+     30,
+     4
+    ],
+    [
+     36,
+     85
+    ]
+   ]
+  },
+  "voi9nga": {
+   "learnset": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     86
+    ],
+    [
+     5,
+     26
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     20,
+     3
+    ],
+    [
+     24,
+     87
+    ],
+    [
+     30,
+     4
+    ],
+    [
+     36,
+     88
+    ]
+   ]
+  },
+  "nghe": {
+   "learnset": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     89
+    ],
+    [
+     5,
+     26
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     20,
+     3
+    ],
+    [
+     24,
+     90
+    ],
+    [
+     30,
+     4
+    ],
+    [
+     36,
+     91
+    ]
+   ]
+  },
+  "dialong": {
+   "learnset": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     92
+    ],
+    [
+     5,
+     26
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     20,
+     3
+    ],
+    [
+     24,
+     93
+    ],
+    [
+     30,
+     4
+    ],
+    [
+     36,
+     94
+    ]
+   ]
+  },
+  "pegasus": {
+   "learnset": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     95
+    ],
+    [
+     5,
+     31
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     20,
+     3
+    ],
+    [
+     24,
+     96
+    ],
+    [
+     30,
+     4
+    ],
+    [
+     36,
+     97
+    ]
+   ]
+  },
+  "phonglong": {
+   "learnset": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     98
+    ],
+    [
+     5,
+     31
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     20,
+     3
+    ],
+    [
+     24,
+     99
+    ],
+    [
+     30,
+     4
+    ],
+    [
+     36,
+     100
+    ]
+   ]
+  },
+  "daibang": {
+   "learnset": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     101
+    ],
+    [
+     5,
+     31
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     20,
+     3
+    ],
+    [
+     24,
+     102
+    ],
+    [
+     30,
+     4
+    ],
+    [
+     36,
+     103
+    ]
+   ]
+  },
+  "cuuvi": {
+   "learnset": [
+    [
+     1,
+     1
+    ],
+    [
+     1,
+     104
+    ],
+    [
+     5,
+     31
+    ],
+    [
+     9,
+     2
+    ],
+    [
+     20,
+     3
+    ],
+    [
+     24,
+     105
+    ],
+    [
+     30,
+     4
+    ],
+    [
+     36,
+     106
+    ]
+   ]
   }
  },
  "species": [
@@ -276,7 +1141,8 @@
     "spd": 59
    },
    "art": "fire_1",
-   "desc": "Cáo lửa con, đuôi có đốm lửa nhỏ. Sợ lạnh, hay ôm người."
+   "desc": "Cáo lửa con, đuôi có đốm lửa nhỏ. Sợ lạnh, hay ôm người.",
+   "rarity": "thuong"
   },
   {
    "id": 2,
@@ -298,7 +1164,8 @@
     "spd": 84
    },
    "art": "fire_2",
-   "desc": "Cáo lửa thiếu niên, đuôi tách đôi, chạy nhanh như tia lửa."
+   "desc": "Cáo lửa thiếu niên, đuôi tách đôi, chạy nhanh như tia lửa.",
+   "rarity": "thuong"
   },
   {
    "id": 3,
@@ -309,8 +1176,8 @@
    "animal": "fox",
    "stage": 3,
    "type": 0,
-   "evolves_to": 0,
-   "evolve_lvl": 0,
+   "evolves_to": 55,
+   "evolve_lvl": 70,
    "base": {
     "hp": 72,
     "atk": 80,
@@ -320,7 +1187,8 @@
     "spd": 102
    },
    "art": "fire_3",
-   "desc": "Cáo lửa tối thượng, ba đuôi rực cháy; một mình đủ thắp sáng cả đêm."
+   "desc": "Cáo lửa tối thượng, ba đuôi rực cháy; một mình đủ thắp sáng cả đêm.",
+   "rarity": "thuong"
   },
   {
    "id": 4,
@@ -342,7 +1210,8 @@
     "spd": 41
    },
    "art": "water_1",
-   "desc": "Rái cá nước con, thích nghịch bong bóng."
+   "desc": "Rái cá nước con, thích nghịch bong bóng.",
+   "rarity": "thuong"
   },
   {
    "id": 5,
@@ -364,7 +1233,8 @@
     "spd": 57
    },
    "art": "water_2",
-   "desc": "Rái cá thiếu niên, lướt sóng giỏi, mang theo viên sỏi may mắn."
+   "desc": "Rái cá thiếu niên, lướt sóng giỏi, mang theo viên sỏi may mắn.",
+   "rarity": "thuong"
   },
   {
    "id": 6,
@@ -375,8 +1245,8 @@
    "animal": "otter",
    "stage": 3,
    "type": 1,
-   "evolves_to": 0,
-   "evolve_lvl": 0,
+   "evolves_to": 56,
+   "evolve_lvl": 70,
    "base": {
     "hp": 90,
     "atk": 70,
@@ -386,7 +1256,8 @@
     "spd": 70
    },
    "art": "water_3",
-   "desc": "Rái cá chúa tể thủy triều, gọi sóng bằng tiếng huýt sáo."
+   "desc": "Rái cá chúa tể thủy triều, gọi sóng bằng tiếng huýt sáo.",
+   "rarity": "thuong"
   },
   {
    "id": 7,
@@ -408,7 +1279,8 @@
     "spd": 32
    },
    "art": "wood_1",
-   "desc": "Hươu con mọc chồi non trên đầu, ngủ rất nhiều."
+   "desc": "Hươu con mọc chồi non trên đầu, ngủ rất nhiều.",
+   "rarity": "thuong"
   },
   {
    "id": 8,
@@ -430,7 +1302,8 @@
     "spd": 45
    },
    "art": "wood_2",
-   "desc": "Hươu thiếu niên, gạc nở thành tán lá nhỏ."
+   "desc": "Hươu thiếu niên, gạc nở thành tán lá nhỏ.",
+   "rarity": "thuong"
   },
   {
    "id": 9,
@@ -441,8 +1314,8 @@
    "animal": "deer",
    "stage": 3,
    "type": 2,
-   "evolves_to": 0,
-   "evolve_lvl": 0,
+   "evolves_to": 57,
+   "evolve_lvl": 70,
    "base": {
     "hp": 95,
     "atk": 85,
@@ -452,7 +1325,8 @@
     "spd": 55
    },
    "art": "wood_3",
-   "desc": "Hươu cổ thụ, gạc là cả một tán rừng thu nhỏ."
+   "desc": "Hươu cổ thụ, gạc là cả một tán rừng thu nhỏ.",
+   "rarity": "thuong"
   },
   {
    "id": 10,
@@ -474,7 +1348,8 @@
     "spd": 58
    },
    "art": "electric_1",
-   "desc": "Nhím điện con, xù gai là xẹt lửa tí tách."
+   "desc": "Nhím điện con, xù gai là xẹt lửa tí tách.",
+   "rarity": "thuong"
   },
   {
    "id": 11,
@@ -496,7 +1371,8 @@
     "spd": 82
    },
    "art": "electric_2",
-   "desc": "Nhím thiếu niên, gai dài phát sáng khi bực."
+   "desc": "Nhím thiếu niên, gai dài phát sáng khi bực.",
+   "rarity": "thuong"
   },
   {
    "id": 12,
@@ -507,8 +1383,8 @@
    "animal": "hedgehog",
    "stage": 3,
    "type": 3,
-   "evolves_to": 0,
-   "evolve_lvl": 0,
+   "evolves_to": 58,
+   "evolve_lvl": 70,
    "base": {
     "hp": 65,
     "atk": 95,
@@ -518,7 +1394,8 @@
     "spd": 100
    },
    "art": "electric_3",
-   "desc": "Nhím bão tố, gai kéo mây giông theo sau."
+   "desc": "Nhím bão tố, gai kéo mây giông theo sau.",
+   "rarity": "thuong"
   },
   {
    "id": 13,
@@ -540,7 +1417,8 @@
     "spd": 35
    },
    "art": "earth_1",
-   "desc": "Tê tê đất con, vảy như sỏi, hay cuộn tròn khi sợ."
+   "desc": "Tê tê đất con, vảy như sỏi, hay cuộn tròn khi sợ.",
+   "rarity": "thuong"
   },
   {
    "id": 14,
@@ -562,7 +1440,8 @@
     "spd": 49
    },
    "art": "earth_2",
-   "desc": "Tê tê thiếu niên, vảy đá cứng như gạch."
+   "desc": "Tê tê thiếu niên, vảy đá cứng như gạch.",
+   "rarity": "thuong"
   },
   {
    "id": 15,
@@ -573,8 +1452,8 @@
    "animal": "pangolin",
    "stage": 3,
    "type": 4,
-   "evolves_to": 0,
-   "evolve_lvl": 0,
+   "evolves_to": 59,
+   "evolve_lvl": 70,
    "base": {
     "hp": 100,
     "atk": 100,
@@ -584,7 +1463,8 @@
     "spd": 60
    },
    "art": "earth_3",
-   "desc": "Tê tê địa chấn, vảy tinh thể lấp lánh; mỗi bước làm đất rung."
+   "desc": "Tê tê địa chấn, vảy tinh thể lấp lánh; mỗi bước làm đất rung.",
+   "rarity": "thuong"
   },
   {
    "id": 16,
@@ -606,7 +1486,8 @@
     "spd": 61
    },
    "art": "wind_1",
-   "desc": "Chim non xù lông tròn như cục bông, bay lảo đảo."
+   "desc": "Chim non xù lông tròn như cục bông, bay lảo đảo.",
+   "rarity": "thuong"
   },
   {
    "id": 17,
@@ -628,7 +1509,8 @@
     "spd": 86
    },
    "art": "wind_2",
-   "desc": "Chim thiếu niên, đuôi dài cuốn gió."
+   "desc": "Chim thiếu niên, đuôi dài cuốn gió.",
+   "rarity": "thuong"
   },
   {
    "id": 18,
@@ -639,8 +1521,8 @@
    "animal": "bird",
    "stage": 3,
    "type": 5,
-   "evolves_to": 0,
-   "evolve_lvl": 0,
+   "evolves_to": 60,
+   "evolve_lvl": 70,
    "base": {
     "hp": 70,
     "atk": 95,
@@ -650,7 +1532,1586 @@
     "spd": 105
    },
    "art": "wind_3",
-   "desc": "Chim bão tố, một lần vỗ cánh đổi hướng gió."
+   "desc": "Chim bão tố, một lần vỗ cánh đổi hướng gió.",
+   "rarity": "thuong"
+  },
+  {
+   "id": 19,
+   "key": "phoenix_1",
+   "name": "Phượng Con",
+   "title": "Thần thú Phượng Hoàng giai đoạn 1",
+   "line": "phoenix",
+   "animal": "phoenix",
+   "stage": 1,
+   "type": 0,
+   "evolves_to": 20,
+   "evolve_lvl": 16,
+   "base": {
+    "hp": 52,
+    "atk": 45,
+    "def": 39,
+    "mag": 71,
+    "res": 52,
+    "spd": 65
+   },
+   "art": "phoenix_1",
+   "desc": "Thần thú Phượng Hoàng. Nội tại: Tái Sinh: 1 lần/trận sống lại 25% HP.",
+   "rarity": "hiem",
+   "passive": "Tái Sinh: 1 lần/trận sống lại 25% HP"
+  },
+  {
+   "id": 20,
+   "key": "phoenix_2",
+   "name": "Hỏa Phượng",
+   "title": "Thần thú Phượng Hoàng giai đoạn 2",
+   "line": "phoenix",
+   "animal": "phoenix",
+   "stage": 2,
+   "type": 0,
+   "evolves_to": 21,
+   "evolve_lvl": 36,
+   "base": {
+    "hp": 74,
+    "atk": 64,
+    "def": 55,
+    "mag": 101,
+    "res": 74,
+    "spd": 92
+   },
+   "art": "phoenix_2",
+   "desc": "Thần thú Phượng Hoàng. Nội tại: Tái Sinh: 1 lần/trận sống lại 25% HP.",
+   "rarity": "hiem",
+   "passive": "Tái Sinh: 1 lần/trận sống lại 25% HP"
+  },
+  {
+   "id": 21,
+   "key": "phoenix_3",
+   "name": "Phượng Hoàng",
+   "title": "Thần thú Phượng Hoàng giai đoạn 3",
+   "line": "phoenix",
+   "animal": "phoenix",
+   "stage": 3,
+   "type": 0,
+   "evolves_to": 61,
+   "evolve_lvl": 70,
+   "base": {
+    "hp": 90,
+    "atk": 78,
+    "def": 67,
+    "mag": 123,
+    "res": 90,
+    "spd": 112
+   },
+   "art": "phoenix_3",
+   "desc": "Thần thú Phượng Hoàng. Nội tại: Tái Sinh: 1 lần/trận sống lại 25% HP.",
+   "rarity": "hiem",
+   "passive": "Tái Sinh: 1 lần/trận sống lại 25% HP"
+  },
+  {
+   "id": 22,
+   "key": "chutuoc_3",
+   "name": "Chu Tước",
+   "title": "Thần thú Chu Tước giai đoạn 3",
+   "line": "chutuoc",
+   "animal": "chutuoc",
+   "stage": 3,
+   "type": 0,
+   "evolves_to": 62,
+   "evolve_lvl": 70,
+   "base": {
+    "hp": 92,
+    "atk": 92,
+    "def": 69,
+    "mag": 149,
+    "res": 92,
+    "spd": 126
+   },
+   "art": "chutuoc_3",
+   "desc": "Thần thú Chu Tước. Nội tại: Nam Phương Hỏa: đòn lửa +15%.",
+   "rarity": "cuc_hiem",
+   "passive": "Nam Phương Hỏa: đòn lửa +15%"
+  },
+  {
+   "id": 23,
+   "key": "xichlong_3",
+   "name": "Xích Long",
+   "title": "Thần thú Xích Long giai đoạn 3",
+   "line": "xichlong",
+   "animal": "xichlong",
+   "stage": 3,
+   "type": 0,
+   "evolves_to": 63,
+   "evolve_lvl": 70,
+   "base": {
+    "hp": 105,
+    "atk": 116,
+    "def": 85,
+    "mag": 95,
+    "res": 74,
+    "spd": 85
+   },
+   "art": "xichlong_3",
+   "desc": "Thần thú Xích Long. Nội tại: Long Lân Nóng: bị đánh cận 20% gây bỏng.",
+   "rarity": "hiem",
+   "passive": "Long Lân Nóng: bị đánh cận 20% gây bỏng"
+  },
+  {
+   "id": 24,
+   "key": "hoasu_3",
+   "name": "Hỏa Sư",
+   "title": "Thần thú Hỏa Sư giai đoạn 3",
+   "line": "hoasu",
+   "animal": "hoasu",
+   "stage": 3,
+   "type": 0,
+   "evolves_to": 64,
+   "evolve_lvl": 70,
+   "base": {
+    "hp": 106,
+    "atk": 137,
+    "def": 95,
+    "mag": 53,
+    "res": 74,
+    "spd": 95
+   },
+   "art": "hoasu_3",
+   "desc": "Thần thú Hỏa Sư. Nội tại: Uy Mãnh: vào trận giảm Công địch 1 bậc.",
+   "rarity": "hiem",
+   "passive": "Uy Mãnh: vào trận giảm Công địch 1 bậc"
+  },
+  {
+   "id": 25,
+   "key": "dragon_1",
+   "name": "Giao Long Con",
+   "title": "Thần thú Thanh Long giai đoạn 1",
+   "line": "dragon",
+   "animal": "dragon",
+   "stage": 1,
+   "type": 1,
+   "evolves_to": 26,
+   "evolve_lvl": 16,
+   "base": {
+    "hp": 60,
+    "atk": 48,
+    "def": 48,
+    "mag": 66,
+    "res": 54,
+    "spd": 48
+   },
+   "art": "dragon_1",
+   "desc": "Thần thú Thanh Long. Nội tại: Hô Phong: đòn nước +10%.",
+   "rarity": "hiem",
+   "passive": "Hô Phong: đòn nước +10%"
+  },
+  {
+   "id": 26,
+   "key": "dragon_2",
+   "name": "Thủy Long",
+   "title": "Thần thú Thanh Long giai đoạn 2",
+   "line": "dragon",
+   "animal": "dragon",
+   "stage": 2,
+   "type": 1,
+   "evolves_to": 27,
+   "evolve_lvl": 36,
+   "base": {
+    "hp": 85,
+    "atk": 68,
+    "def": 68,
+    "mag": 93,
+    "res": 76,
+    "spd": 68
+   },
+   "art": "dragon_2",
+   "desc": "Thần thú Thanh Long. Nội tại: Hô Phong: đòn nước +10%.",
+   "rarity": "hiem",
+   "passive": "Hô Phong: đòn nước +10%"
+  },
+  {
+   "id": 27,
+   "key": "dragon_3",
+   "name": "Thanh Long",
+   "title": "Thần thú Thanh Long giai đoạn 3",
+   "line": "dragon",
+   "animal": "dragon",
+   "stage": 3,
+   "type": 1,
+   "evolves_to": 65,
+   "evolve_lvl": 70,
+   "base": {
+    "hp": 104,
+    "atk": 83,
+    "def": 83,
+    "mag": 114,
+    "res": 93,
+    "spd": 83
+   },
+   "art": "dragon_3",
+   "desc": "Thần thú Thanh Long. Nội tại: Hô Phong: đòn nước +10%.",
+   "rarity": "hiem",
+   "passive": "Hô Phong: đòn nước +10%"
+  },
+  {
+   "id": 28,
+   "key": "huyenvu_3",
+   "name": "Huyền Vũ",
+   "title": "Thần thú Huyền Vũ giai đoạn 3",
+   "line": "huyenvu",
+   "animal": "huyenvu",
+   "stage": 3,
+   "type": 1,
+   "evolves_to": 66,
+   "evolve_lvl": 70,
+   "base": {
+    "hp": 138,
+    "atk": 75,
+    "def": 150,
+    "mag": 86,
+    "res": 128,
+    "spd": 43
+   },
+   "art": "huyenvu_3",
+   "desc": "Thần thú Huyền Vũ. Nội tại: Huyền Giáp: giảm 20% sát thương.",
+   "rarity": "cuc_hiem",
+   "passive": "Huyền Giáp: giảm 20% sát thương"
+  },
+  {
+   "id": 29,
+   "key": "conbang_3",
+   "name": "Côn Bằng",
+   "title": "Thần thú Côn Bằng giai đoạn 3",
+   "line": "conbang",
+   "animal": "conbang",
+   "stage": 3,
+   "type": 1,
+   "evolves_to": 67,
+   "evolve_lvl": 70,
+   "base": {
+    "hp": 140,
+    "atk": 90,
+    "def": 80,
+    "mag": 100,
+    "res": 90,
+    "spd": 60
+   },
+   "art": "conbang_3",
+   "desc": "Thần thú Côn Bằng. Nội tại: Đại Dương: hồi 6% HP mỗi lượt.",
+   "rarity": "hiem",
+   "passive": "Đại Dương: hồi 6% HP mỗi lượt"
+  },
+  {
+   "id": 30,
+   "key": "bachxa_3",
+   "name": "Bạch Xà",
+   "title": "Thần thú Bạch Xà giai đoạn 3",
+   "line": "bachxa",
+   "animal": "bachxa",
+   "stage": 3,
+   "type": 1,
+   "evolves_to": 68,
+   "evolve_lvl": 70,
+   "base": {
+    "hp": 83,
+    "atk": 73,
+    "def": 73,
+    "mag": 124,
+    "res": 114,
+    "spd": 93
+   },
+   "art": "bachxa_3",
+   "desc": "Thần thú Bạch Xà. Nội tại: Mị Ảnh: 10% né đòn.",
+   "rarity": "hiem",
+   "passive": "Mị Ảnh: 10% né đòn"
+  },
+  {
+   "id": 31,
+   "key": "qilin_1",
+   "name": "Lân Con",
+   "title": "Thần thú Kỳ Lân giai đoạn 1",
+   "line": "qilin",
+   "animal": "qilin",
+   "stage": 1,
+   "type": 2,
+   "evolves_to": 32,
+   "evolve_lvl": 16,
+   "base": {
+    "hp": 66,
+    "atk": 54,
+    "def": 54,
+    "mag": 48,
+    "res": 60,
+    "spd": 42
+   },
+   "art": "qilin_1",
+   "desc": "Thần thú Kỳ Lân. Nội tại: Điềm Lành: miễn trạng thái xấu 3 lượt đầu.",
+   "rarity": "hiem",
+   "passive": "Điềm Lành: miễn trạng thái xấu 3 lượt đầu"
+  },
+  {
+   "id": 32,
+   "key": "qilin_2",
+   "name": "Ngọc Lân",
+   "title": "Thần thú Kỳ Lân giai đoạn 2",
+   "line": "qilin",
+   "animal": "qilin",
+   "stage": 2,
+   "type": 2,
+   "evolves_to": 33,
+   "evolve_lvl": 36,
+   "base": {
+    "hp": 93,
+    "atk": 76,
+    "def": 76,
+    "mag": 68,
+    "res": 85,
+    "spd": 60
+   },
+   "art": "qilin_2",
+   "desc": "Thần thú Kỳ Lân. Nội tại: Điềm Lành: miễn trạng thái xấu 3 lượt đầu.",
+   "rarity": "hiem",
+   "passive": "Điềm Lành: miễn trạng thái xấu 3 lượt đầu"
+  },
+  {
+   "id": 33,
+   "key": "qilin_3",
+   "name": "Kỳ Lân",
+   "title": "Thần thú Kỳ Lân giai đoạn 3",
+   "line": "qilin",
+   "animal": "qilin",
+   "stage": 3,
+   "type": 2,
+   "evolves_to": 69,
+   "evolve_lvl": 70,
+   "base": {
+    "hp": 114,
+    "atk": 93,
+    "def": 93,
+    "mag": 83,
+    "res": 104,
+    "spd": 73
+   },
+   "art": "qilin_3",
+   "desc": "Thần thú Kỳ Lân. Nội tại: Điềm Lành: miễn trạng thái xấu 3 lượt đầu.",
+   "rarity": "hiem",
+   "passive": "Điềm Lành: miễn trạng thái xấu 3 lượt đầu"
+  },
+  {
+   "id": 34,
+   "key": "locthan_3",
+   "name": "Cửu Sắc Lộc",
+   "title": "Thần thú Cửu Sắc Lộc giai đoạn 3",
+   "line": "locthan",
+   "animal": "locthan",
+   "stage": 3,
+   "type": 2,
+   "evolves_to": 70,
+   "evolve_lvl": 70,
+   "base": {
+    "hp": 114,
+    "atk": 72,
+    "def": 93,
+    "mag": 124,
+    "res": 134,
+    "spd": 83
+   },
+   "art": "locthan_3",
+   "desc": "Thần thú Cửu Sắc Lộc. Nội tại: Cửu Sắc: hồi 8% HP mỗi lượt.",
+   "rarity": "cuc_hiem",
+   "passive": "Cửu Sắc: hồi 8% HP mỗi lượt"
+  },
+  {
+   "id": 35,
+   "key": "thanhloan_3",
+   "name": "Thanh Loan",
+   "title": "Thần thú Thanh Loan giai đoạn 3",
+   "line": "thanhloan",
+   "animal": "thanhloan",
+   "stage": 3,
+   "type": 2,
+   "evolves_to": 71,
+   "evolve_lvl": 70,
+   "base": {
+    "hp": 82,
+    "atk": 81,
+    "def": 71,
+    "mag": 112,
+    "res": 92,
+    "spd": 122
+   },
+   "art": "thanhloan_3",
+   "desc": "Thần thú Thanh Loan. Nội tại: Khinh Vũ: ra đòn trước khi HP dưới 30%.",
+   "rarity": "hiem",
+   "passive": "Khinh Vũ: ra đòn trước khi HP dưới 30%"
+  },
+  {
+   "id": 36,
+   "key": "moclong_3",
+   "name": "Mộc Long",
+   "title": "Thần thú Mộc Long giai đoạn 3",
+   "line": "moclong",
+   "animal": "moclong",
+   "stage": 3,
+   "type": 2,
+   "evolves_to": 72,
+   "evolve_lvl": 70,
+   "base": {
+    "hp": 122,
+    "atk": 102,
+    "def": 112,
+    "mag": 81,
+    "res": 92,
+    "spd": 51
+   },
+   "art": "moclong_3",
+   "desc": "Thần thú Mộc Long. Nội tại: Căn Mạch: không bị giảm Thủ.",
+   "rarity": "hiem",
+   "passive": "Căn Mạch: không bị giảm Thủ"
+  },
+  {
+   "id": 37,
+   "key": "tiger_1",
+   "name": "Hổ Con",
+   "title": "Thần thú Bạch Hổ giai đoạn 1",
+   "line": "tiger",
+   "animal": "tiger",
+   "stage": 1,
+   "type": 3,
+   "evolves_to": 38,
+   "evolve_lvl": 16,
+   "base": {
+    "hp": 48,
+    "atk": 77,
+    "def": 47,
+    "mag": 41,
+    "res": 41,
+    "spd": 71
+   },
+   "art": "tiger_1",
+   "desc": "Thần thú Bạch Hổ. Nội tại: Sát Khí: chí mạng +10%.",
+   "rarity": "hiem",
+   "passive": "Sát Khí: chí mạng +10%"
+  },
+  {
+   "id": 38,
+   "key": "tiger_2",
+   "name": "Lôi Hổ",
+   "title": "Thần thú Bạch Hổ giai đoạn 2",
+   "line": "tiger",
+   "animal": "tiger",
+   "stage": 2,
+   "type": 3,
+   "evolves_to": 39,
+   "evolve_lvl": 36,
+   "base": {
+    "hp": 68,
+    "atk": 108,
+    "def": 66,
+    "mag": 58,
+    "res": 58,
+    "spd": 100
+   },
+   "art": "tiger_2",
+   "desc": "Thần thú Bạch Hổ. Nội tại: Sát Khí: chí mạng +10%.",
+   "rarity": "hiem",
+   "passive": "Sát Khí: chí mạng +10%"
+  },
+  {
+   "id": 39,
+   "key": "tiger_3",
+   "name": "Bạch Hổ",
+   "title": "Thần thú Bạch Hổ giai đoạn 3",
+   "line": "tiger",
+   "animal": "tiger",
+   "stage": 3,
+   "type": 3,
+   "evolves_to": 73,
+   "evolve_lvl": 70,
+   "base": {
+    "hp": 83,
+    "atk": 132,
+    "def": 81,
+    "mag": 71,
+    "res": 71,
+    "spd": 122
+   },
+   "art": "tiger_3",
+   "desc": "Thần thú Bạch Hổ. Nội tại: Sát Khí: chí mạng +10%.",
+   "rarity": "hiem",
+   "passive": "Sát Khí: chí mạng +10%"
+  },
+  {
+   "id": 40,
+   "key": "loilong_3",
+   "name": "Lôi Long",
+   "title": "Thần thú Lôi Long giai đoạn 3",
+   "line": "loilong",
+   "animal": "loilong",
+   "stage": 3,
+   "type": 3,
+   "evolves_to": 74,
+   "evolve_lvl": 70,
+   "base": {
+    "hp": 94,
+    "atk": 105,
+    "def": 84,
+    "mag": 137,
+    "res": 84,
+    "spd": 116
+   },
+   "art": "loilong_3",
+   "desc": "Thần thú Lôi Long. Nội tại: Thiên Uy: tê liệt địch khi vào trận 30%.",
+   "rarity": "cuc_hiem",
+   "passive": "Thiên Uy: tê liệt địch khi vào trận 30%"
+  },
+  {
+   "id": 41,
+   "key": "loidieu_3",
+   "name": "Lôi Điểu",
+   "title": "Thần thú Lôi Điểu giai đoạn 3",
+   "line": "loidieu",
+   "animal": "loidieu",
+   "stage": 3,
+   "type": 3,
+   "evolves_to": 75,
+   "evolve_lvl": 70,
+   "base": {
+    "hp": 80,
+    "atk": 80,
+    "def": 70,
+    "mag": 120,
+    "res": 80,
+    "spd": 130
+   },
+   "art": "loidieu_3",
+   "desc": "Thần thú Lôi Điểu. Nội tại: Tĩnh Điện: bị đánh cận 25% gây tê.",
+   "rarity": "hiem",
+   "passive": "Tĩnh Điện: bị đánh cận 25% gây tê"
+  },
+  {
+   "id": 42,
+   "key": "loilang_3",
+   "name": "Lôi Lang",
+   "title": "Thần thú Lôi Lang giai đoạn 3",
+   "line": "loilang",
+   "animal": "loilang",
+   "stage": 3,
+   "type": 3,
+   "evolves_to": 76,
+   "evolve_lvl": 70,
+   "base": {
+    "hp": 80,
+    "atk": 120,
+    "def": 70,
+    "mag": 80,
+    "res": 70,
+    "spd": 140
+   },
+   "art": "loilang_3",
+   "desc": "Thần thú Lôi Lang. Nội tại: Săn Mồi: +20% lên địch bị trạng thái.",
+   "rarity": "hiem",
+   "passive": "Săn Mồi: +20% lên địch bị trạng thái"
+  },
+  {
+   "id": 43,
+   "key": "turtle_1",
+   "name": "Quy Con",
+   "title": "Thần thú Kim Quy giai đoạn 1",
+   "line": "turtle",
+   "animal": "turtle",
+   "stage": 1,
+   "type": 4,
+   "evolves_to": 44,
+   "evolve_lvl": 16,
+   "base": {
+    "hp": 66,
+    "atk": 48,
+    "def": 78,
+    "mag": 42,
+    "res": 66,
+    "spd": 24
+   },
+   "art": "turtle_1",
+   "desc": "Thần thú Kim Quy. Nội tại: Kim Giáp: không bị chí mạng.",
+   "rarity": "hiem",
+   "passive": "Kim Giáp: không bị chí mạng"
+  },
+  {
+   "id": 44,
+   "key": "turtle_2",
+   "name": "Thạch Quy",
+   "title": "Thần thú Kim Quy giai đoạn 2",
+   "line": "turtle",
+   "animal": "turtle",
+   "stage": 2,
+   "type": 4,
+   "evolves_to": 45,
+   "evolve_lvl": 36,
+   "base": {
+    "hp": 93,
+    "atk": 68,
+    "def": 111,
+    "mag": 60,
+    "res": 93,
+    "spd": 34
+   },
+   "art": "turtle_2",
+   "desc": "Thần thú Kim Quy. Nội tại: Kim Giáp: không bị chí mạng.",
+   "rarity": "hiem",
+   "passive": "Kim Giáp: không bị chí mạng"
+  },
+  {
+   "id": 45,
+   "key": "turtle_3",
+   "name": "Kim Quy",
+   "title": "Thần thú Kim Quy giai đoạn 3",
+   "line": "turtle",
+   "animal": "turtle",
+   "stage": 3,
+   "type": 4,
+   "evolves_to": 77,
+   "evolve_lvl": 70,
+   "base": {
+    "hp": 114,
+    "atk": 83,
+    "def": 135,
+    "mag": 73,
+    "res": 114,
+    "spd": 41
+   },
+   "art": "turtle_3",
+   "desc": "Thần thú Kim Quy. Nội tại: Kim Giáp: không bị chí mạng.",
+   "rarity": "hiem",
+   "passive": "Kim Giáp: không bị chí mạng"
+  },
+  {
+   "id": 46,
+   "key": "voi9nga_3",
+   "name": "Voi Chín Ngà",
+   "title": "Thần thú Voi Chín Ngà giai đoạn 3",
+   "line": "voi9nga",
+   "animal": "voi9nga",
+   "stage": 3,
+   "type": 4,
+   "evolves_to": 78,
+   "evolve_lvl": 70,
+   "base": {
+    "hp": 151,
+    "atk": 139,
+    "def": 128,
+    "mag": 53,
+    "res": 96,
+    "spd": 53
+   },
+   "art": "voi9nga_3",
+   "desc": "Thần thú Voi Chín Ngà. Nội tại: Trấn Sơn: đòn đầu nhận giảm 50%.",
+   "rarity": "cuc_hiem",
+   "passive": "Trấn Sơn: đòn đầu nhận giảm 50%"
+  },
+  {
+   "id": 47,
+   "key": "nghe_3",
+   "name": "Nghê Thần",
+   "title": "Thần thú Nghê Thần giai đoạn 3",
+   "line": "nghe",
+   "animal": "nghe",
+   "stage": 3,
+   "type": 4,
+   "evolves_to": 79,
+   "evolve_lvl": 70,
+   "base": {
+    "hp": 110,
+    "atk": 100,
+    "def": 120,
+    "mag": 70,
+    "res": 100,
+    "spd": 60
+   },
+   "art": "nghe_3",
+   "desc": "Thần thú Nghê Thần. Nội tại: Trấn Trạch: miễn giảm chỉ số.",
+   "rarity": "hiem",
+   "passive": "Trấn Trạch: miễn giảm chỉ số"
+  },
+  {
+   "id": 48,
+   "key": "dialong_3",
+   "name": "Địa Long",
+   "title": "Thần thú Địa Long giai đoạn 3",
+   "line": "dialong",
+   "animal": "dialong",
+   "stage": 3,
+   "type": 4,
+   "evolves_to": 80,
+   "evolve_lvl": 70,
+   "base": {
+    "hp": 120,
+    "atk": 120,
+    "def": 110,
+    "mag": 60,
+    "res": 80,
+    "spd": 70
+   },
+   "art": "dialong_3",
+   "desc": "Thần thú Địa Long. Nội tại: Độn Thổ: lượt đầu né 30%.",
+   "rarity": "hiem",
+   "passive": "Độn Thổ: lượt đầu né 30%"
+  },
+  {
+   "id": 49,
+   "key": "pegasus_1",
+   "name": "Mã Con",
+   "title": "Thần thú Thiên Mã giai đoạn 1",
+   "line": "pegasus",
+   "animal": "pegasus",
+   "stage": 1,
+   "type": 5,
+   "evolves_to": 50,
+   "evolve_lvl": 16,
+   "base": {
+    "hp": 53,
+    "atk": 53,
+    "def": 41,
+    "mag": 53,
+    "res": 47,
+    "spd": 77
+   },
+   "art": "pegasus_1",
+   "desc": "Thần thú Thiên Mã. Nội tại: Phi Hành: miễn đòn Đất 1 lần.",
+   "rarity": "hiem",
+   "passive": "Phi Hành: miễn đòn Đất 1 lần"
+  },
+  {
+   "id": 50,
+   "key": "pegasus_2",
+   "name": "Phong Mã",
+   "title": "Thần thú Thiên Mã giai đoạn 2",
+   "line": "pegasus",
+   "animal": "pegasus",
+   "stage": 2,
+   "type": 5,
+   "evolves_to": 51,
+   "evolve_lvl": 36,
+   "base": {
+    "hp": 75,
+    "atk": 75,
+    "def": 58,
+    "mag": 75,
+    "res": 66,
+    "spd": 108
+   },
+   "art": "pegasus_2",
+   "desc": "Thần thú Thiên Mã. Nội tại: Phi Hành: miễn đòn Đất 1 lần.",
+   "rarity": "hiem",
+   "passive": "Phi Hành: miễn đòn Đất 1 lần"
+  },
+  {
+   "id": 51,
+   "key": "pegasus_3",
+   "name": "Thiên Mã",
+   "title": "Thần thú Thiên Mã giai đoạn 3",
+   "line": "pegasus",
+   "animal": "pegasus",
+   "stage": 3,
+   "type": 5,
+   "evolves_to": 81,
+   "evolve_lvl": 70,
+   "base": {
+    "hp": 92,
+    "atk": 92,
+    "def": 71,
+    "mag": 92,
+    "res": 81,
+    "spd": 132
+   },
+   "art": "pegasus_3",
+   "desc": "Thần thú Thiên Mã. Nội tại: Phi Hành: miễn đòn Đất 1 lần.",
+   "rarity": "hiem",
+   "passive": "Phi Hành: miễn đòn Đất 1 lần"
+  },
+  {
+   "id": 52,
+   "key": "phonglong_3",
+   "name": "Phong Long",
+   "title": "Thần thú Phong Long giai đoạn 3",
+   "line": "phonglong",
+   "animal": "phonglong",
+   "stage": 3,
+   "type": 5,
+   "evolves_to": 82,
+   "evolve_lvl": 70,
+   "base": {
+    "hp": 93,
+    "atk": 93,
+    "def": 83,
+    "mag": 134,
+    "res": 93,
+    "spd": 124
+   },
+   "art": "phonglong_3",
+   "desc": "Thần thú Phong Long. Nội tại: Cuồng Phong: Tốc +1 mỗi 3 lượt.",
+   "rarity": "cuc_hiem",
+   "passive": "Cuồng Phong: Tốc +1 mỗi 3 lượt"
+  },
+  {
+   "id": 53,
+   "key": "daibang_3",
+   "name": "Đại Bàng Kim Sí",
+   "title": "Thần thú Đại Bàng Kim Sí giai đoạn 3",
+   "line": "daibang",
+   "animal": "daibang",
+   "stage": 3,
+   "type": 5,
+   "evolves_to": 83,
+   "evolve_lvl": 70,
+   "base": {
+    "hp": 80,
+    "atk": 130,
+    "def": 70,
+    "mag": 80,
+    "res": 70,
+    "spd": 130
+   },
+   "art": "daibang_3",
+   "desc": "Thần thú Đại Bàng Kim Sí. Nội tại: Ưng Nhãn: đòn không trượt khi HP đầy.",
+   "rarity": "hiem",
+   "passive": "Ưng Nhãn: đòn không trượt khi HP đầy"
+  },
+  {
+   "id": 54,
+   "key": "cuuvi_3",
+   "name": "Phong Hồ Cửu Vĩ",
+   "title": "Thần thú Phong Hồ Cửu Vĩ giai đoạn 3",
+   "line": "cuuvi",
+   "animal": "cuuvi",
+   "stage": 3,
+   "type": 5,
+   "evolves_to": 84,
+   "evolve_lvl": 70,
+   "base": {
+    "hp": 86,
+    "atk": 68,
+    "def": 77,
+    "mag": 116,
+    "res": 97,
+    "spd": 116
+   },
+   "art": "cuuvi_3",
+   "desc": "Thần thú Phong Hồ Cửu Vĩ. Nội tại: Cửu Mệnh: 1 lần giữ lại 1 HP.",
+   "rarity": "hiem",
+   "passive": "Cửu Mệnh: 1 lần giữ lại 1 HP"
+  },
+  {
+   "id": 55,
+   "key": "fire_4",
+   "name": "Pyrofang Thần",
+   "title": "Cáo fire Thần Hóa",
+   "line": "fire",
+   "animal": "fox",
+   "stage": 4,
+   "type": 0,
+   "evolves_to": 0,
+   "evolve_lvl": 0,
+   "base": {
+    "hp": 85,
+    "atk": 94,
+    "def": 73,
+    "mag": 127,
+    "res": 78,
+    "spd": 120
+   },
+   "art": "fire_4",
+   "desc": "Cáo lửa tối thượng, ba đuôi rực cháy; một mình đủ thắp sáng cả đêm.",
+   "rarity": "thuong"
+  },
+  {
+   "id": 56,
+   "key": "water_4",
+   "name": "Tidalord Thần",
+   "title": "Rái cá water Thần Hóa",
+   "line": "water",
+   "animal": "otter",
+   "stage": 4,
+   "type": 1,
+   "evolves_to": 0,
+   "evolve_lvl": 0,
+   "base": {
+    "hp": 106,
+    "atk": 83,
+    "def": 88,
+    "mag": 112,
+    "res": 106,
+    "spd": 83
+   },
+   "art": "water_4",
+   "desc": "Rái cá chúa tể thủy triều, gọi sóng bằng tiếng huýt sáo.",
+   "rarity": "thuong"
+  },
+  {
+   "id": 57,
+   "key": "wood_4",
+   "name": "Sylvarch Thần",
+   "title": "Hươu wood Thần Hóa",
+   "line": "wood",
+   "animal": "deer",
+   "stage": 4,
+   "type": 2,
+   "evolves_to": 0,
+   "evolve_lvl": 0,
+   "base": {
+    "hp": 112,
+    "atk": 100,
+    "def": 100,
+    "mag": 94,
+    "res": 106,
+    "spd": 65
+   },
+   "art": "wood_4",
+   "desc": "Hươu cổ thụ, gạc là cả một tán rừng thu nhỏ.",
+   "rarity": "thuong"
+  },
+  {
+   "id": 58,
+   "key": "electric_4",
+   "name": "Stormhedge Thần",
+   "title": "Nhím electric Thần Hóa",
+   "line": "electric",
+   "animal": "hedgehog",
+   "stage": 4,
+   "type": 3,
+   "evolves_to": 0,
+   "evolve_lvl": 0,
+   "base": {
+    "hp": 77,
+    "atk": 112,
+    "def": 83,
+    "mag": 112,
+    "res": 77,
+    "spd": 118
+   },
+   "art": "electric_4",
+   "desc": "Nhím bão tố, gai kéo mây giông theo sau.",
+   "rarity": "thuong"
+  },
+  {
+   "id": 59,
+   "key": "earth_4",
+   "name": "Terradon Thần",
+   "title": "Tê tê earth Thần Hóa",
+   "line": "earth",
+   "animal": "pangolin",
+   "stage": 4,
+   "type": 4,
+   "evolves_to": 0,
+   "evolve_lvl": 0,
+   "base": {
+    "hp": 118,
+    "atk": 118,
+    "def": 142,
+    "mag": 53,
+    "res": 77,
+    "spd": 71
+   },
+   "art": "earth_4",
+   "desc": "Tê tê địa chấn, vảy tinh thể lấp lánh; mỗi bước làm đất rung.",
+   "rarity": "thuong"
+  },
+  {
+   "id": 60,
+   "key": "wind_4",
+   "name": "Zephyrion Thần",
+   "title": "Chim wind Thần Hóa",
+   "line": "wind",
+   "animal": "bird",
+   "stage": 4,
+   "type": 5,
+   "evolves_to": 0,
+   "evolve_lvl": 0,
+   "base": {
+    "hp": 83,
+    "atk": 112,
+    "def": 65,
+    "mag": 106,
+    "res": 88,
+    "spd": 124
+   },
+   "art": "wind_4",
+   "desc": "Chim bão tố, một lần vỗ cánh đổi hướng gió.",
+   "rarity": "thuong"
+  },
+  {
+   "id": 61,
+   "key": "phoenix_4",
+   "name": "Phượng Hoàng Thần",
+   "title": "Thần thú Phượng Hoàng Thần Hóa",
+   "line": "phoenix",
+   "animal": "phoenix",
+   "stage": 4,
+   "type": 0,
+   "evolves_to": 0,
+   "evolve_lvl": 0,
+   "base": {
+    "hp": 106,
+    "atk": 92,
+    "def": 79,
+    "mag": 145,
+    "res": 106,
+    "spd": 132
+   },
+   "art": "phoenix_4",
+   "desc": "Thần thú Phượng Hoàng. Nội tại: Tái Sinh: 1 lần/trận sống lại 25% HP.",
+   "rarity": "hiem",
+   "passive": "Tái Sinh: 1 lần/trận sống lại 25% HP"
+  },
+  {
+   "id": 62,
+   "key": "chutuoc_4",
+   "name": "Chu Tước Thần",
+   "title": "Thần thú Chu Tước Thần Hóa",
+   "line": "chutuoc",
+   "animal": "chutuoc",
+   "stage": 4,
+   "type": 0,
+   "evolves_to": 0,
+   "evolve_lvl": 0,
+   "base": {
+    "hp": 109,
+    "atk": 109,
+    "def": 81,
+    "mag": 176,
+    "res": 109,
+    "spd": 149
+   },
+   "art": "chutuoc_4",
+   "desc": "Thần thú Chu Tước. Nội tại: Nam Phương Hỏa: đòn lửa +15%.",
+   "rarity": "cuc_hiem",
+   "passive": "Nam Phương Hỏa: đòn lửa +15%"
+  },
+  {
+   "id": 63,
+   "key": "xichlong_4",
+   "name": "Xích Long Thần",
+   "title": "Thần thú Xích Long Thần Hóa",
+   "line": "xichlong",
+   "animal": "xichlong",
+   "stage": 4,
+   "type": 0,
+   "evolves_to": 0,
+   "evolve_lvl": 0,
+   "base": {
+    "hp": 124,
+    "atk": 137,
+    "def": 100,
+    "mag": 112,
+    "res": 87,
+    "spd": 100
+   },
+   "art": "xichlong_4",
+   "desc": "Thần thú Xích Long. Nội tại: Long Lân Nóng: bị đánh cận 20% gây bỏng.",
+   "rarity": "hiem",
+   "passive": "Long Lân Nóng: bị đánh cận 20% gây bỏng"
+  },
+  {
+   "id": 64,
+   "key": "hoasu_4",
+   "name": "Hỏa Sư Thần",
+   "title": "Thần thú Hỏa Sư Thần Hóa",
+   "line": "hoasu",
+   "animal": "hoasu",
+   "stage": 4,
+   "type": 0,
+   "evolves_to": 0,
+   "evolve_lvl": 0,
+   "base": {
+    "hp": 125,
+    "atk": 162,
+    "def": 112,
+    "mag": 63,
+    "res": 87,
+    "spd": 112
+   },
+   "art": "hoasu_4",
+   "desc": "Thần thú Hỏa Sư. Nội tại: Uy Mãnh: vào trận giảm Công địch 1 bậc.",
+   "rarity": "hiem",
+   "passive": "Uy Mãnh: vào trận giảm Công địch 1 bậc"
+  },
+  {
+   "id": 65,
+   "key": "dragon_4",
+   "name": "Thanh Long Thần",
+   "title": "Thần thú Thanh Long Thần Hóa",
+   "line": "dragon",
+   "animal": "dragon",
+   "stage": 4,
+   "type": 1,
+   "evolves_to": 0,
+   "evolve_lvl": 0,
+   "base": {
+    "hp": 123,
+    "atk": 98,
+    "def": 98,
+    "mag": 135,
+    "res": 110,
+    "spd": 98
+   },
+   "art": "dragon_4",
+   "desc": "Thần thú Thanh Long. Nội tại: Hô Phong: đòn nước +10%.",
+   "rarity": "hiem",
+   "passive": "Hô Phong: đòn nước +10%"
+  },
+  {
+   "id": 66,
+   "key": "huyenvu_4",
+   "name": "Huyền Vũ Thần",
+   "title": "Thần thú Huyền Vũ Thần Hóa",
+   "line": "huyenvu",
+   "animal": "huyenvu",
+   "stage": 4,
+   "type": 1,
+   "evolves_to": 0,
+   "evolve_lvl": 0,
+   "base": {
+    "hp": 163,
+    "atk": 88,
+    "def": 177,
+    "mag": 101,
+    "res": 151,
+    "spd": 51
+   },
+   "art": "huyenvu_4",
+   "desc": "Thần thú Huyền Vũ. Nội tại: Huyền Giáp: giảm 20% sát thương.",
+   "rarity": "cuc_hiem",
+   "passive": "Huyền Giáp: giảm 20% sát thương"
+  },
+  {
+   "id": 67,
+   "key": "conbang_4",
+   "name": "Côn Bằng Thần",
+   "title": "Thần thú Côn Bằng Thần Hóa",
+   "line": "conbang",
+   "animal": "conbang",
+   "stage": 4,
+   "type": 1,
+   "evolves_to": 0,
+   "evolve_lvl": 0,
+   "base": {
+    "hp": 165,
+    "atk": 106,
+    "def": 94,
+    "mag": 118,
+    "res": 106,
+    "spd": 71
+   },
+   "art": "conbang_4",
+   "desc": "Thần thú Côn Bằng. Nội tại: Đại Dương: hồi 6% HP mỗi lượt.",
+   "rarity": "hiem",
+   "passive": "Đại Dương: hồi 6% HP mỗi lượt"
+  },
+  {
+   "id": 68,
+   "key": "bachxa_4",
+   "name": "Bạch Xà Thần",
+   "title": "Thần thú Bạch Xà Thần Hóa",
+   "line": "bachxa",
+   "animal": "bachxa",
+   "stage": 4,
+   "type": 1,
+   "evolves_to": 0,
+   "evolve_lvl": 0,
+   "base": {
+    "hp": 98,
+    "atk": 86,
+    "def": 86,
+    "mag": 146,
+    "res": 135,
+    "spd": 110
+   },
+   "art": "bachxa_4",
+   "desc": "Thần thú Bạch Xà. Nội tại: Mị Ảnh: 10% né đòn.",
+   "rarity": "hiem",
+   "passive": "Mị Ảnh: 10% né đòn"
+  },
+  {
+   "id": 69,
+   "key": "qilin_4",
+   "name": "Kỳ Lân Thần",
+   "title": "Thần thú Kỳ Lân Thần Hóa",
+   "line": "qilin",
+   "animal": "qilin",
+   "stage": 4,
+   "type": 2,
+   "evolves_to": 0,
+   "evolve_lvl": 0,
+   "base": {
+    "hp": 135,
+    "atk": 110,
+    "def": 110,
+    "mag": 98,
+    "res": 123,
+    "spd": 86
+   },
+   "art": "qilin_4",
+   "desc": "Thần thú Kỳ Lân. Nội tại: Điềm Lành: miễn trạng thái xấu 3 lượt đầu.",
+   "rarity": "hiem",
+   "passive": "Điềm Lành: miễn trạng thái xấu 3 lượt đầu"
+  },
+  {
+   "id": 70,
+   "key": "locthan_4",
+   "name": "Cửu Sắc Lộc Thần",
+   "title": "Thần thú Cửu Sắc Lộc Thần Hóa",
+   "line": "locthan",
+   "animal": "locthan",
+   "stage": 4,
+   "type": 2,
+   "evolves_to": 0,
+   "evolve_lvl": 0,
+   "base": {
+    "hp": 135,
+    "atk": 85,
+    "def": 110,
+    "mag": 146,
+    "res": 158,
+    "spd": 98
+   },
+   "art": "locthan_4",
+   "desc": "Thần thú Cửu Sắc Lộc. Nội tại: Cửu Sắc: hồi 8% HP mỗi lượt.",
+   "rarity": "cuc_hiem",
+   "passive": "Cửu Sắc: hồi 8% HP mỗi lượt"
+  },
+  {
+   "id": 71,
+   "key": "thanhloan_4",
+   "name": "Thanh Loan Thần",
+   "title": "Thần thú Thanh Loan Thần Hóa",
+   "line": "thanhloan",
+   "animal": "thanhloan",
+   "stage": 4,
+   "type": 2,
+   "evolves_to": 0,
+   "evolve_lvl": 0,
+   "base": {
+    "hp": 97,
+    "atk": 96,
+    "def": 84,
+    "mag": 132,
+    "res": 109,
+    "spd": 144
+   },
+   "art": "thanhloan_4",
+   "desc": "Thần thú Thanh Loan. Nội tại: Khinh Vũ: ra đòn trước khi HP dưới 30%.",
+   "rarity": "hiem",
+   "passive": "Khinh Vũ: ra đòn trước khi HP dưới 30%"
+  },
+  {
+   "id": 72,
+   "key": "moclong_4",
+   "name": "Mộc Long Thần",
+   "title": "Thần thú Mộc Long Thần Hóa",
+   "line": "moclong",
+   "animal": "moclong",
+   "stage": 4,
+   "type": 2,
+   "evolves_to": 0,
+   "evolve_lvl": 0,
+   "base": {
+    "hp": 144,
+    "atk": 120,
+    "def": 132,
+    "mag": 96,
+    "res": 109,
+    "spd": 60
+   },
+   "art": "moclong_4",
+   "desc": "Thần thú Mộc Long. Nội tại: Căn Mạch: không bị giảm Thủ.",
+   "rarity": "hiem",
+   "passive": "Căn Mạch: không bị giảm Thủ"
+  },
+  {
+   "id": 73,
+   "key": "tiger_4",
+   "name": "Bạch Hổ Thần",
+   "title": "Thần thú Bạch Hổ Thần Hóa",
+   "line": "tiger",
+   "animal": "tiger",
+   "stage": 4,
+   "type": 3,
+   "evolves_to": 0,
+   "evolve_lvl": 0,
+   "base": {
+    "hp": 98,
+    "atk": 156,
+    "def": 96,
+    "mag": 84,
+    "res": 84,
+    "spd": 144
+   },
+   "art": "tiger_4",
+   "desc": "Thần thú Bạch Hổ. Nội tại: Sát Khí: chí mạng +10%.",
+   "rarity": "hiem",
+   "passive": "Sát Khí: chí mạng +10%"
+  },
+  {
+   "id": 74,
+   "key": "loilong_4",
+   "name": "Lôi Long Thần",
+   "title": "Thần thú Lôi Long Thần Hóa",
+   "line": "loilong",
+   "animal": "loilong",
+   "stage": 4,
+   "type": 3,
+   "evolves_to": 0,
+   "evolve_lvl": 0,
+   "base": {
+    "hp": 111,
+    "atk": 124,
+    "def": 99,
+    "mag": 162,
+    "res": 99,
+    "spd": 137
+   },
+   "art": "loilong_4",
+   "desc": "Thần thú Lôi Long. Nội tại: Thiên Uy: tê liệt địch khi vào trận 30%.",
+   "rarity": "cuc_hiem",
+   "passive": "Thiên Uy: tê liệt địch khi vào trận 30%"
+  },
+  {
+   "id": 75,
+   "key": "loidieu_4",
+   "name": "Lôi Điểu Thần",
+   "title": "Thần thú Lôi Điểu Thần Hóa",
+   "line": "loidieu",
+   "animal": "loidieu",
+   "stage": 4,
+   "type": 3,
+   "evolves_to": 0,
+   "evolve_lvl": 0,
+   "base": {
+    "hp": 94,
+    "atk": 94,
+    "def": 83,
+    "mag": 142,
+    "res": 94,
+    "spd": 153
+   },
+   "art": "loidieu_4",
+   "desc": "Thần thú Lôi Điểu. Nội tại: Tĩnh Điện: bị đánh cận 25% gây tê.",
+   "rarity": "hiem",
+   "passive": "Tĩnh Điện: bị đánh cận 25% gây tê"
+  },
+  {
+   "id": 76,
+   "key": "loilang_4",
+   "name": "Lôi Lang Thần",
+   "title": "Thần thú Lôi Lang Thần Hóa",
+   "line": "loilang",
+   "animal": "loilang",
+   "stage": 4,
+   "type": 3,
+   "evolves_to": 0,
+   "evolve_lvl": 0,
+   "base": {
+    "hp": 94,
+    "atk": 142,
+    "def": 83,
+    "mag": 94,
+    "res": 83,
+    "spd": 165
+   },
+   "art": "loilang_4",
+   "desc": "Thần thú Lôi Lang. Nội tại: Săn Mồi: +20% lên địch bị trạng thái.",
+   "rarity": "hiem",
+   "passive": "Săn Mồi: +20% lên địch bị trạng thái"
+  },
+  {
+   "id": 77,
+   "key": "turtle_4",
+   "name": "Kim Quy Thần",
+   "title": "Thần thú Kim Quy Thần Hóa",
+   "line": "turtle",
+   "animal": "turtle",
+   "stage": 4,
+   "type": 4,
+   "evolves_to": 0,
+   "evolve_lvl": 0,
+   "base": {
+    "hp": 135,
+    "atk": 98,
+    "def": 159,
+    "mag": 86,
+    "res": 135,
+    "spd": 48
+   },
+   "art": "turtle_4",
+   "desc": "Thần thú Kim Quy. Nội tại: Kim Giáp: không bị chí mạng.",
+   "rarity": "hiem",
+   "passive": "Kim Giáp: không bị chí mạng"
+  },
+  {
+   "id": 78,
+   "key": "voi9nga_4",
+   "name": "Voi Chín Ngà Thần",
+   "title": "Thần thú Voi Chín Ngà Thần Hóa",
+   "line": "voi9nga",
+   "animal": "voi9nga",
+   "stage": 4,
+   "type": 4,
+   "evolves_to": 0,
+   "evolve_lvl": 0,
+   "base": {
+    "hp": 178,
+    "atk": 164,
+    "def": 151,
+    "mag": 63,
+    "res": 113,
+    "spd": 63
+   },
+   "art": "voi9nga_4",
+   "desc": "Thần thú Voi Chín Ngà. Nội tại: Trấn Sơn: đòn đầu nhận giảm 50%.",
+   "rarity": "cuc_hiem",
+   "passive": "Trấn Sơn: đòn đầu nhận giảm 50%"
+  },
+  {
+   "id": 79,
+   "key": "nghe_4",
+   "name": "Nghê Thần Thần",
+   "title": "Thần thú Nghê Thần Thần Hóa",
+   "line": "nghe",
+   "animal": "nghe",
+   "stage": 4,
+   "type": 4,
+   "evolves_to": 0,
+   "evolve_lvl": 0,
+   "base": {
+    "hp": 130,
+    "atk": 118,
+    "def": 142,
+    "mag": 83,
+    "res": 118,
+    "spd": 71
+   },
+   "art": "nghe_4",
+   "desc": "Thần thú Nghê Thần. Nội tại: Trấn Trạch: miễn giảm chỉ số.",
+   "rarity": "hiem",
+   "passive": "Trấn Trạch: miễn giảm chỉ số"
+  },
+  {
+   "id": 80,
+   "key": "dialong_4",
+   "name": "Địa Long Thần",
+   "title": "Thần thú Địa Long Thần Hóa",
+   "line": "dialong",
+   "animal": "dialong",
+   "stage": 4,
+   "type": 4,
+   "evolves_to": 0,
+   "evolve_lvl": 0,
+   "base": {
+    "hp": 142,
+    "atk": 142,
+    "def": 130,
+    "mag": 71,
+    "res": 94,
+    "spd": 83
+   },
+   "art": "dialong_4",
+   "desc": "Thần thú Địa Long. Nội tại: Độn Thổ: lượt đầu né 30%.",
+   "rarity": "hiem",
+   "passive": "Độn Thổ: lượt đầu né 30%"
+  },
+  {
+   "id": 81,
+   "key": "pegasus_4",
+   "name": "Thiên Mã Thần",
+   "title": "Thần thú Thiên Mã Thần Hóa",
+   "line": "pegasus",
+   "animal": "pegasus",
+   "stage": 4,
+   "type": 5,
+   "evolves_to": 0,
+   "evolve_lvl": 0,
+   "base": {
+    "hp": 109,
+    "atk": 109,
+    "def": 84,
+    "mag": 109,
+    "res": 96,
+    "spd": 156
+   },
+   "art": "pegasus_4",
+   "desc": "Thần thú Thiên Mã. Nội tại: Phi Hành: miễn đòn Đất 1 lần.",
+   "rarity": "hiem",
+   "passive": "Phi Hành: miễn đòn Đất 1 lần"
+  },
+  {
+   "id": 82,
+   "key": "phonglong_4",
+   "name": "Phong Long Thần",
+   "title": "Thần thú Phong Long Thần Hóa",
+   "line": "phonglong",
+   "animal": "phonglong",
+   "stage": 4,
+   "type": 5,
+   "evolves_to": 0,
+   "evolve_lvl": 0,
+   "base": {
+    "hp": 110,
+    "atk": 110,
+    "def": 98,
+    "mag": 158,
+    "res": 110,
+    "spd": 146
+   },
+   "art": "phonglong_4",
+   "desc": "Thần thú Phong Long. Nội tại: Cuồng Phong: Tốc +1 mỗi 3 lượt.",
+   "rarity": "cuc_hiem",
+   "passive": "Cuồng Phong: Tốc +1 mỗi 3 lượt"
+  },
+  {
+   "id": 83,
+   "key": "daibang_4",
+   "name": "Đại Bàng Kim Sí Thần",
+   "title": "Thần thú Đại Bàng Kim Sí Thần Hóa",
+   "line": "daibang",
+   "animal": "daibang",
+   "stage": 4,
+   "type": 5,
+   "evolves_to": 0,
+   "evolve_lvl": 0,
+   "base": {
+    "hp": 94,
+    "atk": 153,
+    "def": 83,
+    "mag": 94,
+    "res": 83,
+    "spd": 153
+   },
+   "art": "daibang_4",
+   "desc": "Thần thú Đại Bàng Kim Sí. Nội tại: Ưng Nhãn: đòn không trượt khi HP đầy.",
+   "rarity": "hiem",
+   "passive": "Ưng Nhãn: đòn không trượt khi HP đầy"
+  },
+  {
+   "id": 84,
+   "key": "cuuvi_4",
+   "name": "Phong Hồ Cửu Vĩ Thần",
+   "title": "Thần thú Phong Hồ Cửu Vĩ Thần Hóa",
+   "line": "cuuvi",
+   "animal": "cuuvi",
+   "stage": 4,
+   "type": 5,
+   "evolves_to": 0,
+   "evolve_lvl": 0,
+   "base": {
+    "hp": 101,
+    "atk": 80,
+    "def": 91,
+    "mag": 137,
+    "res": 114,
+    "spd": 137
+   },
+   "art": "cuuvi_4",
+   "desc": "Thần thú Phong Hồ Cửu Vĩ. Nội tại: Cửu Mệnh: 1 lần giữ lại 1 HP.",
+   "rarity": "hiem",
+   "passive": "Cửu Mệnh: 1 lần giữ lại 1 HP"
   }
  ],
  "eggs": [

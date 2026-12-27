@@ -809,12 +809,12 @@ endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for the subdirectory.
-  include("F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/pet_ui/cmake_install.cmake")
+  include("F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/pet_config/cmake_install.cmake")
 endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)
   # Include the install script for the subdirectory.
-  include("F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/pet_config/cmake_install.cmake")
+  include("F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/pet_ui/cmake_install.cmake")
 endif()
 
 if(NOT CMAKE_INSTALL_LOCAL_ONLY)

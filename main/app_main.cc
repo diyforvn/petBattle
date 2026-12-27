@@ -32,10 +32,20 @@ extern "C" const char* lt_data_hash() { return kDataHash; }
 
 static MultiPetSave g_save;          // nguồn sự thật, bảo vệ bằng g_mx
 static MultiPetSave g_ui_save;       // bản sao hiển thị cho UI (chỉ ghi dưới lvgl lock hoặc từ main/init)
+static AppConfig g_cfg;              // cấu hình runtime (NVS)
 static int8_t g_active_pet = -1;
 static SemaphoreHandle_t g_mx;
 static bool g_dirty = false;
 static int64_t g_last_save = 0;
+
+static void apply_runtime_settings(const AppConfig& c) {
+  hal::set_backlight(c.brightness);
+  hal::set_rotation_180(c.rot180 != 0);
+  hal::set_invert_color(c.invert_color != 0);
+  hal::set_touch_flip(c.touch_flip_x != 0, c.touch_flip_y != 0);
+  audio::set_volume(c.volume);
+  audio::set_mute(c.muted != 0);
+}
 
 int g_battle_id = 0;
 static int g_side = 0;
@@ -376,6 +386,50 @@ static const ui::Actions kActions = {
     }
     audio::play(audio::Sfx::Tap);
   },
+  /*delete_pet*/ [](int index) {
+    if (index < 0 || index >= kMaxPets) return;
+    bool ok = false;
+    {
+      Lock l;
+      ok = release_pet(g_save, index);
+      if (ok) {
+        g_active_pet = g_save.active_pet;
+        sync_ui_shared();
+        g_dirty = true;
+        save(true);
+      }
+    }
+    if (ok) {
+      audio::play(audio::Sfx::Tap);
+      ui::toast("Đã thả linh thú.");
+    }
+  },
+  /*admin_spawn*/ [](int slot, int species_id, int lvl) {
+    if (slot < 0 || slot >= kMaxPets) {
+      Lock l;
+      slot = (g_save.active_pet >= 0 && g_save.active_pet < kMaxPets) ? g_save.active_pet : 0;
+    }
+    PetSave snap;
+    bool ok = false;
+    {
+      Lock l;
+      ok = admin_spawn_pet(g_save.pets[slot], species_id, lvl, time(nullptr));
+      if (ok) {
+        g_save.active_pet = (int8_t)slot;
+        g_active_pet = slot;
+        sync_ui_shared();
+        snap = g_save.pets[slot];
+        g_dirty = true;
+        save(true);
+      }
+    }
+    if (ok) {
+      audio::play(audio::Sfx::Special);
+      char msg[48];
+      snprintf(msg, sizeof msg, "[Admin] %s Lv%d!", snap.name, snap.lvl);
+      ui::toast(msg);
+    }
+  },
   /*select_pet_menu*/ []() {
     ui::select_pet_menu();
   },
@@ -412,6 +466,48 @@ static const ui::Actions kActions = {
     if (g_battle_is_p2p) p2p::leave_session();
     g_battle_is_p2p = false;
     ui::battle_close();
+  },
+  /*get_config*/ []() -> const AppConfig* {
+    return &g_cfg;
+  },
+  /*save_config*/ [](const AppConfig& c, bool reboot) {
+    g_cfg = c;
+    config::save(&g_cfg);
+    apply_runtime_settings(g_cfg);
+    if (reboot) {
+      { Lock l; save(true); }
+      vTaskDelay(pdMS_TO_TICKS(150));
+      esp_restart();
+    }
+  },
+  /*enter_ap_mode*/ []() {
+    { Lock l; save(true); }
+    config::force_ap_next_boot();
+    vTaskDelay(pdMS_TO_TICKS(150));
+    esp_restart();
+  },
+  /*reboot_device*/ []() {
+    { Lock l; save(true); }
+    vTaskDelay(pdMS_TO_TICKS(150));
+    esp_restart();
+  },
+  /*get_sys_info*/ [](char* buf, size_t cap) {
+    int up_s = (int)(esp_timer_get_time() / 1000000LL);
+    int rssi = 0;
+    wifi_ap_record_t ap;
+    if (net::wifi_up() && esp_wifi_sta_get_ap_info(&ap) == ESP_OK) rssi = ap.rssi;
+    snprintf(buf, cap,
+             "Board: %s (%dx%d)\n"
+             "Data hash: %s\n"
+             "WiFi: %s (RSSI %d dBm)\n"
+             "Server: %s\n"
+             "Free heap: %lu KB | Uptime: %dm%02ds",
+             hal::board().id, hal::screen_w(), hal::screen_h(),
+             kDataHash,
+             net::wifi_up() ? g_cfg.wifi_ssid : "Offline", rssi,
+             net::ws_up() ? "Online" : "Offline",
+             (unsigned long)(esp_get_free_heap_size() / 1024),
+             up_s / 60, up_s % 60);
   },
 };
 
@@ -598,12 +694,12 @@ extern "C" void app_main(void) {
     return;
   }
 
-  AppConfig cfg;
-  bool has_config = config::load(&cfg);
+  bool has_config = config::load(&g_cfg);
 
-  if (!has_config || !cfg.configured) {
+  if (!has_config || !g_cfg.configured) {
     if (!hal::init_display_and_touch()) { ESP_LOGE(TAG, "LCD init failed!"); return; }
     audio::init();
+    apply_runtime_settings(g_cfg);
     ui::show_ap_mode();
     start_ap_mode("LinhThu_Config", "linhthu123");
     while (1) vTaskDelay(pdMS_TO_TICKS(1000));
@@ -615,9 +711,10 @@ extern "C" void app_main(void) {
 
   if (!hal::init_display_and_touch()) { ESP_LOGE(TAG, "LCD init failed!"); return; }
   audio::init();
+  apply_runtime_settings(g_cfg);
   ui::init(kActions, &g_ui_save);
 
-  net::start(cfg.wifi_ssid, cfg.wifi_pass, cfg.server_url, on_msg, on_connect);
+  net::start(g_cfg.wifi_ssid, g_cfg.wifi_pass, g_cfg.server_url, on_msg, on_connect);
   p2p::start(kP2pCb);
 
   if (hal::board().btn.boot_btn >= 0) {
@@ -626,5 +723,5 @@ extern "C" void app_main(void) {
   xTaskCreate(game_task, "game", 6144, nullptr, 5, nullptr);
 
   ESP_LOGI(TAG, "NORMAL MODE ACTIVE | Board=%s (%dx%d) | WiFi=%s | Server=%s | P2P=UDP:42110 (auto-scan)",
-           hal::board().id, hal::screen_w(), hal::screen_h(), cfg.wifi_ssid, cfg.server_url);
+           hal::board().id, hal::screen_w(), hal::screen_h(), g_cfg.wifi_ssid, g_cfg.server_url);
 }

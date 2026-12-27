@@ -12,8 +12,8 @@
    "required": ["name", "species", "lvl", "iv", "tp", "nature", "bond", "skills"],
    "properties": {
     "name": {"type": "string", "maxLength": 16},
-    "species": {"type": "integer", "minimum": 1, "maximum": 18},
-    "lvl": {"type": "integer", "minimum": 1, "maximum": 60},
+    "species": {"type": "integer", "minimum": 1, "maximum": 84},
+    "lvl": {"type": "integer", "minimum": 1, "maximum": 100},
     "iv": {"$ref": "#/$defs/stat6"},
     "tp": {"$ref": "#/$defs/stat6"},
     "nature": {"type": "integer", "minimum": 0, "maximum": 6},

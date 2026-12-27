@@ -143,7 +143,7 @@ function onMsg(c, m) {
     }
     case 'demo': {                                                     // viewer yêu cầu trận bot-vs-bot để xem thử
       if (c.role !== 'viewer') return;
-      const lvl = Math.max(1, Math.min(60, +m.lvl || 20)), seed = (Math.random() * 4294967296) >>> 0;
+      const lvl = Math.max(1, Math.min(D.B.level_cap, +m.lvl || 20)), seed = (Math.random() * 4294967296) >>> 0;
       const a = makeBot(lvl, seed), b = makeBot(lvl, seed ^ 0x9e3779b9);
       startBattle({ client: null, pet: a, label: a.name }, { client: null, pet: b, label: b.name }, 'demo'); return;
     }

@@ -183,8 +183,8 @@
 		"F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/espressif__cjson/cmake_install.cmake",
 		"F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/espressif__esp_websocket_client/cmake_install.cmake",
 		"F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/pet_net/cmake_install.cmake",
-		"F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/pet_ui/cmake_install.cmake",
 		"F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/pet_config/cmake_install.cmake",
+		"F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/pet_ui/cmake_install.cmake",
 		"F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build/esp-idf/main/cmake_install.cmake"
 	],
 	"Parallel" : false

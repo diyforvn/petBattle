@@ -14,11 +14,19 @@ static const char* KEY_TOUCH_CS = "touch_cs";
 static const char* KEY_TOUCH_IRQ = "touch_irq";
 static const char* KEY_TOUCH_MISO = "touch_miso";
 static const char* KEY_CONFIGURED = "configured";
+static const char* KEY_BRIGHTNESS = "brightness";
+static const char* KEY_VOLUME = "volume";
+static const char* KEY_MUTED = "muted";
+static const char* KEY_ROT180 = "rot180";
+static const char* KEY_INVERT = "invert_col";
+static const char* KEY_TFLIP_X = "tflip_x";
+static const char* KEY_TFLIP_Y = "tflip_y";
+static const char* KEY_SLEEP_MUTE = "sleep_mute";
+static const char* KEY_TZ_OFF = "tz_off_h";
 
 namespace lt::config {
 
 void init_default(AppConfig* cfg) {
-    ESP_LOGI(TAG, "Initializing default configuration");
     memset(cfg, 0, sizeof(AppConfig));
     strncpy(cfg->wifi_ssid, "myssid", sizeof(cfg->wifi_ssid) - 1);
     strncpy(cfg->wifi_pass, "mypass", sizeof(cfg->wifi_pass) - 1);
@@ -28,69 +36,64 @@ void init_default(AppConfig* cfg) {
     cfg->touch_irq = -1;
     cfg->touch_miso = -1;
     cfg->configured = 0;
-    ESP_LOGD(TAG, "Default config: ssid=%s, server=%s", cfg->wifi_ssid, cfg->server_url);
+    cfg->brightness = 80;
+    cfg->volume = 70;
+    cfg->muted = 0;
+    cfg->rot180 = 0;
+    cfg->invert_color = 0;
+    cfg->touch_flip_x = 0;
+    cfg->touch_flip_y = 0;
+    cfg->sleep_mute = 1;
+    cfg->tz_offset_h = 7;
 }
 
 bool load(AppConfig* cfg) {
-    ESP_LOGI(TAG, "Loading configuration from NVS");
-    
+    init_default(cfg);
     nvs_handle_t handle;
     esp_err_t err = nvs_open(NVS_NAMESPACE, NVS_READONLY, &handle);
     if (err != ESP_OK) {
         ESP_LOGW(TAG, "nvs_open failed: %d (%s)", err, esp_err_to_name(err));
-        init_default(cfg);
         return false;
     }
 
-    // Load WiFi SSID
     size_t length = sizeof(cfg->wifi_ssid);
     err = nvs_get_str(handle, KEY_WIFI_SSID, cfg->wifi_ssid, &length);
-    if (err != ESP_OK) {
-        ESP_LOGW(TAG, "Failed to read wifi_ssid: %d", err);
-        nvs_close(handle);
-        init_default(cfg);
-        return false;
-    }
-    ESP_LOGD(TAG, "Loaded wifi_ssid: %s", cfg->wifi_ssid);
+    if (err != ESP_OK) { nvs_close(handle); init_default(cfg); return false; }
 
-    // Load WiFi Password
     length = sizeof(cfg->wifi_pass);
     err = nvs_get_str(handle, KEY_WIFI_PASS, cfg->wifi_pass, &length);
-    if (err != ESP_OK) {
-        ESP_LOGW(TAG, "Failed to read wifi_pass: %d", err);
-        nvs_close(handle);
-        init_default(cfg);
-        return false;
-    }
-    ESP_LOGD(TAG, "Loaded wifi_pass: ****");
+    if (err != ESP_OK) { nvs_close(handle); init_default(cfg); return false; }
 
-    // Load Server URL
     length = sizeof(cfg->server_url);
     err = nvs_get_str(handle, KEY_SERVER_URL, cfg->server_url, &length);
-    if (err != ESP_OK) {
-        ESP_LOGW(TAG, "Failed to read server_url: %d", err);
-        nvs_close(handle);
-        init_default(cfg);
-        return false;
-    }
-    ESP_LOGD(TAG, "Loaded server_url: %s", cfg->server_url);
+    if (err != ESP_OK) { nvs_close(handle); init_default(cfg); return false; }
 
-    // Load optional values
     nvs_get_u8(handle, KEY_LCD_ST7789, &cfg->lcd_st7789);
     nvs_get_i8(handle, KEY_TOUCH_CS, &cfg->touch_cs);
     nvs_get_i8(handle, KEY_TOUCH_IRQ, &cfg->touch_irq);
     nvs_get_i8(handle, KEY_TOUCH_MISO, &cfg->touch_miso);
     nvs_get_u8(handle, KEY_CONFIGURED, &cfg->configured);
 
+    // Optional runtime settings (keep defaults if absent in old NVS)
+    uint8_t u = 0;
+    int8_t s = 0;
+    if (nvs_get_u8(handle, KEY_BRIGHTNESS, &u) == ESP_OK) cfg->brightness = (u < 10) ? 10 : (u > 100 ? 100 : u);
+    if (nvs_get_u8(handle, KEY_VOLUME, &u) == ESP_OK) cfg->volume = (u > 100) ? 100 : u;
+    if (nvs_get_u8(handle, KEY_MUTED, &u) == ESP_OK) cfg->muted = u ? 1 : 0;
+    if (nvs_get_u8(handle, KEY_ROT180, &u) == ESP_OK) cfg->rot180 = u ? 1 : 0;
+    if (nvs_get_u8(handle, KEY_INVERT, &u) == ESP_OK) cfg->invert_color = u ? 1 : 0;
+    if (nvs_get_u8(handle, KEY_TFLIP_X, &u) == ESP_OK) cfg->touch_flip_x = u ? 1 : 0;
+    if (nvs_get_u8(handle, KEY_TFLIP_Y, &u) == ESP_OK) cfg->touch_flip_y = u ? 1 : 0;
+    if (nvs_get_u8(handle, KEY_SLEEP_MUTE, &u) == ESP_OK) cfg->sleep_mute = u ? 1 : 0;
+    if (nvs_get_i8(handle, KEY_TZ_OFF, &s) == ESP_OK && s >= -12 && s <= 14) cfg->tz_offset_h = s;
+
     nvs_close(handle);
-    ESP_LOGI(TAG, "Configuration loaded successfully: ssid=%s, server=%s, configured=%d", 
-             cfg->wifi_ssid, cfg->server_url, cfg->configured);
+    ESP_LOGI(TAG, "Loaded config: ssid=%s, server=%s, cfg=%d, bl=%d, vol=%d, rot180=%d",
+             cfg->wifi_ssid, cfg->server_url, cfg->configured, cfg->brightness, cfg->volume, cfg->rot180);
     return true;
 }
 
 bool save(const AppConfig* cfg) {
-    ESP_LOGI(TAG, "Saving configuration to NVS");
-    
     nvs_handle_t handle;
     esp_err_t err = nvs_open(NVS_NAMESPACE, NVS_READWRITE, &handle);
     if (err != ESP_OK) {
@@ -98,117 +101,59 @@ bool save(const AppConfig* cfg) {
         return false;
     }
 
-    // Save WiFi SSID
-    err = nvs_set_str(handle, KEY_WIFI_SSID, cfg->wifi_ssid);
-    if (err != ESP_OK) {
-        ESP_LOGE(TAG, "nvs_set_str ssid failed: %d (%s)", err, esp_err_to_name(err));
-        nvs_close(handle);
-        return false;
-    }
-    ESP_LOGD(TAG, "Saved wifi_ssid: %s", cfg->wifi_ssid);
-
-    // Save WiFi Password
-    err = nvs_set_str(handle, KEY_WIFI_PASS, cfg->wifi_pass);
-    if (err != ESP_OK) {
-        ESP_LOGE(TAG, "nvs_set_str pass failed: %d (%s)", err, esp_err_to_name(err));
-        nvs_close(handle);
-        return false;
-    }
-    ESP_LOGD(TAG, "Saved wifi_pass: ****");
-
-    // Save Server URL
-    err = nvs_set_str(handle, KEY_SERVER_URL, cfg->server_url);
-    if (err != ESP_OK) {
-        ESP_LOGE(TAG, "nvs_set_str server_url failed: %d (%s)", err, esp_err_to_name(err));
-        nvs_close(handle);
-        return false;
-    }
-    ESP_LOGD(TAG, "Saved server_url: %s", cfg->server_url);
-
-    // Save optional values
-    err = nvs_set_u8(handle, KEY_LCD_ST7789, cfg->lcd_st7789);
-    if (err != ESP_OK) {
-        ESP_LOGE(TAG, "nvs_set_u8 lcd_st7789 failed: %d", err);
-        nvs_close(handle);
-        return false;
-    }
-
-    err = nvs_set_i8(handle, KEY_TOUCH_CS, cfg->touch_cs);
-    if (err != ESP_OK) {
-        ESP_LOGE(TAG, "nvs_set_i8 touch_cs failed: %d", err);
-        nvs_close(handle);
-        return false;
-    }
-
-    err = nvs_set_i8(handle, KEY_TOUCH_IRQ, cfg->touch_irq);
-    if (err != ESP_OK) {
-        ESP_LOGE(TAG, "nvs_set_i8 touch_irq failed: %d", err);
-        nvs_close(handle);
-        return false;
-    }
-
-    err = nvs_set_i8(handle, KEY_TOUCH_MISO, cfg->touch_miso);
-    if (err != ESP_OK) {
-        ESP_LOGE(TAG, "nvs_set_i8 touch_miso failed: %d", err);
-        nvs_close(handle);
-        return false;
-    }
-
-    // Mark as configured
-    err = nvs_set_u8(handle, KEY_CONFIGURED, 1);
-    if (err != ESP_OK) {
-        ESP_LOGE(TAG, "nvs_set_u8 configured failed: %d", err);
+    if (nvs_set_str(handle, KEY_WIFI_SSID, cfg->wifi_ssid) != ESP_OK ||
+        nvs_set_str(handle, KEY_WIFI_PASS, cfg->wifi_pass) != ESP_OK ||
+        nvs_set_str(handle, KEY_SERVER_URL, cfg->server_url) != ESP_OK ||
+        nvs_set_u8(handle, KEY_LCD_ST7789, cfg->lcd_st7789) != ESP_OK ||
+        nvs_set_i8(handle, KEY_TOUCH_CS, cfg->touch_cs) != ESP_OK ||
+        nvs_set_i8(handle, KEY_TOUCH_IRQ, cfg->touch_irq) != ESP_OK ||
+        nvs_set_i8(handle, KEY_TOUCH_MISO, cfg->touch_miso) != ESP_OK ||
+        nvs_set_u8(handle, KEY_BRIGHTNESS, cfg->brightness) != ESP_OK ||
+        nvs_set_u8(handle, KEY_VOLUME, cfg->volume) != ESP_OK ||
+        nvs_set_u8(handle, KEY_MUTED, cfg->muted ? 1 : 0) != ESP_OK ||
+        nvs_set_u8(handle, KEY_ROT180, cfg->rot180 ? 1 : 0) != ESP_OK ||
+        nvs_set_u8(handle, KEY_INVERT, cfg->invert_color ? 1 : 0) != ESP_OK ||
+        nvs_set_u8(handle, KEY_TFLIP_X, cfg->touch_flip_x ? 1 : 0) != ESP_OK ||
+        nvs_set_u8(handle, KEY_TFLIP_Y, cfg->touch_flip_y ? 1 : 0) != ESP_OK ||
+        nvs_set_u8(handle, KEY_SLEEP_MUTE, cfg->sleep_mute ? 1 : 0) != ESP_OK ||
+        nvs_set_i8(handle, KEY_TZ_OFF, cfg->tz_offset_h) != ESP_OK ||
+        nvs_set_u8(handle, KEY_CONFIGURED, 1) != ESP_OK) {
+        ESP_LOGE(TAG, "nvs_set failed");
         nvs_close(handle);
         return false;
     }
 
     err = nvs_commit(handle);
+    nvs_close(handle);
     if (err != ESP_OK) {
         ESP_LOGE(TAG, "nvs_commit failed: %d (%s)", err, esp_err_to_name(err));
-        nvs_close(handle);
         return false;
     }
-
-    nvs_close(handle);
-    ESP_LOGI(TAG, "Configuration saved successfully to NVS");
+    ESP_LOGI(TAG, "Saved config to NVS");
     return true;
 }
 
-void clear() {
-    ESP_LOGI(TAG, "Clearing configuration from NVS");
-    
+void force_ap_next_boot() {
     nvs_handle_t handle;
-    esp_err_t err = nvs_open(NVS_NAMESPACE, NVS_READWRITE, &handle);
-    if (err != ESP_OK) {
-        ESP_LOGE(TAG, "nvs_open for clear failed: %d (%s)", err, esp_err_to_name(err));
-        return;
-    }
-    
-    err = nvs_erase_all(handle);
-    if (err != ESP_OK) {
-        ESP_LOGE(TAG, "nvs_erase_all failed: %d", err);
-        nvs_close(handle);
-        return;
-    }
-    
-    err = nvs_commit(handle);
-    if (err != ESP_OK) {
-        ESP_LOGE(TAG, "nvs_commit after erase failed: %d", err);
-    }
-    
+    if (nvs_open(NVS_NAMESPACE, NVS_READWRITE, &handle) != ESP_OK) return;
+    nvs_set_u8(handle, KEY_CONFIGURED, 0);
+    nvs_commit(handle);
+    nvs_close(handle);
+}
+
+void clear() {
+    nvs_handle_t handle;
+    if (nvs_open(NVS_NAMESPACE, NVS_READWRITE, &handle) != ESP_OK) return;
+    nvs_erase_all(handle);
+    nvs_commit(handle);
     nvs_close(handle);
     ESP_LOGI(TAG, "Configuration cleared from NVS");
 }
 
 bool is_configured() {
     AppConfig cfg;
-    if (!load(&cfg)) {
-        ESP_LOGD(TAG, "is_configured: load failed, returning false");
-        return false;
-    }
-    bool result = cfg.configured == 1;
-    ESP_LOGD(TAG, "is_configured: %d", result);
-    return result;
+    if (!load(&cfg)) return false;
+    return cfg.configured == 1;
 }
 
 }  // namespace lt::config

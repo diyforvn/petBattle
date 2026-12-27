@@ -2,6 +2,7 @@
 #include <stdint.h>
 #include <cJSON.h>
 #include "pet_core.h"
+#include "config.h"
 
 namespace lt::ui {
 
@@ -16,12 +17,19 @@ struct Actions {
   void (*knock_egg)();                               // gõ trứng để nứt nhanh
   void (*pick_skill)(int slot);                      // trong trận (server hoặc P2P)
   void (*pick_pet)(int index);                       // chọn con ra trận / nuôi (0-5)
+  void (*delete_pet)(int index);                     // xoá/thả thú trong slot 0-5
+  void (*admin_spawn)(int slot, int species_id, int lvl); // nhánh admin: tạo thẳng thú không cần ấp
   void (*select_pet_menu)();                         // mở menu chọn con
   void (*pet_touch)();                               // vuốt ve / chạm vào thú khi đã nở
   void (*p2p_cancel)();                              // hủy dò tìm P2P LAN
   void (*battle_rematch)();                          // đấu lại sau trận (server hoặc P2P)
   void (*battle_switch_pet)();                       // đổi linh thú khác ra đấu sau trận
   void (*battle_leave)();                            // rời sàn đấu về màn hình chính
+  const config::AppConfig* (*get_config)();          // lấy cấu hình board hiện tại
+  void (*save_config)(const config::AppConfig& cfg, bool reboot); // lưu NVS & áp dụng ngay (tuỳ chọn reboot)
+  void (*enter_ap_mode)();                           // đánh dấu AP next boot & restart
+  void (*reboot_device)();                           // lưu game & khởi động lại
+  void (*get_sys_info)(char* buf, size_t cap);       // thông tin IP/RSSI/Heap/PSRAM/Uptime
 };
 
 void init(const Actions& a, MultiPetSave* pets);

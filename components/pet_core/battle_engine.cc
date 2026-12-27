@@ -316,17 +316,26 @@ int BattleEngine::strike(int side, const SkillDef& sk, int mastery, char* buf, s
 void BattleEngine::apply_drain_recoil(int side, int skill_id, int dealt, char* buf, size_t& pos, size_t cap) {
   if (dealt <= 0) return;
   BattleCombatant& me = c_[side];
-  // Recoil skills: Struggle (0), Blaze Dash (7) -> 25%
-  if (skill_id == 0 || skill_id == 7) {
+  if (skill_id == 0) {  // Struggle: 25% recoil
     int amt = dealt / 4; if (amt < 1) amt = 1;
     me.hp = (int16_t)(me.hp > amt ? me.hp - amt : 0);
     append(buf, pos, cap, "{\"e\":\"recoil\",\"side\":%d,\"amt\":%d,\"hp\":%d}", side, amt, me.hp);
-  } else if (skill_id == 18) {  // Sap Drain -> 50%
-    int amt = dealt / 2; if (amt < 1) amt = 1;
-    if (amt > me.max_hp - me.hp) amt = me.max_hp - me.hp;
-    if (amt > 0) {
-      me.hp = (int16_t)(me.hp + amt);
-      append(buf, pos, cap, "{\"e\":\"heal\",\"side\":%d,\"amt\":%d,\"hp\":%d}", side, amt, me.hp);
+    return;
+  }
+  for (int i = 0; i < kSkillEffectCount; i++) {
+    const SkillEffectDef& ef = kSkillEffects[i];
+    if (ef.skill_id != skill_id) continue;
+    if (ef.kind == EFF_RECOIL) {
+      int amt = (int)floor(dealt * (ef.b / 100.0)); if (amt < 1) amt = 1;
+      me.hp = (int16_t)(me.hp > amt ? me.hp - amt : 0);
+      append(buf, pos, cap, "{\"e\":\"recoil\",\"side\":%d,\"amt\":%d,\"hp\":%d}", side, amt, me.hp);
+    } else if (ef.kind == EFF_DRAIN) {
+      int amt = (int)floor(dealt * (ef.b / 100.0)); if (amt < 1) amt = 1;
+      if (amt > me.max_hp - me.hp) amt = me.max_hp - me.hp;
+      if (amt > 0) {
+        me.hp = (int16_t)(me.hp + amt);
+        append(buf, pos, cap, "{\"e\":\"heal\",\"side\":%d,\"amt\":%d,\"hp\":%d}", side, amt, me.hp);
+      }
     }
   }
 }
@@ -345,51 +354,46 @@ void BattleEngine::use_skill(int side, int slot, char* buf, size_t& pos, size_t 
   }
   int dealt = 0;
   if (sk.cat != 2) {
-    int hits = (sk.id == 23) ? rand_int(2, 4) : 1;  // Mưa Gai multi-hit
+    int hits = 1;
+    for (int i = 0; i < kSkillEffectCount; i++) {
+      if (kSkillEffects[i].skill_id == sk.id && kSkillEffects[i].kind == EFF_MULTI) {
+        hits = rand_int(kSkillEffects[i].a, kSkillEffects[i].b);
+        break;
+      }
+    }
     for (int h = 0; h < hits && foe.hp > 0; h++) dealt += strike(side, sk, mastery, buf, pos, cap);
   }
   if (foe.hp <= 0 && sk.cat != 2) {
     apply_drain_recoil(side, sk.id, dealt, buf, pos, cap);
     return;
   }
-  // Secondary/status effects matching data/skills.json
-  auto inflict = [&](uint8_t st, int chance) {
-    if (sk.cat != 2 && dealt == 0) return;
-    if (chance < 100 && rand01() * 100.0 >= chance) return;
-    if (foe.status) { if (sk.cat == 2) append(buf, pos, cap, "{\"e\":\"nofx\",\"side\":%d}", 1 - side); return; }
-    foe.status = st;
-    if (st == 3) foe.sleep_left = (uint8_t)rand_int(1, 3);
-    append(buf, pos, cap, "{\"e\":\"status\",\"side\":%d,\"status\":\"%s\"}", 1 - side, status_str(st));
-  };
-  switch (sk.id) {
-    case 2: change_stage(1 - side, 0, "atk", -1, buf, pos, cap); break;
-    case 3: {
-      int amt = me.max_hp / 2;
+  // Data-driven secondary/status effects from kSkillEffects (generated from data/skills.json)
+  for (int i = 0; i < kSkillEffectCount; i++) {
+    const SkillEffectDef& ef = kSkillEffects[i];
+    if (ef.skill_id != sk.id) continue;
+    if (ef.kind == EFF_STAT) {
+      if (ef.chance < 100 && rand01() * 100.0 >= ef.chance) continue;
+      if (sk.cat != 2 && dealt == 0) continue;
+      int tgt = (ef.b & 8) ? (1 - side) : side;
+      int st_idx = ef.b & 7;
+      change_stage(tgt, st_idx, stat_name_of(st_idx), ef.a, buf, pos, cap);
+    } else if (ef.kind == EFF_STATUS) {
+      if (sk.cat != 2 && dealt == 0) continue;
+      if (ef.chance < 100 && rand01() * 100.0 >= ef.chance) continue;
+      if (foe.status) {
+        if (sk.cat == 2) append(buf, pos, cap, "{\"e\":\"nofx\",\"side\":%d}", 1 - side);
+        continue;
+      }
+      uint8_t st = (uint8_t)ef.a;
+      foe.status = st;
+      if (st == 3) foe.sleep_left = (uint8_t)rand_int(1, 3);
+      append(buf, pos, cap, "{\"e\":\"status\",\"side\":%d,\"status\":\"%s\"}", 1 - side, status_str(st));
+    } else if (ef.kind == EFF_HEAL) {
+      int amt = (int)floor(me.max_hp * (ef.b / 100.0));
       if (amt > me.max_hp - me.hp) amt = me.max_hp - me.hp;
       me.hp = (int16_t)(me.hp + amt);
       append(buf, pos, cap, "{\"e\":\"heal\",\"side\":%d,\"amt\":%d,\"hp\":%d}", side, amt, me.hp);
-      break;
     }
-    case 4: change_stage(side, 0, "atk", 1, buf, pos, cap); change_stage(side, 2, "mag", 1, buf, pos, cap); break;
-    case 5: inflict(1, 10); break;
-    case 6: change_stage(1 - side, 1, "def", -1, buf, pos, cap); break;
-    case 8: inflict(1, 40); break;
-    case 9: change_stage(side, 2, "mag", -1, buf, pos, cap); break;
-    case 11: change_stage(side, 1, "def", 1, buf, pos, cap); change_stage(side, 3, "res", 1, buf, pos, cap); break;
-    case 14: change_stage(1 - side, 4, "spd", -1, buf, pos, cap); break;
-    case 16: inflict(3, 100); break;
-    case 19: change_stage(side, 4, "spd", -1, buf, pos, cap); break;
-    case 20: inflict(2, 10); break;
-    case 21: change_stage(side, 2, "mag", 1, buf, pos, cap); change_stage(side, 3, "res", 1, buf, pos, cap); break;
-    case 22: inflict(2, 20); break;
-    case 24: inflict(2, 30); break;
-    case 26: change_stage(side, 1, "def", 2, buf, pos, cap); break;
-    case 27: if (rand01() < 0.2) change_stage(1 - side, 4, "spd", -1, buf, pos, cap); break;
-    case 28: change_stage(side, 0, "atk", 1, buf, pos, cap); change_stage(side, 1, "def", 1, buf, pos, cap); break;
-    case 29: change_stage(side, 4, "spd", -1, buf, pos, cap); break;
-    case 31: change_stage(side, 4, "spd", 1, buf, pos, cap); break;
-    case 34: if (rand01() < 0.3) change_stage(1 - side, 4, "spd", -1, buf, pos, cap); break;
-    default: break;
   }
   apply_drain_recoil(side, sk.id, dealt, buf, pos, cap);
 }

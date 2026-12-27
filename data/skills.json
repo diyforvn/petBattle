@@ -673,6 +673,1418 @@
     }
    ],
    "desc": "Tuyệt kỹ Zephyrion: bão cuốn."
+  },
+  {
+   "id": 35,
+   "key": "phoenix_1",
+   "name": "Cánh Lửa",
+   "type": "fire",
+   "cat": "magic",
+   "power": 70,
+   "acc": 100,
+   "pp": 15,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "status",
+     "status": "burn",
+     "chance": 10
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Cánh Lửa."
+  },
+  {
+   "id": 36,
+   "key": "phoenix_2",
+   "name": "Niết Vũ",
+   "type": "fire",
+   "cat": "status",
+   "power": 0,
+   "acc": 100,
+   "pp": 10,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "heal",
+     "frac": 0.5
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Niết Vũ."
+  },
+  {
+   "id": 37,
+   "key": "phoenix_3",
+   "name": "Niết Bàn Hỏa",
+   "type": "fire",
+   "cat": "magic",
+   "power": 110,
+   "acc": 90,
+   "pp": 5,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "drain",
+     "frac": 0.3
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Niết Bàn Hỏa."
+  },
+  {
+   "id": 38,
+   "key": "chutuoc_1",
+   "name": "Chu Vũ Tiễn",
+   "type": "fire",
+   "cat": "magic",
+   "power": 25,
+   "acc": 95,
+   "pp": 15,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "multi",
+     "min": 2,
+     "max": 4
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Chu Vũ Tiễn."
+  },
+  {
+   "id": 39,
+   "key": "chutuoc_2",
+   "name": "Hỏa Vực",
+   "type": "fire",
+   "cat": "status",
+   "power": 0,
+   "acc": 100,
+   "pp": 10,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "stat",
+     "target": "self",
+     "stat": "mag",
+     "stages": 2,
+     "chance": 100
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Hỏa Vực."
+  },
+  {
+   "id": 40,
+   "key": "chutuoc_3",
+   "name": "Thiên Hỏa Phần Thành",
+   "type": "fire",
+   "cat": "magic",
+   "power": 130,
+   "acc": 85,
+   "pp": 5,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "stat",
+     "target": "self",
+     "stat": "mag",
+     "stages": -1,
+     "chance": 100
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Thiên Hỏa Phần Thành."
+  },
+  {
+   "id": 41,
+   "key": "xichlong_1",
+   "name": "Xích Long Trảo",
+   "type": "fire",
+   "cat": "phys",
+   "power": 75,
+   "acc": 100,
+   "pp": 15,
+   "prio": 0,
+   "crit": 1,
+   "effects": [],
+   "desc": "Chiêu riêng của thần thú: Xích Long Trảo."
+  },
+  {
+   "id": 42,
+   "key": "xichlong_2",
+   "name": "Long Tức",
+   "type": "fire",
+   "cat": "magic",
+   "power": 80,
+   "acc": 90,
+   "pp": 10,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "status",
+     "status": "burn",
+     "chance": 30
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Long Tức."
+  },
+  {
+   "id": 43,
+   "key": "xichlong_3",
+   "name": "Liệt Long Phá",
+   "type": "fire",
+   "cat": "phys",
+   "power": 120,
+   "acc": 85,
+   "pp": 5,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "recoil",
+     "frac": 0.25
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Liệt Long Phá."
+  },
+  {
+   "id": 44,
+   "key": "hoasu_1",
+   "name": "Sư Hống",
+   "type": "fire",
+   "cat": "status",
+   "power": 0,
+   "acc": 100,
+   "pp": 15,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "stat",
+     "target": "foe",
+     "stat": "atk",
+     "stages": -1,
+     "chance": 100
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Sư Hống."
+  },
+  {
+   "id": 45,
+   "key": "hoasu_2",
+   "name": "Hỏa Nha",
+   "type": "fire",
+   "cat": "phys",
+   "power": 80,
+   "acc": 95,
+   "pp": 10,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "status",
+     "status": "burn",
+     "chance": 20
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Hỏa Nha."
+  },
+  {
+   "id": 46,
+   "key": "hoasu_3",
+   "name": "Phần Thiên Vồ",
+   "type": "fire",
+   "cat": "phys",
+   "power": 120,
+   "acc": 85,
+   "pp": 5,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "recoil",
+     "frac": 0.25
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Phần Thiên Vồ."
+  },
+  {
+   "id": 47,
+   "key": "dragon_1",
+   "name": "Long Trảo",
+   "type": "water",
+   "cat": "phys",
+   "power": 65,
+   "acc": 100,
+   "pp": 15,
+   "prio": 0,
+   "crit": 0,
+   "effects": [],
+   "desc": "Chiêu riêng của thần thú: Long Trảo."
+  },
+  {
+   "id": 48,
+   "key": "dragon_2",
+   "name": "Long Vẫy Đuôi",
+   "type": "water",
+   "cat": "phys",
+   "power": 80,
+   "acc": 95,
+   "pp": 10,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "status",
+     "status": "paralysis",
+     "chance": 20
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Long Vẫy Đuôi."
+  },
+  {
+   "id": 49,
+   "key": "dragon_3",
+   "name": "Long Quyển Thủy",
+   "type": "water",
+   "cat": "magic",
+   "power": 110,
+   "acc": 85,
+   "pp": 5,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "stat",
+     "target": "foe",
+     "stat": "spd",
+     "stages": -1,
+     "chance": 100
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Long Quyển Thủy."
+  },
+  {
+   "id": 50,
+   "key": "huyenvu_1",
+   "name": "Xà Quy Giảo",
+   "type": "water",
+   "cat": "phys",
+   "power": 80,
+   "acc": 100,
+   "pp": 15,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "stat",
+     "target": "foe",
+     "stat": "atk",
+     "stages": -1,
+     "chance": 30
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Xà Quy Giảo."
+  },
+  {
+   "id": 51,
+   "key": "huyenvu_2",
+   "name": "Huyền Băng Thuẫn",
+   "type": "water",
+   "cat": "status",
+   "power": 0,
+   "acc": 100,
+   "pp": 10,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "stat",
+     "target": "self",
+     "stat": "def",
+     "stages": 1,
+     "chance": 100
+    },
+    {
+     "k": "stat",
+     "target": "self",
+     "stat": "res",
+     "stages": 1,
+     "chance": 100
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Huyền Băng Thuẫn."
+  },
+  {
+   "id": 52,
+   "key": "huyenvu_3",
+   "name": "Bắc Minh Trấn Hải",
+   "type": "water",
+   "cat": "magic",
+   "power": 115,
+   "acc": 90,
+   "pp": 5,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "stat",
+     "target": "foe",
+     "stat": "atk",
+     "stages": -1,
+     "chance": 100
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Bắc Minh Trấn Hải."
+  },
+  {
+   "id": 53,
+   "key": "conbang_1",
+   "name": "Côn Kích",
+   "type": "water",
+   "cat": "phys",
+   "power": 80,
+   "acc": 95,
+   "pp": 15,
+   "prio": 0,
+   "crit": 0,
+   "effects": [],
+   "desc": "Chiêu riêng của thần thú: Côn Kích."
+  },
+  {
+   "id": 54,
+   "key": "conbang_2",
+   "name": "Thôn Hải",
+   "type": "water",
+   "cat": "magic",
+   "power": 60,
+   "acc": 100,
+   "pp": 10,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "drain",
+     "frac": 0.5
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Thôn Hải."
+  },
+  {
+   "id": 55,
+   "key": "conbang_3",
+   "name": "Phù Diêu Cửu Vạn Lý",
+   "type": "water",
+   "cat": "magic",
+   "power": 120,
+   "acc": 85,
+   "pp": 5,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "stat",
+     "target": "self",
+     "stat": "spd",
+     "stages": 1,
+     "chance": 100
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Phù Diêu Cửu Vạn Lý."
+  },
+  {
+   "id": 56,
+   "key": "bachxa_1",
+   "name": "Băng Nha",
+   "type": "water",
+   "cat": "phys",
+   "power": 70,
+   "acc": 100,
+   "pp": 15,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "status",
+     "status": "paralysis",
+     "chance": 10
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Băng Nha."
+  },
+  {
+   "id": 57,
+   "key": "bachxa_2",
+   "name": "Mê Hồn Vụ",
+   "type": "water",
+   "cat": "status",
+   "power": 0,
+   "acc": 75,
+   "pp": 10,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "status",
+     "status": "sleep",
+     "chance": 100
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Mê Hồn Vụ."
+  },
+  {
+   "id": 58,
+   "key": "bachxa_3",
+   "name": "Thủy Mạn Kim Sơn",
+   "type": "water",
+   "cat": "magic",
+   "power": 110,
+   "acc": 90,
+   "pp": 5,
+   "prio": 0,
+   "crit": 0,
+   "effects": [],
+   "desc": "Chiêu riêng của thần thú: Thủy Mạn Kim Sơn."
+  },
+  {
+   "id": 59,
+   "key": "qilin_1",
+   "name": "Lân Cước",
+   "type": "wood",
+   "cat": "phys",
+   "power": 70,
+   "acc": 95,
+   "pp": 15,
+   "prio": 0,
+   "crit": 0,
+   "effects": [],
+   "desc": "Chiêu riêng của thần thú: Lân Cước."
+  },
+  {
+   "id": 60,
+   "key": "qilin_2",
+   "name": "Ngọc Giác Đâm",
+   "type": "wood",
+   "cat": "phys",
+   "power": 80,
+   "acc": 95,
+   "pp": 10,
+   "prio": 0,
+   "crit": 1,
+   "effects": [],
+   "desc": "Chiêu riêng của thần thú: Ngọc Giác Đâm."
+  },
+  {
+   "id": 61,
+   "key": "qilin_3",
+   "name": "Vạn Mộc Triều Lân",
+   "type": "wood",
+   "cat": "magic",
+   "power": 105,
+   "acc": 90,
+   "pp": 5,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "drain",
+     "frac": 0.3
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Vạn Mộc Triều Lân."
+  },
+  {
+   "id": 62,
+   "key": "locthan_1",
+   "name": "Lộc Quang",
+   "type": "wood",
+   "cat": "magic",
+   "power": 75,
+   "acc": 100,
+   "pp": 15,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "stat",
+     "target": "foe",
+     "stat": "mag",
+     "stages": -1,
+     "chance": 100
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Lộc Quang."
+  },
+  {
+   "id": 63,
+   "key": "locthan_2",
+   "name": "Hồi Xuân",
+   "type": "wood",
+   "cat": "status",
+   "power": 0,
+   "acc": 100,
+   "pp": 10,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "heal",
+     "frac": 0.6
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Hồi Xuân."
+  },
+  {
+   "id": 64,
+   "key": "locthan_3",
+   "name": "Cửu Sắc Thần Quang",
+   "type": "wood",
+   "cat": "magic",
+   "power": 125,
+   "acc": 90,
+   "pp": 5,
+   "prio": 0,
+   "crit": 0,
+   "effects": [],
+   "desc": "Chiêu riêng của thần thú: Cửu Sắc Thần Quang."
+  },
+  {
+   "id": 65,
+   "key": "thanhloan_1",
+   "name": "Loan Vũ",
+   "type": "wood",
+   "cat": "magic",
+   "power": 25,
+   "acc": 95,
+   "pp": 15,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "multi",
+     "min": 2,
+     "max": 4
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Loan Vũ."
+  },
+  {
+   "id": 66,
+   "key": "thanhloan_2",
+   "name": "Phong Hương",
+   "type": "wood",
+   "cat": "status",
+   "power": 0,
+   "acc": 80,
+   "pp": 10,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "status",
+     "status": "sleep",
+     "chance": 100
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Phong Hương."
+  },
+  {
+   "id": 67,
+   "key": "thanhloan_3",
+   "name": "Bích Vũ Thiên Hoa",
+   "type": "wood",
+   "cat": "magic",
+   "power": 110,
+   "acc": 90,
+   "pp": 5,
+   "prio": 0,
+   "crit": 1,
+   "effects": [],
+   "desc": "Chiêu riêng của thần thú: Bích Vũ Thiên Hoa."
+  },
+  {
+   "id": 68,
+   "key": "moclong_1",
+   "name": "Đằng Trói",
+   "type": "wood",
+   "cat": "phys",
+   "power": 60,
+   "acc": 100,
+   "pp": 15,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "stat",
+     "target": "foe",
+     "stat": "spd",
+     "stages": -1,
+     "chance": 100
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Đằng Trói."
+  },
+  {
+   "id": 69,
+   "key": "moclong_2",
+   "name": "Thiết Mộc Lân",
+   "type": "wood",
+   "cat": "status",
+   "power": 0,
+   "acc": 100,
+   "pp": 10,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "stat",
+     "target": "self",
+     "stat": "def",
+     "stages": 2,
+     "chance": 100
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Thiết Mộc Lân."
+  },
+  {
+   "id": 70,
+   "key": "moclong_3",
+   "name": "Thiên Đằng Giảo Sát",
+   "type": "wood",
+   "cat": "phys",
+   "power": 115,
+   "acc": 90,
+   "pp": 5,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "drain",
+     "frac": 0.25
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Thiên Đằng Giảo Sát."
+  },
+  {
+   "id": 71,
+   "key": "tiger_1",
+   "name": "Hổ Trảo Lôi",
+   "type": "electric",
+   "cat": "phys",
+   "power": 65,
+   "acc": 100,
+   "pp": 15,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "status",
+     "status": "paralysis",
+     "chance": 20
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Hổ Trảo Lôi."
+  },
+  {
+   "id": 72,
+   "key": "tiger_2",
+   "name": "Liên Hoàn Trảo",
+   "type": "electric",
+   "cat": "phys",
+   "power": 28,
+   "acc": 95,
+   "pp": 10,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "multi",
+     "min": 2,
+     "max": 4
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Liên Hoàn Trảo."
+  },
+  {
+   "id": 73,
+   "key": "tiger_3",
+   "name": "Bạch Hổ Lôi Sát",
+   "type": "electric",
+   "cat": "phys",
+   "power": 110,
+   "acc": 85,
+   "pp": 5,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "status",
+     "status": "paralysis",
+     "chance": 30
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Bạch Hổ Lôi Sát."
+  },
+  {
+   "id": 74,
+   "key": "loilong_1",
+   "name": "Lôi Tức",
+   "type": "electric",
+   "cat": "magic",
+   "power": 85,
+   "acc": 95,
+   "pp": 15,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "status",
+     "status": "paralysis",
+     "chance": 20
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Lôi Tức."
+  },
+  {
+   "id": 75,
+   "key": "loilong_2",
+   "name": "Tụ Lôi",
+   "type": "electric",
+   "cat": "status",
+   "power": 0,
+   "acc": 100,
+   "pp": 10,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "stat",
+     "target": "self",
+     "stat": "mag",
+     "stages": 1,
+     "chance": 100
+    },
+    {
+     "k": "stat",
+     "target": "self",
+     "stat": "spd",
+     "stages": 1,
+     "chance": 100
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Tụ Lôi."
+  },
+  {
+   "id": 76,
+   "key": "loilong_3",
+   "name": "Cửu Thiên Lôi Kiếp",
+   "type": "electric",
+   "cat": "magic",
+   "power": 135,
+   "acc": 80,
+   "pp": 5,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "stat",
+     "target": "self",
+     "stat": "mag",
+     "stages": -1,
+     "chance": 100
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Cửu Thiên Lôi Kiếp."
+  },
+  {
+   "id": 77,
+   "key": "loidieu_1",
+   "name": "Lôi Vũ",
+   "type": "electric",
+   "cat": "magic",
+   "power": 75,
+   "acc": 100,
+   "pp": 15,
+   "prio": 0,
+   "crit": 0,
+   "effects": [],
+   "desc": "Chiêu riêng của thần thú: Lôi Vũ."
+  },
+  {
+   "id": 78,
+   "key": "loidieu_2",
+   "name": "Điện Tốc",
+   "type": "electric",
+   "cat": "phys",
+   "power": 40,
+   "acc": 100,
+   "pp": 10,
+   "prio": 1,
+   "crit": 0,
+   "effects": [],
+   "desc": "Chiêu riêng của thần thú: Điện Tốc."
+  },
+  {
+   "id": 79,
+   "key": "loidieu_3",
+   "name": "Sấm Động Trời Nam",
+   "type": "electric",
+   "cat": "magic",
+   "power": 115,
+   "acc": 85,
+   "pp": 5,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "status",
+     "status": "paralysis",
+     "chance": 20
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Sấm Động Trời Nam."
+  },
+  {
+   "id": 80,
+   "key": "loilang_1",
+   "name": "Lôi Nha",
+   "type": "electric",
+   "cat": "phys",
+   "power": 70,
+   "acc": 100,
+   "pp": 15,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "status",
+     "status": "paralysis",
+     "chance": 10
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Lôi Nha."
+  },
+  {
+   "id": 81,
+   "key": "loilang_2",
+   "name": "Ảnh Bộ",
+   "type": "electric",
+   "cat": "status",
+   "power": 0,
+   "acc": 100,
+   "pp": 10,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "stat",
+     "target": "self",
+     "stat": "spd",
+     "stages": 2,
+     "chance": 100
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Ảnh Bộ."
+  },
+  {
+   "id": 82,
+   "key": "loilang_3",
+   "name": "Thiên Lang Thiểm",
+   "type": "electric",
+   "cat": "phys",
+   "power": 105,
+   "acc": 95,
+   "pp": 5,
+   "prio": 1,
+   "crit": 0,
+   "effects": [],
+   "desc": "Chiêu riêng của thần thú: Thiên Lang Thiểm."
+  },
+  {
+   "id": 83,
+   "key": "turtle_1",
+   "name": "Thiết Giáp Húc",
+   "type": "earth",
+   "cat": "phys",
+   "power": 70,
+   "acc": 100,
+   "pp": 15,
+   "prio": 0,
+   "crit": 0,
+   "effects": [],
+   "desc": "Chiêu riêng của thần thú: Thiết Giáp Húc."
+  },
+  {
+   "id": 84,
+   "key": "turtle_2",
+   "name": "Xoay Mai",
+   "type": "earth",
+   "cat": "phys",
+   "power": 85,
+   "acc": 90,
+   "pp": 10,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "recoil",
+     "frac": 0.25
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Xoay Mai."
+  },
+  {
+   "id": 85,
+   "key": "turtle_3",
+   "name": "Nỏ Thần",
+   "type": "earth",
+   "cat": "phys",
+   "power": 110,
+   "acc": 85,
+   "pp": 5,
+   "prio": 0,
+   "crit": 1,
+   "effects": [],
+   "desc": "Chiêu riêng của thần thú: Nỏ Thần."
+  },
+  {
+   "id": 86,
+   "key": "voi9nga_1",
+   "name": "Cửu Ngà Đâm",
+   "type": "earth",
+   "cat": "phys",
+   "power": 28,
+   "acc": 95,
+   "pp": 15,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "multi",
+     "min": 3,
+     "max": 5
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Cửu Ngà Đâm."
+  },
+  {
+   "id": 87,
+   "key": "voi9nga_2",
+   "name": "Tượng Hống",
+   "type": "earth",
+   "cat": "status",
+   "power": 0,
+   "acc": 100,
+   "pp": 10,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "stat",
+     "target": "self",
+     "stat": "atk",
+     "stages": 1,
+     "chance": 100
+    },
+    {
+     "k": "stat",
+     "target": "self",
+     "stat": "def",
+     "stages": 1,
+     "chance": 100
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Tượng Hống."
+  },
+  {
+   "id": 88,
+   "key": "voi9nga_3",
+   "name": "Sơn Băng Địa Liệt",
+   "type": "earth",
+   "cat": "phys",
+   "power": 130,
+   "acc": 85,
+   "pp": 5,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "stat",
+     "target": "self",
+     "stat": "spd",
+     "stages": -1,
+     "chance": 100
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Sơn Băng Địa Liệt."
+  },
+  {
+   "id": 89,
+   "key": "nghe_1",
+   "name": "Nghê Vồ",
+   "type": "earth",
+   "cat": "phys",
+   "power": 75,
+   "acc": 100,
+   "pp": 15,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "stat",
+     "target": "foe",
+     "stat": "def",
+     "stages": -1,
+     "chance": 100
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Nghê Vồ."
+  },
+  {
+   "id": 90,
+   "key": "nghe_2",
+   "name": "Trấn Hồn",
+   "type": "earth",
+   "cat": "status",
+   "power": 0,
+   "acc": 100,
+   "pp": 10,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "stat",
+     "target": "foe",
+     "stat": "atk",
+     "stages": -1,
+     "chance": 100
+    },
+    {
+     "k": "stat",
+     "target": "foe",
+     "stat": "mag",
+     "stages": -1,
+     "chance": 100
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Trấn Hồn."
+  },
+  {
+   "id": 91,
+   "key": "nghe_3",
+   "name": "Thạch Ấn Giáng",
+   "type": "earth",
+   "cat": "phys",
+   "power": 115,
+   "acc": 90,
+   "pp": 5,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "status",
+     "status": "paralysis",
+     "chance": 30
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Thạch Ấn Giáng."
+  },
+  {
+   "id": 92,
+   "key": "dialong_1",
+   "name": "Liệt Địa",
+   "type": "earth",
+   "cat": "phys",
+   "power": 75,
+   "acc": 95,
+   "pp": 15,
+   "prio": 0,
+   "crit": 0,
+   "effects": [],
+   "desc": "Chiêu riêng của thần thú: Liệt Địa."
+  },
+  {
+   "id": 93,
+   "key": "dialong_2",
+   "name": "Sa Bạo",
+   "type": "earth",
+   "cat": "magic",
+   "power": 55,
+   "acc": 100,
+   "pp": 10,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "stat",
+     "target": "foe",
+     "stat": "spd",
+     "stages": -1,
+     "chance": 100
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Sa Bạo."
+  },
+  {
+   "id": 94,
+   "key": "dialong_3",
+   "name": "Địa Long Phiên Thân",
+   "type": "earth",
+   "cat": "phys",
+   "power": 120,
+   "acc": 85,
+   "pp": 5,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "recoil",
+     "frac": 0.2
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Địa Long Phiên Thân."
+  },
+  {
+   "id": 95,
+   "key": "pegasus_1",
+   "name": "Thiên Mã Cước",
+   "type": "wind",
+   "cat": "phys",
+   "power": 65,
+   "acc": 100,
+   "pp": 15,
+   "prio": 0,
+   "crit": 0,
+   "effects": [],
+   "desc": "Chiêu riêng của thần thú: Thiên Mã Cước."
+  },
+  {
+   "id": 96,
+   "key": "pegasus_2",
+   "name": "Đạp Vân",
+   "type": "wind",
+   "cat": "phys",
+   "power": 55,
+   "acc": 100,
+   "pp": 10,
+   "prio": 1,
+   "crit": 0,
+   "effects": [],
+   "desc": "Chiêu riêng của thần thú: Đạp Vân."
+  },
+  {
+   "id": 97,
+   "key": "pegasus_3",
+   "name": "Cuồng Phong Vũ",
+   "type": "wind",
+   "cat": "magic",
+   "power": 100,
+   "acc": 90,
+   "pp": 5,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "stat",
+     "target": "foe",
+     "stat": "spd",
+     "stages": -1,
+     "chance": 100
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Cuồng Phong Vũ."
+  },
+  {
+   "id": 98,
+   "key": "phonglong_1",
+   "name": "Phong Nhận",
+   "type": "wind",
+   "cat": "magic",
+   "power": 80,
+   "acc": 100,
+   "pp": 15,
+   "prio": 0,
+   "crit": 1,
+   "effects": [],
+   "desc": "Chiêu riêng của thần thú: Phong Nhận."
+  },
+  {
+   "id": 99,
+   "key": "phonglong_2",
+   "name": "Long Toàn",
+   "type": "wind",
+   "cat": "status",
+   "power": 0,
+   "acc": 100,
+   "pp": 10,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "stat",
+     "target": "self",
+     "stat": "mag",
+     "stages": 1,
+     "chance": 100
+    },
+    {
+     "k": "stat",
+     "target": "self",
+     "stat": "spd",
+     "stages": 1,
+     "chance": 100
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Long Toàn."
+  },
+  {
+   "id": 100,
+   "key": "phonglong_3",
+   "name": "Thái Hư Long Quyển",
+   "type": "wind",
+   "cat": "magic",
+   "power": 130,
+   "acc": 85,
+   "pp": 5,
+   "prio": 0,
+   "crit": 0,
+   "effects": [],
+   "desc": "Chiêu riêng của thần thú: Thái Hư Long Quyển."
+  },
+  {
+   "id": 101,
+   "key": "daibang_1",
+   "name": "Kim Trảo",
+   "type": "wind",
+   "cat": "phys",
+   "power": 80,
+   "acc": 100,
+   "pp": 15,
+   "prio": 0,
+   "crit": 1,
+   "effects": [],
+   "desc": "Chiêu riêng của thần thú: Kim Trảo."
+  },
+  {
+   "id": 102,
+   "key": "daibang_2",
+   "name": "Lượn Gió",
+   "type": "wind",
+   "cat": "status",
+   "power": 0,
+   "acc": 100,
+   "pp": 10,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "stat",
+     "target": "self",
+     "stat": "atk",
+     "stages": 1,
+     "chance": 100
+    },
+    {
+     "k": "stat",
+     "target": "self",
+     "stat": "spd",
+     "stages": 1,
+     "chance": 100
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Lượn Gió."
+  },
+  {
+   "id": 103,
+   "key": "daibang_3",
+   "name": "Kim Sí Trảm",
+   "type": "wind",
+   "cat": "phys",
+   "power": 120,
+   "acc": 90,
+   "pp": 5,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "recoil",
+     "frac": 0.2
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Kim Sí Trảm."
+  },
+  {
+   "id": 104,
+   "key": "cuuvi_1",
+   "name": "Vĩ Phong",
+   "type": "wind",
+   "cat": "magic",
+   "power": 28,
+   "acc": 95,
+   "pp": 15,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "multi",
+     "min": 2,
+     "max": 5
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Vĩ Phong."
+  },
+  {
+   "id": 105,
+   "key": "cuuvi_2",
+   "name": "Huyễn Ảnh",
+   "type": "wind",
+   "cat": "status",
+   "power": 0,
+   "acc": 100,
+   "pp": 10,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "stat",
+     "target": "self",
+     "stat": "spd",
+     "stages": 1,
+     "chance": 100
+    },
+    {
+     "k": "stat",
+     "target": "self",
+     "stat": "res",
+     "stages": 1,
+     "chance": 100
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Huyễn Ảnh."
+  },
+  {
+   "id": 106,
+   "key": "cuuvi_3",
+   "name": "Cửu Vĩ Thiên Toàn",
+   "type": "wind",
+   "cat": "magic",
+   "power": 115,
+   "acc": 90,
+   "pp": 5,
+   "prio": 0,
+   "crit": 0,
+   "effects": [
+    {
+     "k": "stat",
+     "target": "foe",
+     "stat": "def",
+     "stages": -1,
+     "chance": 100
+    }
+   ],
+   "desc": "Chiêu riêng của thần thú: Cửu Vĩ Thiên Toàn."
   }
  ]
 }

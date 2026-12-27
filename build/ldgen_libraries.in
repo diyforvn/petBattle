@@ -226,10 +226,10 @@ $<TARGET_FILE:idf::pet_net>
 $<TARGET_FILE:__idf_pet_core>
 $<TARGET_FILE:__idf_espressif__cjson>
 $<TARGET_FILE:__idf_espressif__esp_websocket_client>
+$<TARGET_FILE:idf::pet_config>
 $<TARGET_FILE:idf::pet_ui>
 $<TARGET_FILE:__idf_pet_audio>
-$<TARGET_FILE:idf::pet_config>
+$<TARGET_FILE:__idf_pet_config>
 $<TARGET_FILE:idf::main>
 $<TARGET_FILE:__idf_pet_net>
 $<TARGET_FILE:__idf_pet_ui>
-$<TARGET_FILE:__idf_pet_config>

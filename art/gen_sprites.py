@@ -299,4 +299,5 @@ def main():
     sheet = Image.new('RGBA', (W * 2, (64 * n + 64 * 6) * 2), (58, 62, 78, 255)); sheet.alpha_composite(atlas.resize((atlas.width * 2, atlas.height * 2), Image.NEAREST))
     sheet.save(OUT + '/preview_sheet.png')
     print('OK', n, 'dạng ×', len(POSES), 'tư thế + 6 trứng')
-if __name__ == '__main__': main()
+if __name__ == '__main__':
+    import gen_all; gen_all.main()

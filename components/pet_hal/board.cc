@@ -34,16 +34,54 @@ bool has_audio() {
   return a.enabled && a.bclk >= 0 && a.ws >= 0 && a.dout >= 0;
 }
 
-// ---------- Backlight ----------
+// ---------- Backlight & live display state ----------
 static bool g_bl_ready = false;
+static int g_bl_pct = 80;
+static esp_lcd_panel_handle_t g_panel = nullptr;
+static bool g_rot180 = false;
+static bool g_touch_flip_x = false;
+static bool g_touch_flip_y = false;
+
+int get_backlight() { return g_bl_pct; }
 
 void set_backlight(int pct) {
-  if (!g_bl_ready) return;
   int clamped = std::clamp(pct, 0, 100);
+  g_bl_pct = clamped;
+  if (!g_bl_ready) return;
   uint32_t duty = (uint32_t)(clamped * 1023 / 100);
   if (board().lcd.bl_active_low) duty = 1023 - duty;
   ledc_set_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, duty);
   ledc_update_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0);
+}
+
+void set_rotation_180(bool on) {
+  g_rot180 = on;
+  if (!g_panel) return;
+  const auto& lcd = board().lcd;
+  bool mx = lcd.mirror_x ^ on;
+  bool my = lcd.mirror_y ^ on;
+  esp_lcd_panel_mirror(g_panel, mx, my);
+  if (lvgl_port_lock(500)) {
+    lv_obj_invalidate(lv_screen_active());
+    lvgl_port_unlock();
+  }
+  ESP_LOGI(TAG, "Display rotation 180=%d (mx=%d my=%d)", on, mx, my);
+}
+
+void set_invert_color(bool on) {
+  if (!g_panel) return;
+  esp_lcd_panel_invert_color(g_panel, on);
+  if (lvgl_port_lock(500)) {
+    lv_obj_invalidate(lv_screen_active());
+    lvgl_port_unlock();
+  }
+  ESP_LOGI(TAG, "Display invert_color=%d", on);
+}
+
+void set_touch_flip(bool flip_x, bool flip_y) {
+  g_touch_flip_x = flip_x;
+  g_touch_flip_y = flip_y;
+  ESP_LOGI(TAG, "Touch flip x=%d y=%d", flip_x, flip_y);
 }
 
 static void init_backlight() {
@@ -143,8 +181,8 @@ static void ts_read(lv_indev_t*, lv_indev_data_t* d) {
     int h = screen_h();
     int px = tc.swap_xy ? mapr(ry, tc.y_min, tc.y_max, w) : mapr(rx, tc.x_min, tc.x_max, w);
     int py = tc.swap_xy ? mapr(rx, tc.x_min, tc.x_max, h) : mapr(ry, tc.y_min, tc.y_max, h);
-    if (tc.mirror_x) px = w - 1 - px;
-    if (tc.mirror_y) py = h - 1 - py;
+    if (tc.mirror_x ^ g_rot180 ^ g_touch_flip_x) px = w - 1 - px;
+    if (tc.mirror_y ^ g_rot180 ^ g_touch_flip_y) py = h - 1 - py;
     g_lx = px;
     g_ly = py;
   }
@@ -251,6 +289,7 @@ bool init_display_and_touch() {
     ESP_LOGE(TAG, "panel create (%s) failed: %s", pe->name, esp_err_to_name(err));
     return false;
   }
+  g_panel = panel;
 
   esp_lcd_panel_reset(panel);
   vTaskDelay(pdMS_TO_TICKS(100));

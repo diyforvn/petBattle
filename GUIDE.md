@@ -28,7 +28,7 @@ Mở ESP-IDF terminal tại thư mục `firmware/`:
 idf.py set-target esp32s3   # hoặc: esp32 | esp32s2 | esp32c3 | esp32c6
 ```
 
-> Lưu ý: `sdkconfig.defaults` hiện bật PSRAM Octal (`CONFIG_SPIRAM_MODE_OCT=y`) và Flash 16MB cho `esp32s3`. Nếu đổi sang board khác không có PSRAM hoặc Flash nhỏ hơn (4MB/8MB), hãy kiểm tra lại mục **Serial flasher config** và **Component config → ESP PSRAM** trong `idf.py menuconfig` (và cân chỉnh `partitions.csv` nếu Flash < 8MB vì `factory` 3MB + `assets` 2.125MB ≈ 5.2MB).
+> Lưu ý: `sdkconfig.defaults` hiện bật PSRAM Octal (`CONFIG_SPIRAM_MODE_OCT=y`) và Flash 16MB cho `esp32s3`. Nếu đổi sang board khác không có PSRAM hoặc Flash nhỏ hơn (4MB/8MB), hãy kiểm tra lại mục **Serial flasher config** và **Component config → ESP PSRAM** trong `idf.py menuconfig` (và cân chỉnh `partitions.csv` — hiện `factory` 3MB + `assets` 5.5MB ≈ 8.6MB vì đã bổ sung 18 hệ thần thú mới).
 
 ### 1.2. Chọn Board trong `menuconfig`
 ```powershell
@@ -67,8 +67,10 @@ idf.py build flash monitor
 
 Kiểm tra trong log serial có dòng:
 ```text
-lt_assets: 216 asset loaded from 0x310000
+lt_assets: 876 asset loaded from 0x310000 (lookup=bsearch)
 ```
+- `assets.bin` mới có **876 mục** (~5.14 MB, gồm 84 loài × 10 tư thế + 6 trứng × 4 trạng thái + 6 nền + 6 icon). Sprite > 255 màu được tự động lượng tử hóa về 255 màu (giữ nền trong suốt) và sắp xếp theo tên để tra cứu nhị phân `O(log N)`.
+- Nếu vừa sửa `art/out/`, đóng gói lại bằng: `python tools/pack_assets.py`.
 - Nếu báo **sai magic assets** hoặc không thấy hình linh thú, nạp tay lại `assets.bin`:
   ```powershell
   esptool.py --chip esp32s3 -p COMx write_flash 0x310000 assets.bin
@@ -77,7 +79,19 @@ lt_assets: 216 asset loaded from 0x310000
 
 ---
 
-## 3. Cấu hình WiFi & Server lần đầu (AP Mode)
+## 3. Cấu hình WiFi, Server & Cài đặt Board (LCD / AP Mode)
+
+Có **2 cách** đổi cấu hình mà **không cần build & flash lại**:
+
+### 3.1. Chỉnh trực tiếp trên màn hình LCD (`Thú → C.đặt`)
+- **Độ sáng LCD (`10% – 100%`)** và **Âm lượng (`0% – 100%`)**: thanh trượt áp dụng ngay.
+- **Công tắc nhanh (áp dụng ngay)**: `Mute`, **`Xoay 180°`** (tự đảo cả cảm ứng), **`Đảo màu LCD`**, **`Lật X / Lật Y`** (cảm ứng), **`Im khi ngủ`**.
+- **Múi giờ UTC** (`-12 .. +14`, mặc định `UTC+7`).
+- **WiFi SSID / Password / Server URL (`ws://IP:8080/ws`)**: chạm vào ô để mở bàn phím ảo `lv_keyboard` ngay trên LCD → bấm **`Lưu & Reboot`** để kết nối mới.
+- **Vào AP Config**: mở lại chế độ phát WiFi `LinhThu_Config` để cấu hình bằng điện thoại.
+- **Thông tin thiết bị**: Board, kích cỡ LCD, `data_hash`, WiFi RSSI, server status, Free Heap, Uptime.
+
+### 3.2. Cấu hình lần đầu qua điện thoại (AP Mode)
 
 Khi board chưa có cấu hình trong NVS, nó tự phát WiFi AP:
 1. Dùng điện thoại/laptop kết nối WiFi **`LinhThu_Config`** (mật khẩu: **`linhthu123`**).
@@ -99,8 +113,12 @@ Mở `http://<IP-máy-tính>:8080` trên trình duyệt để xem sảnh đấu 
 ## 4. Cách chơi từ A đến Z
 
 ### 4.1. Giai đoạn 1: Chọn trứng & Ấp trứng
-Mỗi máy nuôi tối đa **6 linh thú** (chạm nút **Thú** ở góc trên bên phải để xem bộ sưu tập hoặc mở slot trống).
+Mỗi máy nuôi tối đa **6 linh thú** (chạm nút **Thú** ở góc trên bên phải để xem bộ sưu tập, **Bách khoa**, **Admin**, hoặc mở slot trống).
 - 6 hệ trứng: **Lửa**, **Nước**, **Mộc**, **Điện**, **Đất**, **Gió**.
+- **Tỉ lệ nở trứng theo độ hiếm loài**: **Thường 80% · Hiếm 15% · Cực Hiếm 5%** (trong đó 15% Hiếm chia đều cho 3 dòng hiếm của hệ đó = `5%/dòng`). Các thần thú 2 dạng (Dạng 3 → Thần Hóa) nở ra trực tiếp ở **Lv36** để hợp lệ với server.
+- Nút **i** trên mỗi thẻ thú cho phép xem **thuộc tính chi tiết** (hệ, độ hiếm, tính cách, IV/TP, chỉ số thực, kỹ năng, nội tại) và **Xoá / Thả thú** (có xác nhận).
+- Nút **Tỉ lệ** (màn chọn trứng) hoặc **Bách khoa** (danh sách thú) mở bảng tra cứu **84 loài** kèm tỉ lệ nở `%`, chỉ số gốc và nội tại.
+- Nút **Admin** (danh sách thú) cho phép tạo thẳng bất kỳ loài nào ở level chọn sẵn (`Auto / Lv1 / Lv16 / Lv36 / Lv70 / Lv100`) mà không cần ấp trứng — dùng để test/demo.
 - Thời gian ấp gốc: **600 giây (10 phút)**.
 - Chạm vào trứng (hoặc nút **Gõ trứng**) để làm nứt nhanh: mỗi cú gõ giảm **30 giây**.
 
@@ -286,8 +304,10 @@ Sát thương khắc hệ: **`×1.6`** | Bị khắc: **`×0.7`** | Chiêu trùn
 ### 9.3. Mốc tiến hóa & học kỹ năng
 - **Giai đoạn 1 (Sơ sinh)**: `Lv1 – Lv15`
 - **Giai đoạn 2 (Thiếu niên)**: tiến hóa ở **`Lv16`**
-- **Giai đoạn 3 (Trưởng thành)**: tiến hóa ở **`Lv36`** (mở tuyệt kỹ cuối: *Pyro Nova*, *Sóng Thần*, *Đại Thụ Giáng*, *Lôi Trụ*, *Địa Chấn*, *Bão Táp*).
-- **Cấp tối đa**: `Lv60`.
+- **Giai đoạn 3 (Trưởng thành)**: tiến hóa ở **`Lv36`** (mở tuyệt kỹ đặc trưng của dòng).
+- **Giai đoạn 4 (Thần Hóa)**: tiến hóa ở **`Lv70`** (dành cho toàn bộ 30 dòng thú).
+- **Cấp tối đa**: **`Lv100`**.
+- **Hệ sinh thái hiện tại**: **84 loài** / **30 dòng** (6 dòng thường, 6 dòng thần thú hiếm có đủ 4 dạng, 18 dòng thần thú đặc biệt gồm dạng 3 & Thần Hóa) và **106 kỹ năng**.
 
 ---
 
