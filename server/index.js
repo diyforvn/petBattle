@@ -32,6 +32,21 @@ function lobby() {
     queue: mm.size(), top: store.top(10),
   };
 }
+function sendActiveSnapshots(c) {
+  for (const ctx of battles.values()) {
+    send(c, {
+      t: 'battle_start',
+      battle: ctx.id,
+      mode: ctx.mode,
+      seed: ctx.seed,
+      info: ctx.b.info(),
+      sides: ctx.sides.map(s => ({ label: s.label, pet: s.pet })),
+      turn: ctx.b.turn,
+      log: ctx.b.log.slice(-40),
+    });
+  }
+}
+
 const pushLobby = () => toViewers(lobby());
 
 // ---------- Battle orchestration ----------
@@ -97,8 +112,13 @@ const mm = new Matchmaker(
   (a, b) => { a.client.status = b.client.status = 'battle'; startBattle({ client: a.client, pet: a.pet, label: a.client.id }, { client: b.client, pet: b.pet, label: b.client.id }, 'pvp'); },
   (e) => startTrainingBot(e.client, e.pet, 'bot'),
 );
-function startTrainingBot(client, pet, mode) {
-  const bot = makeBot(pet.lvl, (Math.random() * 4294967296) >>> 0);
+function startTrainingBot(client, pet, mode, botOpts = {}) {
+  const targetLvl = botOpts.lvl != null ? Math.max(1, Math.min(D.B.level_cap, +botOpts.lvl)) : pet.lvl;
+  const bot = makeBot(targetLvl, (Math.random() * 4294967296) >>> 0, {
+    exactLvl: botOpts.lvl != null || botOpts.species != null,
+    species: botOpts.species || null,
+    diff: botOpts.diff || 'normal',
+  });
   startBattle({ client, pet, label: client.id }, { client: null, pet: bot, label: bot.name }, mode);
 }
 setInterval(() => mm.tick(), 1000).unref();
@@ -108,7 +128,12 @@ function onMsg(c, m) {
   if (m.v !== V) return send(c, { t: 'error', code: 'bad_version', msg: `server nói v${V}` });
   switch (m.t) {
     case 'hello': {
-      if (m.role === 'viewer') { c.role = 'viewer'; send(c, { t: 'welcome', server_time: Math.floor(Date.now() / 1000), data_hash: D.hash }); return send(c, lobby()); }
+      if (m.role === 'viewer') {
+        c.role = 'viewer';
+        send(c, { t: 'welcome', server_time: Math.floor(Date.now() / 1000), data_hash: D.hash });
+        send(c, lobby());
+        return sendActiveSnapshots(c);
+      }
       if (typeof m.device_id !== 'string' || !/^[\w:-]{3,32}$/.test(m.device_id)) return send(c, { t: 'error', code: 'bad_id' });
       c.role = 'board'; c.id = m.device_id; c.status = 'idle'; c.dataOk = m.data_hash === D.hash;
       const old = boards.get(c.id); if (old && old !== c) old.ws.close(4000, 'replaced');
@@ -141,10 +166,14 @@ function onMsg(c, m) {
       if (!ctx.b.submit(i, m.slot)) return send(c, { t: 'error', code: 'bad_action' });
       return maybeResolve(ctx);
     }
-    case 'demo': {                                                     // viewer yêu cầu trận bot-vs-bot để xem thử
+    case 'demo': {                                                     // viewer yêu cầu trận bot-vs-bot (hỗ trợ chọn loài, level, độ khó)
       if (c.role !== 'viewer') return;
-      const lvl = Math.max(1, Math.min(D.B.level_cap, +m.lvl || 20)), seed = (Math.random() * 4294967296) >>> 0;
-      const a = makeBot(lvl, seed), b = makeBot(lvl, seed ^ 0x9e3779b9);
+      const lvlA = Math.max(1, Math.min(D.B.level_cap, +(m.lvlA || m.lvl) || 25));
+      const lvlB = Math.max(1, Math.min(D.B.level_cap, +(m.lvlB || m.lvl) || lvlA));
+      const diff = ['easy', 'normal', 'pro'].includes(m.diff) ? m.diff : 'normal';
+      const seed = (Math.random() * 4294967296) >>> 0;
+      const a = makeBot(lvlA, seed, { exactLvl: true, species: m.speciesA || null, diff });
+      const b = makeBot(lvlB, seed ^ 0x9e3779b9, { exactLvl: true, species: m.speciesB || null, diff });
       startBattle({ client: null, pet: a, label: a.name }, { client: null, pet: b, label: b.name }, 'demo'); return;
     }
     case 'pair': {                                                       // viewer ghép tay 2 board đang rảnh
@@ -153,11 +182,16 @@ function onMsg(c, m) {
       if (!A || !Bd || A === Bd || A.status !== 'idle' || Bd.status !== 'idle' || !A.pet || !Bd.pet || !A.dataOk || !Bd.dataOk) return send(c, { t: 'error', code: 'cannot_pair' });
       A.status = Bd.status = 'battle'; return startBattle({ client: A, pet: A.pet, label: A.id }, { client: Bd, pet: Bd.pet, label: Bd.id }, 'pvp');
     }
-    case 'train': {                                                      // viewer cho 1 board đấu tập với bot (ghép ảo)
+    case 'train': {                                                      // viewer cho 1 board đấu tập với bot (có thể chọn loài/level/độ khó bot)
       if (c.role !== 'viewer') return;
       const A = boards.get(m.id);
       if (!A || A.status !== 'idle' || !A.pet || !A.dataOk) return send(c, { t: 'error', code: 'cannot_train' });
-      A.status = 'battle'; return startTrainingBot(A, A.pet, 'training');
+      A.status = 'battle';
+      return startTrainingBot(A, A.pet, 'training', {
+        species: m.botSpecies || null,
+        lvl: m.botLvl != null ? +m.botLvl : null,
+        diff: ['easy', 'normal', 'pro'].includes(m.diff) ? m.diff : 'normal',
+      });
     }
     case 'ping': return send(c, { t: 'pong', n: m.n });
     default: return send(c, { t: 'error', code: 'unknown_type', got: m.t });

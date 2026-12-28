@@ -3,59 +3,83 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Đấu Trường Tinh Hà · Linh Thú</title>
-<meta name="description" content="Sàn đấu Linh Thú: ghép cặp các board ESP32 nuôi thú ảo, xem trận đấu pixel art theo thời gian thực.">
+<title>Đấu Trường Tinh Hà Pro · Linh Thú</title>
+<meta name="description" content="Sàn đấu Linh Thú Pro: 84 loài, 30 dòng, 106 kỹ năng, chọn Bot & Level, xem trận đấu ESP32 theo thời gian thực.">
 <style>
 :root{
-  --bg:#120c26; --panel:#1d1440; --panel2:#2a1d5c; --line:#4a3a8c; --gold:#ffd86a; --txt:#efe9ff; --mut:#9a8fc8;
-  --ok:#6ee7a0; --bad:#ff7a8a; --hp:#6ee7a0;
+  --bg:#100a22; --panel:#1a123a; --panel2:#261a54; --line:#4a3a8c; --gold:#ffd86a; --cyan:#6ee7ff;
+  --txt:#efe9ff; --mut:#9a8fc8; --ok:#6ee7a0; --bad:#ff7a8a; --sp:#5b9dff;
   --mono:"Lucida Console","SF Mono",Menlo,Consolas,monospace;
 }
 *{box-sizing:border-box}
-html,body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 var(--mono)}
+html,body{margin:0;background:var(--bg);color:var(--txt);font:13.5px/1.45 var(--mono)}
 body{min-height:100vh;background:
-  linear-gradient(180deg,rgba(18,12,38,.55),var(--bg) 340px),var(--hdr,none) top/auto 340px repeat-x;image-rendering:pixelated}
-header{display:flex;align-items:flex-end;gap:16px;padding:18px 22px 10px;flex-wrap:wrap}
-h1{margin:0;font-size:26px;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);text-shadow:3px 3px 0 #5a2d8c,6px 6px 0 rgba(0,0,0,.35)}
-h1 small{display:block;font-size:11px;letter-spacing:.3em;color:var(--mut);text-shadow:none;margin-bottom:4px}
-.pill{border:2px solid var(--line);background:var(--panel);padding:3px 10px;font-size:12px;color:var(--mut)}
+  linear-gradient(180deg,rgba(16,10,34,.55),var(--bg) 340px),var(--hdr,none) top/auto 340px repeat-x;image-rendering:pixelated}
+header{display:flex;align-items:flex-end;gap:12px;padding:16px 20px 10px;flex-wrap:wrap;max-width:1360px;margin:0 auto}
+h1{margin:0;font-size:24px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);text-shadow:3px 3px 0 #5a2d8c,6px 6px 0 rgba(0,0,0,.35)}
+h1 small{display:block;font-size:10.5px;letter-spacing:.28em;color:var(--mut);text-shadow:none;margin-bottom:3px}
+.pill{border:2px solid var(--line);background:var(--panel);padding:3px 9px;font-size:11.5px;color:var(--mut)}
 .pill b{color:var(--txt)} .on{color:var(--ok)!important} .off{color:var(--bad)!important}
-main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;padding:0 22px 28px;max-width:1280px;margin:0 auto}
-@media(max-width:980px){main{grid-template-columns:1fr}}
+main{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;padding:0 20px 26px;max-width:1360px;margin:0 auto}
+@media(max-width:1024px){main{grid-template-columns:1fr}}
 .card{background:var(--panel);border:3px solid var(--line);box-shadow:0 0 0 3px #000,6px 6px 0 3px rgba(0,0,0,.4)}
-.card h2{margin:0;padding:8px 12px;font-size:13px;letter-spacing:.2em;text-transform:uppercase;background:var(--panel2);border-bottom:3px solid var(--line);color:var(--gold);display:flex;justify-content:space-between;gap:8px}
+.card h2{margin:0;padding:8px 12px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;background:var(--panel2);border-bottom:3px solid var(--line);color:var(--gold);display:flex;justify-content:space-between;align-items:center;gap:8px}
 #stage{position:relative;background:#000}
 canvas{display:block;width:100%;height:auto;image-rendering:pixelated;aspect-ratio:4/3}
 #banner{position:absolute;inset:0;display:none;align-items:center;justify-content:center;pointer-events:none}
-#banner span{background:rgba(10,6,28,.82);border:3px solid var(--gold);padding:12px 26px;font-size:22px;color:var(--gold);letter-spacing:.12em;text-shadow:3px 3px 0 #5a2d8c}
-#log{height:150px;overflow:auto;padding:8px 12px;font-size:12.5px;background:#0e0a20}
+#banner span{background:rgba(10,6,28,.86);border:3px solid var(--gold);padding:12px 26px;font-size:22px;color:var(--gold);letter-spacing:.12em;text-shadow:3px 3px 0 #5a2d8c}
+#log{height:145px;overflow:auto;padding:8px 12px;font-size:12px;background:#0d0920}
 #log div{padding:1px 0;border-bottom:1px dotted #2c2260}
 #log .hit{color:#ffd0a0} #log .sup{color:var(--ok)} #log .bad{color:var(--bad)} #log .sys{color:var(--mut)}
 .row{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid #2c2260}
 .row:last-child{border:0}
-.row canvas{width:48px;height:48px;aspect-ratio:1;flex:none;background:#0e0a20;border:2px solid var(--line)}
+.row canvas{width:46px;height:46px;aspect-ratio:1;flex:none;background:#0e0a20;border:2px solid var(--line)}
 .row .nm{flex:1;min-width:0} .row .nm b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.row .nm small{color:var(--mut)}
+.row .nm small{color:var(--mut);font-size:11px}
 .row.sel{background:#33237a;outline:2px solid var(--gold);outline-offset:-2px}
-.st{font-size:11px;padding:1px 6px;border:1px solid currentColor}
+.st{font-size:10.5px;padding:1px 6px;border:1px solid currentColor;white-space:nowrap}
 .st.idle{color:var(--ok)} .st.battle{color:var(--bad)} .st.queue{color:var(--gold)}
-button{font:inherit;color:var(--txt);background:#4a2d9c;border:2px solid #000;box-shadow:inset -3px -3px 0 rgba(0,0,0,.35),inset 3px 3px 0 rgba(255,255,255,.2);padding:6px 12px;cursor:pointer;text-transform:uppercase;letter-spacing:.06em;font-size:12px}
-button:hover:not(:disabled){background:#6a3dd0} button:active:not(:disabled){transform:translate(2px,2px)}
-button:disabled{opacity:.4;cursor:not-allowed} button.gold{background:#c98a1a;color:#1a0f00}
-button.gold:hover:not(:disabled){background:#f0b030}
+button,select{font:inherit;color:var(--txt);background:#2e1f64;border:2px solid #000;padding:5px 9px;font-size:11.5px}
+button{background:#4a2d9c;box-shadow:inset -3px -3px 0 rgba(0,0,0,.35),inset 3px 3px 0 rgba(255,255,255,.2);cursor:pointer;text-transform:uppercase;letter-spacing:.05em}
+button:hover:not(:disabled){background:#6a3dd0} button:active:not(:disabled){transform:translate(1px,1px)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.gold{background:#c98a1a;color:#1a0f00} button.gold:hover:not(:disabled){background:#f0b030}
+button.cyan{background:#1b5c78;color:#e6fbff} button.cyan:hover:not(:disabled){background:#2782a8}
+select{cursor:pointer;max-width:100%}
 .tools{display:flex;gap:8px;flex-wrap:wrap;padding:10px 12px;align-items:center;border-top:3px solid var(--line)}
-.tools label{color:var(--mut);font-size:12px} input[type=range]{accent-color:var(--gold);width:110px;vertical-align:middle}
-.empty{padding:16px;color:var(--mut);text-align:center}
-.col{display:flex;flex-direction:column;gap:16px}
-.rank{display:flex;gap:8px;padding:5px 12px;border-bottom:1px solid #2c2260}.rank i{color:var(--gold);font-style:normal;width:18px}.rank span{flex:1}
+.tools label{color:var(--mut);font-size:11.5px;display:flex;align-items:center;gap:5px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px;border-top:3px solid var(--line);background:#150e30}
+.botbox{display:flex;flex-direction:column;gap:5px;padding:8px;background:#1e1545;border:1px solid #3c2e78}
+.botbox small{color:var(--gold);font-size:11px;letter-spacing:.08em}
+input[type=range]{accent-color:var(--gold);width:96px;vertical-align:middle}
+input[type=number]{font:inherit;width:58px;background:#0e0a20;color:var(--txt);border:1px solid var(--line);padding:3px 5px}
+.empty{padding:14px;color:var(--mut);text-align:center;font-size:12px}
+.col{display:flex;flex-direction:column;gap:14px}
+.rank{display:flex;gap:8px;padding:5px 12px;border-bottom:1px solid #2c2260}
+.rank i{color:var(--gold);font-style:normal;width:18px}.rank span{flex:1}
+/* Modal Bách khoa */
+#dexModal{position:fixed;inset:0;background:rgba(8,5,18,.86);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
+#dexModal.open{display:flex}
+.dexCard{background:var(--panel);border:3px solid var(--gold);width:min(1080px,96vw);max-height:88vh;display:flex;flex-direction:column;box-shadow:0 0 0 4px #000}
+.dexBar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:10px 12px;background:var(--panel2);border-bottom:2px solid var(--line)}
+.dexGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;padding:12px;overflow:auto}
+.spCard{background:#150e30;border:2px solid var(--line);padding:8px;display:flex;gap:8px;align-items:flex-start}
+.spCard canvas{width:56px;height:56px;flex:none;background:#0b0718;border:1px solid var(--line);image-rendering:pixelated}
+.spCard .info{flex:1;min-width:0;font-size:11px}
+.spCard b{display:block;font-size:12.5px}
+.tag{display:inline-block;padding:0 5px;font-size:10px;border:1px solid currentColor;margin-right:4px}
+.r-thuong{color:#c9bff0} .r-hiem{color:#ffd86a} .r-cuc_hiem{color:#6ee7ff}
+.note{font-size:11px;color:var(--mut);padding:6px 12px;border-top:1px dashed #332766}
 </style>
 </head>
 <body>
 <header>
-  <h1><small>Linh Giới · Sàn đấu nội bộ</small>Đấu Trường Tinh Hà</h1>
+  <h1><small>Linh Giới · Sàn đấu nội bộ Pro</small>Đấu Trường Tinh Hà</h1>
   <span class="pill" id="conn">⏳ đang kết nối…</span>
-  <span class="pill">Dữ liệu <b id="hash">–</b></span>
-  <span class="pill">Giờ <b id="clock">–</b> · cảnh <b id="scene">–</b></span>
+  <span class="pill">Hash <b id="hash">–</b></span>
+  <span class="pill">Loài <b id="spcnt">–</b> · Chiêu <b id="skcnt">–</b></span>
+  <span class="pill">Giờ <b id="clock">–</b> · <b id="scene">–</b></span>
+  <button class="cyan" id="btnDex" style="margin-left:auto">📖 Bách khoa 84 loài</button>
 </header>
 <main>
   <div class="col">
@@ -63,9 +87,27 @@ button.gold:hover:not(:disabled){background:#f0b030}
       <h2><span id="title">Sàn đấu</span><span id="turn">chờ trận</span></h2>
       <div id="stage"><canvas id="cv" width="640" height="480"></canvas><div id="banner"><span id="bannerTxt"></span></div></div>
       <div id="log"></div>
+      <div class="grid2">
+        <div class="botbox">
+          <small>🤖 BOT A (TRÁI)</small>
+          <select id="spA"><option value="">Ngẫu nhiên (30 dòng)</option></select>
+          <label style="font-size:11px;color:var(--mut)">Level <input type="number" id="lvlA" min="1" max="100" value="36"> <input type="range" id="lvlAr" min="1" max="100" value="36" style="width:100%"></label>
+        </div>
+        <div class="botbox">
+          <small>🤖 BOT B (PHẢI)</small>
+          <select id="spB"><option value="">Ngẫu nhiên (30 dòng)</option></select>
+          <label style="font-size:11px;color:var(--mut)">Level <input type="number" id="lvlB" min="1" max="100" value="36"> <input type="range" id="lvlBr" min="1" max="100" value="36" style="width:100%"></label>
+        </div>
+      </div>
       <div class="tools">
-        <button class="gold" id="btnDemo">▶ Trận demo (bot vs bot)</button>
-        <label>Level <input type="range" id="lvl" min="1" max="60" value="25"> <b id="lvlv">25</b></label>
+        <button class="gold" id="btnDemo">▶ Bắt đầu trận Demo</button>
+        <label>Độ khó
+          <select id="diff">
+            <option value="easy">Dễ</option>
+            <option value="normal" selected>Chuẩn</option>
+            <option value="pro">Pro (IV/TP cao)</option>
+          </select>
+        </label>
         <label style="margin-left:auto">Tốc độ <input type="range" id="spd" min="1" max="4" value="2"></label>
       </div>
     </section>
@@ -74,43 +116,83 @@ button.gold:hover:not(:disabled){background:#f0b030}
     <section class="card">
       <h2><span>Board đang online</span><span id="qn"></span></h2>
       <div id="boards"></div>
+      <div class="grid2" style="grid-template-columns:1fr;padding:8px 12px">
+        <label style="font-size:11px;color:var(--mut);display:flex;gap:6px;align-items:center">Bot đấu tập:
+          <select id="trSp" style="flex:1"><option value="">Ngẫu nhiên (30 dòng)</option></select>
+        </label>
+        <label style="font-size:11px;color:var(--mut);display:flex;gap:6px;align-items:center">Lv Bot:
+          <input type="number" id="trLvl" min="1" max="100" value="25">
+          <select id="trDiff" style="flex:1">
+            <option value="easy">Dễ</option>
+            <option value="normal" selected>Chuẩn</option>
+            <option value="pro">Pro</option>
+          </select>
+        </label>
+      </div>
       <div class="tools">
         <button id="btnPair" disabled>⚔ Ghép 2 board</button>
         <button id="btnTrain" disabled>🎯 Tập với bot</button>
       </div>
+      <div class="note">Lưu ý: chế độ <b>P2P LAN</b> trên board đấu trực tiếp giữa 2 ESP32 nên không đi qua server. Để xem trận trực tiếp tại đây, chọn <b>Đấu PvP Server</b> hoặc <b>Tập Bot</b>.</div>
     </section>
     <section class="card"><h2><span>Trận đang diễn ra</span></h2><div id="battles"></div></section>
     <section class="card"><h2><span>Bảng xếp hạng (Elo)</span></h2><div id="top"></div></section>
   </div>
 </main>
+
+<!-- Modal Bách Khoa -->
+<div id="dexModal">
+  <div class="dexCard">
+    <div class="dexBar">
+      <b style="color:var(--gold);letter-spacing:.12em">BÁCH KHOA LINH THÚ (80% Thường · 15% Hiếm · 5% Cực Hiếm)</b>
+      <select id="dexType"><option value="">Tất cả hệ</option></select>
+      <select id="dexRar">
+        <option value="">Tất cả độ hiếm</option>
+        <option value="thuong">Thường (80%)</option>
+        <option value="hiem">Hiếm (15%)</option>
+        <option value="cuc_hiem">Cực Hiếm (5%)</option>
+      </select>
+      <button id="dexClose" style="margin-left:auto">Đóng</button>
+    </div>
+    <div class="dexGrid" id="dexGrid"></div>
+  </div>
+</div>
+
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
-const CELL = 64, SC = 2;                       // sprite 64px phóng 2x => 128px trên canvas 320x240 gốc
+const CELL = 64, SC = 2;
 const POSES = [];
-let D = { species: new Map(), skills: new Map(), types: [] }, atlas = null, meta = null, bgImg = null;
+let D = { species: new Map(), list: [], skills: new Map(), types: [], bal: null }, atlas = null, meta = null, bgImg = null;
 let ws = null, hash = '';
 const state = { boards: [], battles: [], queue: 0, top: [], sel: [], focus: null };
-const B = new Map();                           // id -> client-side battle view
-const floats = [];
-const fxList = [];                             // active canvas VFX instances
+const B = new Map();
+const floats = [], fxList = [];
 let flashFx = { col: '#fff', opa: 0, t: 0, dur: 1 };
 let shakeFx = { amp: 0, t: 0, dur: 1 };
 let lastT = 0;
+
+const RAR_LBL = { thuong: 'Thường', hiem: 'Hiếm', cuc_hiem: 'Cực Hiếm' };
 
 // ---------- tải dữ liệu & asset ----------
 async function boot() {
   if (location.protocol === 'file:') {
     $('conn').innerHTML = '<span class="off">● hãy chạy LinhThu_Arena.bat</span>';
-    log('Bạn đang mở trực tiếp file HTML (file://). Hãy kích đúp file LinhThu_Arena.bat để khởi động server và mở đấu trường đúng cách!', 'bad');
+    log('Bạn đang mở trực tiếp file HTML (file://). Hãy chạy LinhThu_Arena.bat hoặc node server/index.js!', 'bad');
     return;
   }
   try {
     const j = async u => { const r = await fetch(u); if (!r.ok) throw new Error(`${u} (${r.status})`); return r.json(); };
-    const [sp, sk, ty] = await Promise.all([j('/data/species.json'), j('/data/skills.json'), j('/data/types.json')]);
+    const [sp, sk, ty, bal] = await Promise.all([j('/data/species.json'), j('/data/skills.json'), j('/data/types.json'), j('/data/balance.json')]);
+    D.list = sp.species;
     D.species = new Map(sp.species.map(s => [s.id, s]));
     D.skills = new Map(sk.skills.map(s => [s.id, s]));
     D.types = ty.types;
+    D.bal = bal;
+    $('spcnt').textContent = sp.species.length;
+    $('skcnt').textContent = sk.skills.length;
+    populateSelectors();
+
     meta = await j('/assets/atlas.json');
     meta.poses.forEach(p => POSES.push(p));
     const img = u => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error(`Không tải được ${u}`)); i.src = u; });
@@ -120,10 +202,48 @@ async function boot() {
     requestAnimationFrame(loop);
   } catch (err) {
     $('conn').innerHTML = '<span class="off">● lỗi tải dữ liệu</span>';
-    log('Không thể khởi tạo đấu trường: ' + (err?.message || err) + '. Hãy kiểm tra server đang chạy qua LinhThu_Arena.bat.', 'bad');
+    log('Không thể khởi tạo đấu trường: ' + (err?.message || err), 'bad');
     console.error(err);
   }
 }
+
+function populateSelectors() {
+  const fills = ['spA', 'spB', 'trSp'].map($);
+  const byType = new Map();
+  D.list.forEach(s => {
+    if (!byType.has(s.type)) byType.set(s.type, []);
+    byType.get(s.type).push(s);
+  });
+  fills.forEach(sel => {
+    sel.innerHTML = '<option value="">Ngẫu nhiên (30 dòng)</option>';
+    byType.forEach((arr, tid) => {
+      const t = D.types[tid];
+      const og = document.createElement('optgroup');
+      og.label = t ? `Hệ ${t.name}` : `Hệ ${tid}`;
+      arr.forEach(s => {
+        const opt = document.createElement('option');
+        opt.value = s.id;
+        const r = s.rarity === 'cuc_hiem' ? '★CH' : s.rarity === 'hiem' ? '★H' : 'T';
+        opt.textContent = `[${r}] ${s.name} (D${s.stage})`;
+        og.appendChild(opt);
+      });
+      sel.appendChild(og);
+    });
+  });
+  const dt = $('dexType');
+  D.types.slice(0, 6).forEach(t => {
+    const o = document.createElement('option'); o.value = t.id; o.textContent = `Hệ ${t.name}`; dt.appendChild(o);
+  });
+}
+
+function syncLv(numId, rngId) {
+  const n = $(numId), r = $(rngId);
+  n.oninput = () => { r.value = n.value; };
+  r.oninput = () => { n.value = r.value; };
+}
+syncLv('lvlA', 'lvlAr');
+syncLv('lvlB', 'lvlBr');
+
 function sceneNow() { const h = new Date().getHours() + new Date().getMinutes() / 60; return h < 5 ? 'night' : h < 8 ? 'dawn' : h < 17 ? 'day' : h < 19.5 ? 'dusk' : h < 22 ? 'evening' : 'night'; }
 const SN = { dawn: 'bình minh', day: 'ban ngày', dusk: 'hoàng hôn', evening: 'buổi tối', night: 'ban đêm' };
 function setHeader() {
@@ -148,200 +268,166 @@ const send = o => ws && ws.readyState === 1 && ws.send(JSON.stringify({ v: 1, ..
 
 function handle(m) {
   if (m.t === 'welcome') { hash = m.data_hash; $('hash').textContent = hash; }
-  else if (m.t === 'lobby') { Object.assign(state, { boards: m.boards, battles: m.battles, queue: m.queue, top: m.top }); renderSide(); }
+  else if (m.t === 'lobby') {
+    Object.assign(state, { boards: m.boards, battles: m.battles, queue: m.queue, top: m.top });
+    // Tự đồng bộ trận đang diễn ra nếu web mới mở giữa chừng
+    m.battles.forEach(b => {
+      if (!B.has(b.id) && b.info) {
+        const v = { id: b.id, mode: b.mode, labels: b.sides, sides: b.info.map(i => ({ ...i, sp: i.sp ?? 30, pose: 'idle0', dx: 0, dy: 0, fade: 1, flash: 0 })), q: [], busy: false, turn: b.turn || 0, over: false };
+        B.set(b.id, v);
+        if (state.focus == null || B.get(state.focus)?.over) { state.focus = b.id; updTitle(); }
+      }
+    });
+    renderSide();
+  }
   else if (m.t === 'battle_start') startView(m);
-  else if (m.t === 'turn_result') { const v = B.get(m.battle); if (v) { v.q.push(...m.events); pump(v); } }
-  else if (m.t === 'battle_end') { const v = B.get(m.battle); if (v) { v.q.push({ e: 'finish', winner: m.winner, rewards: m.rewards, turns: m.turns }); pump(v); } }
+  else if (m.t === 'turn_result') {
+    const v = B.get(m.battle);
+    if (v) { v.q.push(...m.events); pump(v); }
+  }
+  else if (m.t === 'battle_end') {
+    const v = B.get(m.battle);
+    if (v) { v.q.push({ e: 'finish', winner: m.winner, rewards: m.rewards, turns: m.turns }); pump(v); }
+  }
   else if (m.t === 'error') log(`Lỗi: ${m.code}`, 'bad');
 }
 
 // ---------- trạng thái trận phía web ----------
 function startView(m) {
-  const v = { id: m.battle, mode: m.mode, labels: m.sides.map(s => s.label), sides: m.info.map(i => ({ ...i, pose: 'idle0', dx: 0, dy: 0, fade: 1, flash: 0 })), q: [], busy: false, turn: 0, over: false };
+  const v = {
+    id: m.battle, mode: m.mode,
+    labels: m.sides.map(s => s.label),
+    sides: m.info.map(i => ({ ...i, sp: i.sp ?? 30, pose: 'idle0', dx: 0, dy: 0, fade: 1, flash: 0 })),
+    q: [], busy: false, turn: m.turn || 0, over: false
+  };
   B.set(m.battle, v);
-  if (state.focus == null || B.get(state.focus)?.over) {
+  if (state.focus == null || B.get(state.focus)?.over || m.mode !== 'demo') {
     state.focus = m.battle; fxList.length = 0; floats.length = 0;
     $('log').innerHTML = ''; log(`Trận #${m.battle} (${modeName(m.mode)}): ${v.labels[0]} ⚔ ${v.labels[1]}`, 'sys');
     $('banner').style.display = 'none'; updTitle();
   }
+  renderSide();
 }
 const modeName = m => ({ pvp: 'PvP', training: 'Tập luyện', bot: 'Đấu bot', demo: 'Demo' }[m] || m);
 const spdMs = () => [0, 1.8, 1, 0.55, 0.25][+$('spd').value];
 const sleep = ms => new Promise(r => setTimeout(r, ms * spdMs()));
 function foc() { return B.get(state.focus); }
-function updTitle() { const v = foc(); if (!v) return; $('title').textContent = `#${v.id} ${modeName(v.mode)}`; $('turn').textContent = v.over ? 'kết thúc' : `lượt ${v.turn}`; }
+function updTitle() { const v = foc(); if (!v) return; $('title').textContent = `#${v.id} ${modeName(v.mode)} · ${v.labels[0]} vs ${v.labels[1]}`; $('turn').textContent = v.over ? 'kết thúc' : `lượt ${v.turn}`; }
 function log(t, cls = '') { if (!$('log')) return; const d = document.createElement('div'); d.className = cls; d.textContent = t; $('log').appendChild(d); $('log').scrollTop = 1e9; }
 const nm = (v, s) => `${v.sides[s].name}`;
-const sname = id => id === 0 ? 'Vùng Vẫy' : (D.skills.get(id)?.name || '?');
+const sname = (id, basic) => basic ? 'Đánh Thường (+30 SP)' : (id === 0 ? 'Vùng Vẫy' : (D.skills.get(id)?.name || '?'));
 
 async function pump(v) {
   if (v.busy) return; v.busy = true;
   while (v.q.length) { await play(v, v.q.shift(), v.id === state.focus); }
   v.busy = false;
-  if (v.over) setTimeout(() => B.delete(v.id), 20000);
+  if (v.over) setTimeout(() => B.delete(v.id), 25000);
 }
 function addFloat(side, txt, col) { floats.push({ side, txt, col, t: 0 }); }
 
-// =========================================================================
-// HỆ THỐNG HIỆU ỨNG SKILL (đồng bộ 35 skill 0..34 với firmware LCD skill_fx.cc)
-// =========================================================================
-const POS = [[170, 390], [470, 340]];
-const CTR = [[170, 325], [470, 275]]; // tâm cơ thể linh thú trên canvas 640x480
+// ---------- VFX ----------
+const POS = [[160, 415], [475, 330]];
+const CTR = [[160, 345], [475, 260]];
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 const easeOut = t => 1 - (1 - t) * (1 - t);
-
-function triggerFlash(col, opa = 0.45, dur = 200) { flashFx = { col, opa, t: 0, dur }; }
-function triggerShake(amp = 8, dur = 280) { shakeFx = { amp, t: 0, dur }; }
+function triggerFlash(col, opa = 0.45, dur = 220) { flashFx = { col, opa, t: 0, dur }; }
+function triggerShake(amp = 9, dur = 320) { shakeFx = { amp, t: 0, dur }; }
 function spawnFx(dur, draw, delay = 0) { fxList.push({ t: -delay, dur, draw }); }
-
-function fxRing(cx, cy, r1, r2, col, lw = 6, fillOpa = 0, dur = 320, delay = 0) {
-  spawnFx(dur, (p) => {
-    const k = easeOut(p), r = lerp(r1, r2, k);
-    g.save();
-    g.globalAlpha = 1 - p * 0.92;
-    if (fillOpa > 0) { g.fillStyle = col; g.globalAlpha = fillOpa * (1 - p); g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill(); }
-    g.globalAlpha = 1 - p; g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke();
-    g.restore();
-  }, delay);
+function fxRing(cx, cy, r1, r2, col, lw = 7, fillOpa = 0, dur = 480, delay = 0) {
+  spawnFx(dur, p => { const k = easeOut(p), r = lerp(r1, r2, k); g.save(); if (fillOpa > 0) { g.fillStyle = col; g.globalAlpha = fillOpa * (1 - p); g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fill(); } g.globalAlpha = 1 - p; g.strokeStyle = col; g.lineWidth = lw; g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.stroke(); g.restore(); }, delay);
 }
-function fxBurst(cx, cy, cnt, dist, sz, c1, c2, dur = 320, delay = 0) {
+function fxBurst(cx, cy, cnt, dist, sz, c1, c2, dur = 500, delay = 0) {
   for (let i = 0; i < cnt; i++) {
-    const ang = (Math.PI * 2 * i) / cnt + (i % 2) * 0.12;
-    const col = i % 2 ? c2 : c1;
-    spawnFx(dur, (p) => {
-      const k = easeOut(p), x = cx + Math.cos(ang) * dist * k, y = cy + Math.sin(ang) * dist * k;
-      g.save(); g.globalAlpha = 1 - p; g.fillStyle = col;
-      g.beginPath(); g.arc(x, y, sz * (1 - p * 0.45), 0, Math.PI * 2); g.fill();
-      g.restore();
-    }, delay);
+    const ang = (Math.PI * 2 * i) / cnt, col = i % 2 ? c2 : c1;
+    spawnFx(dur, p => { const k = easeOut(p); g.save(); g.globalAlpha = 1 - p; g.fillStyle = col; g.beginPath(); g.arc(cx + Math.cos(ang) * dist * k, cy + Math.sin(ang) * dist * k, sz * (1 - p * 0.35), 0, Math.PI * 2); g.fill(); g.restore(); }, delay);
   }
 }
-function fxSlash(x1, y1, x2, y2, col, lw = 7, dur = 260, delay = 0) {
-  spawnFx(dur, (p) => {
-    g.save(); g.globalAlpha = 1 - p; g.strokeStyle = col; g.lineWidth = lw * (1 - p * 0.35); g.lineCap = 'round';
-    g.beginPath(); g.moveTo(x1, y1); g.lineTo(lerp(x1, x2, Math.min(1, p * 2.2)), lerp(y1, y2, Math.min(1, p * 2.2))); g.stroke();
-    g.restore();
-  }, delay);
+function fxSlash(x1, y1, x2, y2, col, lw = 8, dur = 380, delay = 0) {
+  spawnFx(dur, p => { g.save(); g.globalAlpha = 1 - p; g.strokeStyle = col; g.lineWidth = lw * (1 - p * 0.3); g.lineCap = 'round'; g.beginPath(); g.moveTo(x1, y1); g.lineTo(lerp(x1, x2, Math.min(1, p * 2.2)), lerp(y1, y2, Math.min(1, p * 2.2))); g.stroke(); g.restore(); }, delay);
 }
-function fxZigzag(x1, y1, x2, y2, segs, amp, col, lw = 6, dur = 280, delay = 0) {
-  const pts = [];
-  const steep = Math.abs(y2 - y1) > Math.abs(x2 - x1);
-  for (let i = 0; i <= segs; i++) {
-    let x = lerp(x1, x2, i / segs), y = lerp(y1, y2, i / segs);
-    if (i > 0 && i < segs) { const j = (i % 2 === 0 ? 1 : -1) * amp; if (steep) x += j; else y += j; }
-    pts.push([x, y]);
-  }
-  spawnFx(dur, (p) => {
-    g.save(); g.globalAlpha = 1 - p; g.strokeStyle = col; g.lineWidth = lw; g.lineJoin = 'round'; g.lineCap = 'round';
-    g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke();
-    g.restore();
-  }, delay);
+function fxZigzag(x1, y1, x2, y2, segs, amp, col, lw = 8, dur = 440, delay = 0) {
+  const pts = []; const steep = Math.abs(y2 - y1) > Math.abs(x2 - x1);
+  for (let i = 0; i <= segs; i++) { let x = lerp(x1, x2, i / segs), y = lerp(y1, y2, i / segs); if (i > 0 && i < segs) { const j = (i % 2 ? -1 : 1) * amp; if (steep) x += j; else y += j; } pts.push([x, y]); }
+  spawnFx(dur, p => { g.save(); g.globalAlpha = 1 - p; g.strokeStyle = col; g.lineWidth = lw; g.lineJoin = 'round'; g.lineCap = 'round'; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.stroke(); g.restore(); }, delay);
 }
-function fxStream(ax, ay, tx, ty, cnt, r, c1, c2, dur = 260, gap = 36) {
+function fxStream(ax, ay, tx, ty, cnt, r, c1, c2, dur = 360, gap = 45) {
   for (let i = 0; i < cnt; i++) {
-    const col = i % 2 ? c2 : c1, rr = Math.max(4, r - (i % 2) * 2);
-    spawnFx(dur, (p) => {
-      const k = easeOut(p), x = lerp(ax, tx, k), y = lerp(ay, ty, k);
-      g.save(); g.globalAlpha = 1 - Math.max(0, (p - 0.65) / 0.35); g.fillStyle = col;
-      g.beginPath(); g.arc(x, y, rr, 0, Math.PI * 2); g.fill();
-      g.restore();
-    }, i * gap);
+    const col = i % 2 ? c2 : c1, rr = Math.max(5, r - (i % 2) * 3);
+    spawnFx(dur, p => { const k = easeOut(p); g.save(); g.globalAlpha = 1 - Math.max(0, (p - 0.7) / 0.3); g.fillStyle = col; g.beginPath(); g.arc(lerp(ax, tx, k), lerp(ay, ty, k), rr, 0, Math.PI * 2); g.fill(); g.restore(); }, i * gap);
   }
 }
-function fxSpeedLines(ax, ay, tx, ty, cnt, col, lw = 4, dur = 240) {
+function fxArc(cx, cy, r1, r2, a0, a1, rot0, rot1, col, lw = 9, dur = 460, delay = 0) {
+  spawnFx(dur, p => { const k = easeOut(p), r = lerp(r1, r2, k), rot = lerp(rot0, rot1, k); g.save(); g.globalAlpha = 1 - p; g.strokeStyle = col; g.lineWidth = lw; g.lineCap = 'round'; g.beginPath(); g.arc(cx, cy, r, a0 + rot, a1 + rot); g.stroke(); g.restore(); }, delay);
+}
+function fxMotes(cx, cy, cnt, r, c1, c2, dur = 560) {
   for (let i = 0; i < cnt; i++) {
-    const oy = (i - Math.floor(cnt / 2)) * 22;
-    fxSlash(ax, ay + oy, tx, ty + oy * 0.45, col, lw, dur, i * 35);
+    const ox = (i - cnt / 2) * 24 + (i % 2 ? 6 : -6), oy = (i % 3) * 14, col = i % 2 ? c2 : c1;
+    spawnFx(dur, p => { g.save(); g.globalAlpha = 1 - p; g.fillStyle = col; g.beginPath(); g.arc(cx + ox + Math.sin(p * 6 + i) * 9, cy + oy - p * 92, r, 0, Math.PI * 2); g.fill(); g.restore(); }, i * 45);
   }
 }
-function fxRisingMotes(cx, cy, cnt, r, c1, c2, dur = 420) {
-  for (let i = 0; i < cnt; i++) {
-    const ox = (i - cnt / 2) * 22 + (i % 2 ? 6 : -6), oy = (i % 3) * 14, col = i % 2 ? c2 : c1;
-    spawnFx(dur, (p) => {
-      g.save(); g.globalAlpha = 1 - p; g.fillStyle = col;
-      g.beginPath(); g.arc(cx + ox + Math.sin(p * 6 + i) * 8, cy + oy - p * 84, r, 0, Math.PI * 2); g.fill();
-      g.restore();
-    }, i * 45);
-  }
-}
-function fxArc(cx, cy, r1, r2, a0, a1, rot0, rot1, col, lw = 8, dur = 320, delay = 0) {
-  spawnFx(dur, (p) => {
-    const k = easeOut(p), r = lerp(r1, r2, k), rot = lerp(rot0, rot1, k);
-    g.save(); g.globalAlpha = 1 - p; g.strokeStyle = col; g.lineWidth = lw; g.lineCap = 'round';
-    g.beginPath(); g.arc(cx, cy, r, a0 + rot, a1 + rot); g.stroke();
-    g.restore();
-  }, delay);
-}
-function fxCrossPlus(cx, cy, arm, lw, col, dur = 420, delay = 0) {
-  spawnFx(dur, (p) => {
-    const y = cy - p * 44;
-    g.save(); g.globalAlpha = 1 - p; g.fillStyle = col;
-    g.fillRect(cx - arm, y - lw / 2, arm * 2, lw);
-    g.fillRect(cx - lw / 2, y - arm, lw, arm * 2);
-    g.restore();
-  }, delay);
-}
-
-// Registry mở rộng: có thể gọi registerSkillFx(id, fn) để thêm/ghi đè skill mới
-const SKILL_FX = {};
-function registerSkillFx(id, fn) { SKILL_FX[id] = fn; }
-
-// ===== HỆ THƯỜNG & VÙNG VẪY (0..4) =====
-registerSkillFx(0, (c) => { fxSlash(c.tx-40,c.ty-36,c.tx+40,c.ty+36,'#e8e8f0',7,220); fxSlash(c.tx+40,c.ty-36,c.tx-40,c.ty+36,'#fff',6,220,50); fxBurst(c.tx,c.ty,6,56,8,'#d8d8e8','#ffb878',280,40); });
-registerSkillFx(1, (c) => { fxSpeedLines(c.ax,c.ay,c.tx,c.ty,4,'#fff',5,240); fxRing(c.tx,c.ty,18,74,'#fff0b0',7,0.2,280,100); fxBurst(c.tx,c.ty,7,68,9,'#fff','#ffd86a',280,100); });
-registerSkillFx(2, (c) => { const br = c.enemy ? Math.PI - 0.5 : -0.5; for (let i=0;i<3;i++) fxArc(c.ax,c.ay,28,98+i*18,-0.7,0.7,br,br,i===1?'#ffd86a':'#ff8a3a',5,340,i*70); });
-registerSkillFx(3, (c) => { fxRing(c.ax,c.ay,20,86,'#6ee7a0',6,0.22,380); fxCrossPlus(c.ax,c.ay,22,8,'#9bffc0',420,40); fxRisingMotes(c.ax,c.ay+24,7,9,'#6ee7a0','#fff',440); });
-registerSkillFx(4, (c) => { fxRing(c.ax,c.ay,92,20,'#6ee7ff',6,0,320); fxRing(c.ax,c.ay,66,14,'#ffd86a',5,0,280,80); fxSlash(c.ax-46,c.ay,c.ax+46,c.ay,'#fff',4,240,120); fxSlash(c.ax,c.ay-46,c.ax,c.ay+46,'#6ee7ff',4,240,120); });
-
-// ===== HỆ LỬA (5..9) =====
-registerSkillFx(5, (c) => { for (let i=0;i<3;i++){ const o=(i-1)*24; fxSlash(c.tx-46+o/2,c.ty-46+o,c.tx+46+o/2,c.ty+38+o,i===1?'#ffea60':'#ff4a1a',i===1?9:7,260,i*45); } fxBurst(c.tx,c.ty,6,56,8,'#ff6a1a','#ffd83a',280,90); });
-registerSkillFx(6, (c) => { fxRing(c.ax,c.ay,20,98,'#ff4a1a',7,0.24,360); fxRing(c.ax,c.ay,14,72,'#ffd83a',5,0,320,85); fxRisingMotes(c.ax,c.ay+26,8,11,'#ff5a1a','#ffea55',440); });
-registerSkillFx(7, (c) => { fxStream(c.ax,c.ay,c.tx,c.ty,6,20,'#ff4a1a','#ffd83a',260,36); fxRing(c.tx,c.ty,18,86,'#ff6a1a',8,0.35,300,190); fxBurst(c.tx,c.ty,8,82,11,'#ff3a1a','#ffe050',300,190); });
-registerSkillFx(8, (c) => { const cols=['#ff5a1a','#ffea55','#ff60a8']; for (let i=0;i<3;i++){ const oy=(i-1)*38, r=i===1?18:14; spawnFx(320,(p)=>{ const k=easeOut(p), x=lerp(c.ax,c.tx+(i-1)*18,k), y=lerp(c.ay+oy,c.ty+(i-1)*10,k)+Math.sin(p*Math.PI)*(i-1)*22; g.save(); g.globalAlpha=1-Math.max(0,(p-0.7)/0.3); g.fillStyle=cols[i]; g.strokeStyle='#fff'; g.lineWidth=3; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); g.stroke(); g.restore(); },i*65); } fxBurst(c.tx,c.ty,7,68,9,'#ff7a2a','#ffe055',280,220); });
-registerSkillFx(9, (c) => { triggerFlash('#ff5a1a',0.55,240); triggerShake(11,380); fxRing(c.tx,c.ty,16,155,'#ff3a1a',11,0.38,420); fxRing(c.tx,c.ty,14,112,'#ffa020',9,0.42,360,60); fxRing(c.tx,c.ty,10,68,'#fff080',7,0.52,300,120); fxBurst(c.tx,c.ty,10,120,14,'#ff4a1a','#ffee66',400,40); });
-
-// ===== HỆ NƯỚC (10..14) =====
-registerSkillFx(10, (c) => { fxStream(c.ax,c.ay,c.tx,c.ty,7,13,'#3aa0ff','#9ce0ff',240,28); fxBurst(c.tx,c.ty,6,58,8,'#3aa0ff','#fff',260,180); });
-registerSkillFx(11, (c) => { const pts=[[-52,-24],[52,-24],[-40,30],[40,30],[0,-48],[0,40]]; pts.forEach(([ox,oy],i)=>fxRing(c.ax+ox,c.ay+oy,8,28+i%2*10,'#7ad8ff',4,0.42,360,i*40)); });
-registerSkillFx(12, (c) => { const d=c.enemy?-1:1; fxArc(c.tx,c.ty,68,78,3.3,6.1,d*0.6,-d*0.9,'#2a88ff',12,300); fxArc(c.tx,c.ty,54,64,3.5,5.9,d*0.5,-d*1.0,'#b8f0ff',6,300,45); fxBurst(c.tx,c.ty,7,68,8,'#4ab0ff','#fff',280,90); });
-registerSkillFx(13, (c) => { spawnFx(440,(p)=>{ const hh=Math.sin(Math.min(1,p*1.4)*Math.PI/2)*360; const opa=p<0.65?0.78:0.78*(1-(p-0.65)/0.35); g.save(); g.globalAlpha=Math.max(0,opa); g.fillStyle='#2486ff'; g.strokeStyle='#a8ecff'; g.lineWidth=4; g.fillRect(c.tx-52,480-hh,104,hh); g.strokeRect(c.tx-52,480-hh,104,hh); g.restore(); }); fxRisingMotes(c.tx,c.ty+46,8,10,'#7ad8ff','#fff',400); });
-registerSkillFx(14, (c) => { triggerFlash('#1a78ff',0.45,240); triggerShake(9,360); for(let i=0;i<3;i++){ const ww=190-i*26, hh=340-i*42, sx=c.enemy?640:-ww, ex=c.enemy?-ww:640, col=['#1a68d8','#3aa8ff','#c8f4ff'][i]; spawnFx(460,(p)=>{ const x=lerp(sx,ex,easeOut(p)); g.save(); g.globalAlpha=0.72-i*0.1; g.fillStyle=col; g.beginPath(); g.roundRect(x,480-hh,ww,hh,36); g.fill(); g.restore(); },i*50); } fxBurst(c.tx,c.ty,10,98,11,'#60c8ff','#fff',360,150); });
-
-// ===== HỆ MỘC (15..19) =====
-registerSkillFx(15, (c) => { fxZigzag(c.ax,c.ay+18,c.tx+18,c.ty-24,5,18,'#38a84a',8,280); fxZigzag(c.ax,c.ay-10,c.tx-18,c.ty+28,5,18,'#6ee77a',6,280,75); fxBurst(c.tx,c.ty,6,50,7,'#4cc45a','#a8ff88',260,100); });
-registerSkillFx(16, (c) => { for(let i=0;i<8;i++){ const oy=(i%3-1)*30, r=7+i%2*4, col=i%2?'#c090ff':'#ffe866'; spawnFx(440,(p)=>{ const k=easeOut(p), x=lerp(c.ax,c.tx-40+i*14,k), y=lerp(c.ay+oy,c.ty+28-(i%3)*18,k)+Math.sin(p*8+i)*10; g.save(); g.globalAlpha=1-Math.max(0,(p-0.6)/0.4); g.fillStyle=col; g.beginPath(); g.arc(x,y,r,0,7); g.fill(); g.restore(); },i*45); } });
-registerSkillFx(17, (c) => { for(let i=0;i<4;i++){ const oy=(i-1)*28-14, col=i%2?'#6ee7a0':'#2ec45a'; spawnFx(240,(p)=>{ const k=easeOut(p), x=lerp(c.ax,c.tx+(i%2)*20,k), y=lerp(c.ay+oy,c.ty+oy*0.45,k); g.save(); g.globalAlpha=1-Math.max(0,(p-0.7)/0.3); g.fillStyle=col; g.translate(x,y); g.rotate(c.enemy?-0.25:0.25); g.beginPath(); g.ellipse(0,0,18,7,0,0,7); g.fill(); g.restore(); },i*42); } fxSlash(c.tx-38,c.ty-28,c.tx+38,c.ty+28,'#88ffb0',5,220,150); });
-registerSkillFx(18, (c) => { fxStream(c.tx,c.ty,c.ax,c.ay,7,13,'#6ee7a0','#d8ff78',320,42); fxRing(c.ax,c.ay,18,76,'#6ee7a0',6,0.2,340,230); });
-registerSkillFx(19, (c) => { spawnFx(520,(p)=>{ const k=easeOut(Math.min(1,p*2.1)), y=lerp(-180,c.ty-60,k), opa=p<0.55?1:1-(p-0.55)/0.45; g.save(); g.globalAlpha=Math.max(0,opa); g.fillStyle='#7a4e28'; g.fillRect(c.tx-24,y,48,136); g.fillStyle='#2ea84a'; g.strokeStyle='#7ee78a'; g.lineWidth=5; g.beginPath(); g.ellipse(c.tx,y-10,72,46,0,0,7); g.fill(); g.stroke(); g.restore(); }); fxRing(c.tx,c.ty+28,20,118,'#6ee77a',7,0,340,220); fxBurst(c.tx,c.ty+18,9,90,11,'#4cc45a','#9b6e3a',320,220); triggerShake(10,360); });
-
-// ===== HỆ ĐIỆN (20..24) =====
-registerSkillFx(20, (c) => { fxRing(c.tx,c.ty,18,74,'#ffd83a',6,0,260); fxZigzag(c.tx-46,c.ty-42,c.tx+46,c.ty+42,4,14,'#fff070',5,220,20); fxZigzag(c.tx+46,c.ty-38,c.tx-46,c.ty+38,4,14,'#fff',4,220,60); });
-registerSkillFx(21, (c) => { fxRing(c.ax,c.ay,90,22,'#ffd83a',7,0,320); fxZigzag(c.ax-56,c.ay,c.ax+56,c.ay,4,20,'#ffee55',4,260,60); fxZigzag(c.ax,c.ay-56,c.ax,c.ay+56,4,20,'#fff',4,260,90); });
-registerSkillFx(22, (c) => { triggerFlash('#fff29a',0.38,140); fxZigzag(c.ax,c.ay,c.tx,c.ty,6,24,'#ffd83a',9,260); fxZigzag(c.ax,c.ay,c.tx,c.ty,6,14,'#fff',4,220,20); fxBurst(c.tx,c.ty,7,68,9,'#ffea44','#fff',260,60); });
-registerSkillFx(23, (c) => { for(let i=0;i<6;i++){ fxSlash(c.tx-66+i*26,10,c.tx-46+i*18,c.ty+18,i%2?'#fff':'#ffd83a',5,200,i*48); } fxRing(c.tx,c.ty,18,78,'#ffea55',6,0,300,150); });
-registerSkillFx(24, (c) => { triggerFlash('#fff5aa',0.6,220); triggerShake(11,380); spawnFx(380,(p)=>{ g.save(); g.globalAlpha=(1-p)*0.82; g.fillStyle='#fff49a'; g.fillRect(c.tx-28,0,56,c.ty+56); g.restore(); }); fxZigzag(c.tx,0,c.tx,c.ty+42,7,28,'#ffd83a',10,320); fxZigzag(c.tx,0,c.tx,c.ty+42,7,15,'#fff',5,280,20); fxRing(c.tx,c.ty+24,20,126,'#ffd83a',7,0,360,40); fxBurst(c.tx,c.ty,10,108,11,'#ffea3a','#fff',340,40); });
-
-// ===== HỆ ĐẤT (25..29) =====
-registerSkillFx(25, (c) => { for(let i=0;i<2;i++){ const oy=i*24-12; spawnFx(280,(p)=>{ const k=easeOut(p), x=lerp(c.ax,c.tx+i*14,k), y=lerp(c.ay+oy,c.ty,k)-Math.sin(p*Math.PI)*36; g.save(); g.globalAlpha=1-Math.max(0,(p-0.75)/0.25); g.fillStyle=i?'#9b7444':'#7c603e'; g.strokeStyle='#d0b080'; g.lineWidth=3; g.beginPath(); g.roundRect(x-16,y-14,32,28,8); g.fill(); g.stroke(); g.restore(); },i*70); } fxBurst(c.tx,c.ty,7,68,10,'#b98a4e','#7c603e',300,210); });
-registerSkillFx(26, (c) => { fxArc(c.ax,c.ay,64,64,0,2.4,0,Math.PI*1.8,'#c8a060',10,400); fxArc(c.ax,c.ay,64,64,Math.PI,Math.PI+2.4,0,Math.PI*1.8,'#8a643a',10,400); });
-registerSkillFx(27, (c) => { fxRing(c.tx,c.ty+46,20,108,'#b98a4e',9,0,340); fxRisingMotes(c.tx,c.ty+44,7,12,'#8a643a','#d4b078',380); triggerShake(9,300); });
-registerSkillFx(28, (c) => { fxSlash(c.ax-44,c.ay-36,c.ax+44,c.ay+36,'#d8e0e8',5,240); fxSlash(c.ax+44,c.ay-28,c.ax-44,c.ay+36,'#ffd86a',5,240,70); fxRing(c.ax,c.ay,24,78,'#b9c8d8',4,0,300,60); });
-registerSkillFx(29, (c) => { triggerFlash('#b98a4e',0.42,180); triggerShake(12,420); const gy=c.ty+52; fxZigzag(20,gy,620,gy,9,18,'#5c3e1c',9,400); fxZigzag(40,gy-6,600,gy-6,9,12,'#e8c888',4,360,20); fxRing(c.tx,c.ty+32,24,140,'#c89a58',9,0,380,40); fxBurst(c.tx,c.ty+24,10,112,13,'#8a643a','#d4b078',380,40); });
-
-// ===== HỆ GIÓ (30..34) =====
-registerSkillFx(30, (c) => { const d=c.enemy?-1:1; for(let i=0;i<3;i++){ const oy=(i-1)*24; fxSlash(c.tx-d*52,c.ty+oy-10,c.tx+d*46,c.ty+oy+10,i===1?'#fff':'#9be0d8',5,220,i*45); } });
-registerSkillFx(31, (c) => { const d=c.enemy?-1:1; for(let i=0;i<4;i++){ const y=c.ay-42+i*28; fxSlash(c.ax-d*78,y,c.ax+d*88,y-10,i%2?'#fff':'#9be0d8',5,280,i*48); } fxRing(c.ax,c.ay,24,80,'#9be0d8',4,0,320,50); });
-registerSkillFx(32, (c) => { const r=c.enemy?Math.PI:0; fxArc(c.tx,c.ty,24,96,2.1,4.5,r,r,'#9be0d8',9,300); fxArc(c.tx,c.ty,24,96,5.2,7.6,r,r,'#fff',6,300,55); });
-registerSkillFx(33, (c) => { fxSpeedLines(c.ax,c.ay,c.tx,c.ty,5,'#c8fff8',5,200); fxSlash(c.tx-42,c.ty-42,c.tx+42,c.ty+42,'#fff',7,200,80); fxRing(c.tx,c.ty,14,68,'#9be0d8',5,0,240,80); });
-registerSkillFx(34, (c) => { triggerFlash('#b8fff8',0.42,200); triggerShake(9,360); for(let i=0;i<3;i++){ const r=46+i*22; fxArc(c.tx,c.ty,r,r,0,4.2,i*1.9,i*1.9+7.2,i%2?'#fff':'#7ae8dc',8-i*2,420,i*35); } fxBurst(c.tx,c.ty,10,104,10,'#9be0d8','#fff',360,60); });
-
-function playSkillFx(attackerSide, skillId) {
-  const fn = SKILL_FX[skillId];
+function playSkillFx(attackerSide, skillId, isBasic) {
   const [ax, ay] = CTR[attackerSide], [tx, ty] = CTR[1 - attackerSide];
-  const ctx = { ax, ay, tx, ty, enemy: attackerSide === 1 };
-  if (fn) fn(ctx);
-  else { fxRing(tx, ty, 18, 74, '#fff', 6, 0, 280); fxBurst(tx, ty, 6, 62, 8, '#ffd86a', '#fff', 280); }
+  if (isBasic) {
+    fxSlash(tx - 40, ty - 38, tx + 40, ty + 38, '#fff5c8', 8, 280);
+    fxSlash(tx + 38, ty - 36, tx - 38, ty + 36, '#ffd86a', 6, 280, 40);
+    fxBurst(tx, ty, 7, 64, 8, '#fff', '#ffd86a', 340, 30);
+    fxRing(tx, ty, 12, 66, '#ffd86a', 5, 0.14, 300, 20);
+    return;
+  }
+  const sk = D.skills.get(skillId);
+  const type = sk ? sk.type : 'neutral';
+  const col = (sk && D.types.find(t => t.key === type)?.color) || '#ffd86a';
+  const big = sk && sk.power >= 80;
+  if (sk && sk.cat === 'status') {
+    fxRing(ax, ay, 96, 20, col, 7, 0.22, 460);
+    fxRing(ax, ay, 68, 16, '#fff', 4, 0, 420, 80);
+    fxMotes(ax, ay + 24, 8, 9, col, '#fff', 560);
+    return;
+  }
+  if (type === 'fire') {
+    fxStream(ax, ay, tx, ty, 6, big ? 22 : 16, '#ff4a1a', '#ffd83a', 320, 38);
+    fxRing(tx, ty, 18, big ? 132 : 94, '#ff4a1a', big ? 10 : 7, 0.28, 480, 140);
+    fxRing(tx, ty, 12, big ? 92 : 64, '#ffe055', 6, 0.22, 420, 190);
+    fxMotes(tx, ty + 28, big ? 10 : 7, 10, '#ff5a1a', '#fff080', 540);
+    if (big) { triggerFlash('#ff6a1a', 0.38, 220); triggerShake(11, 360); }
+  } else if (type === 'water') {
+    fxStream(ax, ay, tx, ty, 7, big ? 18 : 13, '#2a88ff', '#a8f0ff', 300, 32);
+    fxArc(tx, ty, 32, big ? 116 : 86, 3.2, 6.1, -0.4, 0.8, '#2a88ff', 10, 460, 120);
+    fxArc(tx, ty, 24, big ? 90 : 66, 3.4, 6.0, -0.2, 0.9, '#c8f4ff', 6, 420, 160);
+    fxBurst(tx, ty, 8, big ? 92 : 68, 9, '#5ac4ff', '#fff', 440, 140);
+    if (big) { triggerFlash('#3aa8ff', 0.3, 200); triggerShake(9, 320); }
+  } else if (type === 'wood') {
+    fxZigzag(ax, ay + 12, tx, ty, 5, 22, '#38b84a', 8, 340);
+    fxRing(tx, ty, 16, big ? 118 : 84, '#4cc45a', 8, 0.22, 460, 80);
+    fxBurst(tx, ty, 9, big ? 90 : 68, 9, '#6ee77a', '#d8ff78', 480, 100);
+    fxMotes(tx, ty + 22, 8, 9, '#4cc45a', '#b8ff98', 540);
+    if (big) { triggerFlash('#4cc45a', 0.28, 190); triggerShake(9, 300); }
+  } else if (type === 'electric') {
+    triggerFlash('#fff29a', big ? 0.45 : 0.26, 170);
+    fxZigzag(ax, ay, tx, ty, 7, 26, '#ffd83a', big ? 10 : 7, 360);
+    fxZigzag(ax, ay, tx, ty, 7, 15, '#fff', 4, 320, 20);
+    if (big) fxZigzag(tx, 0, tx, ty + 20, 7, 24, '#ffd83a', 12, 420, 40);
+    fxRing(tx, ty, 18, big ? 124 : 88, '#ffd83a', 7, 0.2, 440, 80);
+    fxBurst(tx, ty, 9, big ? 96 : 70, 9, '#ffea44', '#fff', 420, 80);
+    triggerShake(big ? 11 : 6, 300);
+  } else if (type === 'earth') {
+    const gy = ty + 52;
+    fxZigzag(40, gy, 600, gy, 8, 14, '#7c5428', 10, 480);
+    fxZigzag(60, gy - 4, 580, gy - 4, 8, 8, '#e8c888', 4, 420, 30);
+    fxRing(tx, ty + 24, 18, big ? 130 : 94, '#b98a4e', 9, 0.2, 480, 60);
+    fxBurst(tx, ty + 14, 10, big ? 96 : 70, 11, '#8a643a', '#d4b078', 480, 60);
+    triggerShake(big ? 13 : 8, 400);
+  } else if (type === 'wind') {
+    for (let i = 0; i < 3; i++) fxArc(tx, ty, 38 + i * 24, 56 + i * 26, 0, 4.3, i * 1.8, i * 1.8 + 6.5, i % 2 ? '#fff' : '#8ef0e4', 8 - i, 480, i * 45);
+    fxSlash(ax, ay - 20, tx, ty - 10, '#c8fff8', 6, 280);
+    fxSlash(ax, ay + 16, tx, ty + 12, '#fff', 5, 280, 50);
+    fxBurst(tx, ty, 8, big ? 94 : 68, 8, '#9be0d8', '#fff', 440, 80);
+    if (big) { triggerFlash('#b8fff8', 0.28, 180); triggerShake(8, 300); }
+  } else {
+    fxRing(tx, ty, 18, big ? 110 : 80, col, 8, 0.2, 440);
+    fxBurst(tx, ty, 8, 76, 9, col, '#fff', 420);
+  }
 }
 
 async function play(v, e, show) {
@@ -351,86 +437,37 @@ async function play(v, e, show) {
     case 'turn': v.turn = e.n; if (show) { updTitle(); log(`— Lượt ${e.n} —`, 'sys'); } break;
     case 'use': {
       S[e.side].pose = 'attack';
-      S[e.side].dx = (e.side ? -1 : 1) * 28;
-      S[e.side].dy = (e.side ? 1 : -1) * 8;
-      if (show) {
-        log(`${nm(v, e.side)} dùng ${sname(e.skill)}!`);
-        playSkillFx(e.side, e.skill);
-      }
-      await w(540);
-      S[e.side].dx = 0; S[e.side].dy = 0;
-      if (!fast) S[e.side].pose = 'idle0';
+      S[e.side].dx = (e.side ? -1 : 1) * 28; S[e.side].dy = (e.side ? 1 : -1) * 8;
+      if (show) { log(`${nm(v, e.side)} dùng ${sname(e.skill, e.basic)}!`); playSkillFx(e.side, e.skill, e.basic); }
+      await w(500); S[e.side].dx = 0; S[e.side].dy = 0; if (!fast) S[e.side].pose = 'idle0';
       break;
     }
-    case 'skip': S[e.side].pose = e.why === 'sleep' ? 'sleep' : 'sad'; if (show) log(`${nm(v, e.side)} ${e.why === 'sleep' ? 'đang ngủ gục…' : 'bị tê liệt, không cử động được!'}`, 'bad'); await w(500); S[e.side].pose = 'idle0'; break;
+    case 'sp': S[e.side].sp = e.sp; break;
+    case 'skip': S[e.side].pose = e.why === 'sleep' ? 'sleep' : 'sad'; if (show) log(`${nm(v, e.side)} ${e.why === 'sleep' ? 'đang ngủ gục…' : 'bị tê liệt!'}`, 'bad'); await w(450); S[e.side].pose = 'idle0'; break;
     case 'wake': if (show) log(`${nm(v, e.side)} tỉnh dậy!`, 'sup'); break;
-    case 'miss': if (show) log('…trượt!', 'sys'); addFloat(1 - e.side, 'TRƯỢT', '#bbb'); await w(350); break;
+    case 'miss': if (show) log('…trượt!', 'sys'); addFloat(1 - e.side, 'TRƯỢT', '#bbb'); await w(300); break;
     case 'hit': {
       const t = S[e.side]; t.hp = e.hp; t.pose = 'hurt'; t.flash = 1;
       addFloat(e.side, '-' + e.dmg + (e.crit ? '!' : ''), e.crit ? '#ffd86a' : '#fff');
       if (show) {
-        const [cx, cy] = CTR[e.side];
-        const col = e.crit ? '#ffd83a' : (e.eff > 1 ? '#6ee7a0' : '#fff');
-        fxRing(cx, cy, 14, e.crit ? 92 : 62, col, e.crit ? 8 : 5, e.crit ? 0.25 : 0, 260);
-        fxBurst(cx, cy, e.crit ? 9 : 6, e.crit ? 86 : 54, e.crit ? 10 : 7, col, '#ff7a3a', 280);
-        if (e.crit) { triggerFlash('#ffea88', 0.42, 160); triggerShake(9, 280); }
-        else if (e.eff > 1) { triggerShake(5, 200); }
-        log(`${nm(v, e.side)} mất ${e.dmg} HP${e.eff > 1 ? ' – Hiệu quả cao!' : e.eff < 1 ? ' – Không hiệu quả lắm…' : ''}${e.crit ? ' – Chí mạng!' : ''}`, 'hit');
+        if (e.crit) { triggerFlash('#ffea88', 0.35, 140); triggerShake(8, 260); }
+        log(`${nm(v, e.side)} mất ${e.dmg} HP${e.eff > 1 ? ' – Khắc hệ!' : e.eff < 1 ? ' – Giảm dmg' : ''}${e.crit ? ' – Chí mạng!' : ''}`, 'hit');
       }
-      await w(480); if (t.hp > 0) t.pose = 'idle0'; break;
+      await w(440); if (t.hp > 0) t.pose = 'idle0'; break;
     }
-    case 'status': {
-      S[e.side].status = e.status;
-      addFloat(e.side, { burn: 'BỎNG', paralysis: 'TÊ', sleep: 'NGỦ' }[e.status] || e.status, '#ff9a5a');
-      if (show) {
-        const [cx, cy] = CTR[e.side];
-        if (e.status === 'burn') fxRisingMotes(cx, cy + 20, 6, 10, '#ff5a1a', '#ffd83a', 400);
-        else if (e.status === 'paralysis') { fxZigzag(cx-46,cy-48,cx+40,cy+36,4,15,'#ffea55',5,260); fxZigzag(cx+40,cy-38,cx-38,cy+42,4,13,'#fff',4,260,60); }
-        else if (e.status === 'sleep') { for (let i=0;i<3;i++) fxRing(cx+18+i*14,cy-18-i*18,10+i*4,18+i*6,'#a8c8ff',3,0.3,420,i*80); }
-        log(`${nm(v, e.side)} bị ${{ burn: 'bỏng', paralysis: 'tê liệt', sleep: 'ngủ gục' }[e.status]}!`, 'bad');
-      }
-      await w(420); break;
-    }
-    case 'stat': {
-      const up = e.n > 0;
-      addFloat(e.side, `${{ atk: 'Công', def: 'Thủ', mag: 'Phép', res: 'Kháng', spd: 'Tốc' }[e.stat]}${up ? '▲' : '▼'}`, up ? '#6ee7a0' : '#ff7a8a');
-      if (show) {
-        const [cx, cy] = CTR[e.side];
-        if (up) { fxRing(cx, cy + 16, 76, 28, '#6ee7ff', 5, 0, 320); fxRisingMotes(cx, cy + 26, 6, 8, '#6ee7ff', '#fff', 380); }
-        else { fxRing(cx, cy - 12, 24, 80, '#ff9a3a', 5, 0, 320); }
-        log(`${nm(v, e.side)}: ${e.stat} ${up ? 'tăng' : 'giảm'}`, up ? 'sup' : 'bad');
-      }
-      await w(380); break;
-    }
-    case 'heal': {
-      S[e.side].hp = e.hp; addFloat(e.side, '+' + e.amt, '#6ee7a0');
-      if (show) {
-        const [cx, cy] = CTR[e.side];
-        fxRing(cx, cy, 24, 92, '#6ee7a0', 6, 0.2, 380); fxRisingMotes(cx, cy + 22, 6, 9, '#6ee7a0', '#fff', 420);
-        log(`${nm(v, e.side)} hồi ${e.amt} HP`, 'sup');
-      }
-      await w(380); break;
-    }
-    case 'recoil': case 'dot': {
-      S[e.side].hp = e.hp; addFloat(e.side, '-' + e.amt, '#ff9a5a');
-      if (show) {
-        const [cx, cy] = CTR[e.side];
-        if (e.e === 'dot') fxRisingMotes(cx, cy + 20, 6, 10, '#ff5a1a', '#ffd83a', 380);
-        else fxBurst(cx, cy, 6, 48, 8, '#ff8a3a', '#fff', 260);
-        log(`${nm(v, e.side)} chịu ${e.amt} sát thương ${e.e === 'dot' ? 'bỏng' : 'dội lại'}`, 'bad');
-      }
-      await w(380); break;
-    }
-    case 'sp': break; // thanh Nộ cập nhật trên board/engine
+    case 'status': S[e.side].status = e.status; addFloat(e.side, { burn: 'BỎNG', paralysis: 'TÊ', sleep: 'NGỦ' }[e.status] || e.status, '#ff9a5a'); if (show) log(`${nm(v, e.side)} bị ${{ burn: 'bỏng', paralysis: 'tê liệt', sleep: 'ngủ' }[e.status]}!`, 'bad'); await w(360); break;
+    case 'stat': { const up = e.n > 0; addFloat(e.side, `${{ atk: 'Công', def: 'Thủ', mag: 'Phép', res: 'Kháng', spd: 'Tốc' }[e.stat]}${up ? '▲' : '▼'}`, up ? '#6ee7a0' : '#ff7a8a'); if (show) log(`${nm(v, e.side)}: ${e.stat} ${up ? 'tăng' : 'giảm'}`, up ? 'sup' : 'bad'); await w(320); break; }
+    case 'heal': S[e.side].hp = e.hp; addFloat(e.side, '+' + e.amt, '#6ee7a0'); if (show) log(`${nm(v, e.side)} hồi ${e.amt} HP`, 'sup'); await w(340); break;
+    case 'recoil': case 'dot': S[e.side].hp = e.hp; addFloat(e.side, '-' + e.amt, '#ff9a5a'); if (show) log(`${nm(v, e.side)} chịu ${e.amt} dmg ${e.e === 'dot' ? 'bỏng' : 'dội lại'}`, 'bad'); await w(340); break;
     case 'nofx': if (show) log('Không có tác dụng.', 'sys'); break;
-    case 'faint': S[e.side].hp = 0; S[e.side].pose = 'hurt'; if (show) log(`${nm(v, e.side)} gục ngã!`, 'bad'); await w(300); for (let i = 0; i < 10; i++) { S[e.side].fade = 1 - i / 10; await w(60); } S[e.side].fade = 0; break;
+    case 'faint': S[e.side].hp = 0; S[e.side].pose = 'hurt'; if (show) log(`${nm(v, e.side)} gục ngã!`, 'bad'); await w(280); for (let i = 0; i < 10; i++) { S[e.side].fade = 1 - i / 10; await w(50); } S[e.side].fade = 0; break;
     case 'end': break;
     case 'finish': {
       v.over = true; const wn = e.winner; S[wn].pose = 'win';
       if (show) {
         updTitle(); $('bannerTxt').textContent = `${v.labels[wn]} thắng!`; $('banner').style.display = 'flex';
         log(`🏆 ${v.labels[wn]} thắng sau ${e.turns} lượt.`, 'sup');
-        e.rewards && e.rewards.forEach((r, i) => v.labels[i] && log(`   ${v.labels[i]}: +${r.xp} XP, +${r.coins} Tinh Quang`, 'sys'));
+        e.rewards && e.rewards.forEach((r, i) => v.labels[i] && log(`   ${v.labels[i]}: +${r.xp} XP, +${r.coins} TQ`, 'sys'));
       }
       break;
     }
@@ -448,76 +485,55 @@ function sprite(species, pose, x, y, flip, alpha = 1, flash = 0, scale = SC) {
   g.restore();
 }
 function hpbar(x, y, w, s) {
-  const f = Math.max(0, s.hp / Math.max(1, s.max)); g.fillStyle = '#000'; g.fillRect(x - 2, y - 2, w + 4, 12); g.fillStyle = '#3a2a70'; g.fillRect(x, y, w, 8);
-  g.fillStyle = f > .5 ? '#6ee7a0' : f > .2 ? '#ffd86a' : '#ff5a6a'; g.fillRect(x, y, Math.round(w * f), 8); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x, y, Math.round(w * f), 2);
+  const f = Math.max(0, s.hp / Math.max(1, s.max));
+  g.fillStyle = '#000'; g.fillRect(x - 2, y - 2, w + 4, 12); g.fillStyle = '#3a2a70'; g.fillRect(x, y, w, 8);
+  g.fillStyle = f > .5 ? '#6ee7a0' : f > .2 ? '#ffd86a' : '#ff5a6a'; g.fillRect(x, y, Math.round(w * f), 8);
+  // SP (Nộ) bar
+  const sp = Math.max(0, Math.min(100, s.sp ?? 0)) / 100;
+  g.fillStyle = '#000'; g.fillRect(x - 2, y + 11, w + 4, 8); g.fillStyle = '#1f1938'; g.fillRect(x, y + 12, w, 6);
+  g.fillStyle = sp >= .7 ? '#6ee7ff' : sp >= .45 ? '#ffd83a' : '#5b9dff'; g.fillRect(x, y + 12, Math.round(w * sp), 6);
 }
 function loop(t) {
-  const dt = lastT ? Math.min(64, t - lastT) : 16;
-  lastT = t;
-
+  const dt = lastT ? Math.min(64, t - lastT) : 16; lastT = t;
   let sxOff = 0;
-  if (shakeFx.t < shakeFx.dur) {
-    shakeFx.t += dt;
-    const k = 1 - shakeFx.t / shakeFx.dur;
-    sxOff = Math.sin(shakeFx.t * 0.08) * shakeFx.amp * k;
-  }
-
-  g.save();
-  g.clearRect(0, 0, 640, 480);
-  g.translate(sxOff, 0);
-  if (bgImg) g.drawImage(bgImg, 0, 0, 640, 480);
-  else { g.fillStyle = '#160f2e'; g.fillRect(0, 0, 640, 480); }
-
+  if (shakeFx.t < shakeFx.dur) { shakeFx.t += dt; sxOff = Math.sin(shakeFx.t * 0.08) * shakeFx.amp * (1 - shakeFx.t / shakeFx.dur); }
+  g.save(); g.clearRect(0, 0, 640, 480); g.translate(sxOff, 0);
+  if (bgImg) g.drawImage(bgImg, 0, 0, 640, 480); else { g.fillStyle = '#160f2e'; g.fillRect(0, 0, 640, 480); }
   const v = foc(), idle = (Math.floor(t / 450) % 2) ? 'idle1' : 'idle0';
   if (!v) {
-    g.fillStyle = 'rgba(10,6,28,.6)'; g.fillRect(0, 0, 640, 480);
-    g.fillStyle = '#ffd86a'; g.font = 'bold 20px Lucida Console, monospace'; g.textAlign = 'center'; g.fillText('Chờ các board vào sàn…', 320, 220);
-    g.fillStyle = '#9a8fc8'; g.font = '14px Lucida Console, monospace'; g.fillText('hoặc bấm “Trận demo” để xem thử', 320, 250);
-    const ids = [3, 6, 9, 12, 15, 18]; ids.forEach((id, i) => sprite(id, i % 2 ? idle : 'idle0', 70 + i * 100, 400 + (i % 2) * 4, false, .9, 0, 1));
+    g.fillStyle = 'rgba(10,6,28,.62)'; g.fillRect(0, 0, 640, 480);
+    g.fillStyle = '#ffd86a'; g.font = 'bold 20px Lucida Console, monospace'; g.textAlign = 'center'; g.fillText('Chờ các board vào sàn…', 320, 210);
+    g.fillStyle = '#9a8fc8'; g.font = '14px Lucida Console, monospace'; g.fillText('hoặc chọn Bot A / Bot B & bấm “Bắt đầu trận Demo”', 320, 240);
+    const ids = [62, 66, 70, 74, 78, 82]; // 6 thần thú Cực Hiếm Thần Hóa!
+    ids.forEach((id, i) => sprite(id, i % 2 ? idle : 'idle0', 70 + i * 100, 400 + (i % 2) * 4, false, .95, 0, 1.15));
   } else {
-    const pos = [[170, 390, false], [470, 340, true]];
+    const pos = [[POS[0][0], POS[0][1], false], [POS[1][0], POS[1][1], true]];
     v.sides.forEach((s, i) => {
       const [x, y, flip] = pos[i]; const pose = s.pose === 'idle0' ? idle : s.pose;
       g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(x, y + 2, 52, 10, 0, 0, 7); g.fill();
       s.flash = Math.max(0, s.flash - .05);
       sprite(s.species, pose, x + (s.dx || 0), y + (s.dy || 0), flip, s.fade, s.flash);
     });
-
-    // Vẽ lớp hiệu ứng skill (nằm trên sprite, dưới thẻ HUD và số sát thương!)
-    for (let i = fxList.length - 1; i >= 0; i--) {
-      const fx = fxList[i];
-      fx.t += dt;
-      if (fx.t < 0) continue;
-      if (fx.t >= fx.dur) { fxList.splice(i, 1); continue; }
-      fx.draw(clamp(fx.t / fx.dur, 0, 1));
-    }
-
-    if (flashFx.t < flashFx.dur) {
-      flashFx.t += dt;
-      const a = flashFx.opa * (1 - flashFx.t / flashFx.dur);
-      if (a > 0) { g.fillStyle = flashFx.col; g.globalAlpha = a; g.fillRect(-16, 0, 672, 480); g.globalAlpha = 1; }
-    }
-
-    // Thẻ HUD máu
+    for (let i = fxList.length - 1; i >= 0; i--) { const fx = fxList[i]; fx.t += dt; if (fx.t < 0) continue; if (fx.t >= fx.dur) { fxList.splice(i, 1); continue; } fx.draw(clamp(fx.t / fx.dur, 0, 1)); }
+    if (flashFx.t < flashFx.dur) { flashFx.t += dt; g.fillStyle = flashFx.col; g.globalAlpha = flashFx.opa * (1 - flashFx.t / flashFx.dur); g.fillRect(-16, 0, 672, 480); g.globalAlpha = 1; }
+    // Thẻ HUD: đối thủ sát góc trên-trái, mình sát góc dưới-phải (không che ngang người thú!)
     v.sides.forEach((s, i) => {
-      const bx = i ? 340 : 20, by = i ? 24 : 304;
-      g.fillStyle = 'rgba(10,6,28,.82)'; g.fillRect(bx - 8, by - 24, 288, 52); g.strokeStyle = '#4a3a8c'; g.lineWidth = 3; g.strokeRect(bx - 8, by - 24, 288, 52);
-      g.fillStyle = '#efe9ff'; g.font = 'bold 15px Lucida Console, monospace'; g.textAlign = 'left'; g.fillText(`${s.name}`, bx, by - 6);
+      const bx = i ? 20 : 340, by = i ? 34 : 434;
+      g.fillStyle = 'rgba(10,6,28,.88)'; g.fillRect(bx - 8, by - 24, 288, 60); g.strokeStyle = i ? '#ff6a6a' : '#6ee7a0'; g.lineWidth = 3; g.strokeRect(bx - 8, by - 24, 288, 60);
+      g.fillStyle = '#efe9ff'; g.font = 'bold 14px Lucida Console, monospace'; g.textAlign = 'left'; g.fillText(`${s.name}`, bx, by - 6);
       g.fillStyle = '#ffd86a'; g.textAlign = 'right'; g.fillText(`Lv${s.lvl}`, bx + 272, by - 6); g.textAlign = 'left';
-      hpbar(bx, by + 4, 200, s); g.fillStyle = '#c9bff0'; g.font = '12px Lucida Console, monospace'; g.fillText(`${Math.max(0, s.hp)}/${s.max}`, bx + 208, by + 12);
-      if (s.status) { g.fillStyle = '#ff9a5a'; g.fillText({ burn: 'BỎNG', paralysis: 'TÊ', sleep: 'NGỦ' }[s.status] || '', bx + 210, by - 6); }
-      const sp = D.species.get(s.species);
-      const type = sp && D.types[sp.type];
-      if (type) { g.fillStyle = type.color; g.fillRect(bx, by + 18, 10, 6); g.fillStyle = '#9a8fc8'; g.fillText(type.name, bx + 14, by + 24); }
+      hpbar(bx, by + 3, 200, s);
+      g.fillStyle = '#c9bff0'; g.font = '11.5px Lucida Console, monospace'; g.fillText(`${Math.max(0, s.hp)}/${s.max}`, bx + 206, by + 11);
+      g.fillStyle = '#6ee7ff'; g.fillText(`SP ${s.sp ?? 0}`, bx + 206, by + 23);
+      const sp = D.species.get(s.species); const type = sp && D.types[sp.type];
+      if (type) { g.fillStyle = type.color; g.fillRect(bx, by + 26, 10, 6); g.fillStyle = '#9a8fc8'; g.fillText(type.name + (s.status ? ` · ${{ burn: 'BỎNG', paralysis: 'TÊ', sleep: 'NGỦ' }[s.status]}` : ''), bx + 14, by + 32); }
     });
-
     for (let i = floats.length - 1; i >= 0; i--) {
       const f = floats[i]; f.t += 1; const x = (f.side ? 470 : 170), y = (f.side ? 250 : 300) - f.t * .8; if (f.t > 60) { floats.splice(i, 1); continue; }
       g.globalAlpha = Math.min(1, (60 - f.t) / 20); g.font = 'bold 26px Lucida Console, monospace'; g.textAlign = 'center'; g.lineWidth = 5; g.strokeStyle = '#000'; g.strokeText(f.txt, x, y); g.fillStyle = f.col; g.fillText(f.txt, x, y); g.globalAlpha = 1;
     }
   }
-  g.restore();
-  requestAnimationFrame(loop);
+  g.restore(); requestAnimationFrame(loop);
 }
 
 // ---------- bảng bên ----------
@@ -541,15 +557,60 @@ function renderSide() {
   });
   $('btnPair').disabled = state.sel.length !== 2; $('btnTrain').disabled = state.sel.length !== 1;
   const bt = $('battles'); bt.innerHTML = state.battles.length ? '' : '<div class="empty">Không có trận nào</div>';
-  state.battles.forEach(b => { const r = document.createElement('div'); r.className = 'row' + (b.id === state.focus ? ' sel' : ''); r.style.cursor = 'pointer';
-    r.innerHTML = `<div class="nm"><b>#${b.id} ${modeName(b.mode)}</b><small>${b.sides.join(' ⚔ ')} · lượt ${b.turn}</small></div>`; r.onclick = () => { if (B.has(b.id)) { state.focus = b.id; $('log').innerHTML = ''; $('banner').style.display = 'none'; updTitle(); renderSide(); } }; bt.appendChild(r); });
+  state.battles.forEach(b => {
+    const r = document.createElement('div'); r.className = 'row' + (b.id === state.focus ? ' sel' : ''); r.style.cursor = 'pointer';
+    r.innerHTML = `<div class="nm"><b>#${b.id} ${modeName(b.mode)}</b><small>${b.sides.join(' ⚔ ')} · lượt ${b.turn}</small></div>`;
+    r.onclick = () => { if (B.has(b.id)) { state.focus = b.id; $('banner').style.display = 'none'; updTitle(); renderSide(); } };
+    bt.appendChild(r);
+  });
   const tp = $('top'); tp.innerHTML = state.top.length ? '' : '<div class="empty">Chưa có trận PvP</div>';
   state.top.forEach((p, i) => { const r = document.createElement('div'); r.className = 'rank'; r.innerHTML = `<i>${i + 1}</i><span>${p.name}</span><b>${p.elo}</b><small style="color:var(--mut)">${p.w}T/${p.l}B</small>`; tp.appendChild(r); });
 }
-$('btnDemo').onclick = () => send({ t: 'demo', lvl: +$('lvl').value });
-$('lvl').oninput = () => $('lvlv').textContent = $('lvl').value;
+
+// ---------- Bách khoa 84 loài ----------
+function renderDex() {
+  const grid = $('dexGrid'); grid.innerHTML = '';
+  const ft = $('dexType').value, fr = $('dexRar').value;
+  D.list.forEach(s => {
+    if (ft !== '' && String(s.type) !== ft) return;
+    if (fr && s.rarity !== fr) return;
+    const t = D.types[s.type] || { name: '?', color: '#999' };
+    const bst = Object.values(s.base).reduce((a, b) => a + b, 0);
+    const card = document.createElement('div'); card.className = 'spCard'; card.style.borderColor = t.color;
+    card.appendChild(thumb(s.id));
+    const inf = document.createElement('div'); inf.className = 'info';
+    inf.innerHTML = `<b class="r-${s.rarity}">#${s.id} ${s.name} (D${s.stage})</b>
+      <span class="tag" style="color:${t.color}">${t.name}</span><span class="tag r-${s.rarity}">${RAR_LBL[s.rarity] || s.rarity}</span>
+      <div style="color:#c9bff0;margin-top:3px">HP ${s.base.hp} · ATK ${s.base.atk} · DEF ${s.base.def} · MAG ${s.base.mag} · RES ${s.base.res} · SPD ${s.base.spd} (<b>BST ${bst}</b>)</div>
+      ${s.passive ? `<div style="color:var(--gold);margin-top:2px">Nội tại: ${s.passive}</div>` : ''}`;
+    card.appendChild(inf); grid.appendChild(card);
+  });
+}
+$('btnDex').onclick = () => { renderDex(); $('dexModal').classList.add('open'); };
+$('dexClose').onclick = () => $('dexModal').classList.remove('open');
+$('dexType').onchange = renderDex;
+$('dexRar').onchange = renderDex;
+
+// ---------- nút hành động ----------
+$('btnDemo').onclick = () => send({
+  t: 'demo',
+  speciesA: $('spA').value ? +$('spA').value : null,
+  lvlA: Math.max(1, Math.min(100, +$('lvlA').value || 36)),
+  speciesB: $('spB').value ? +$('spB').value : null,
+  lvlB: Math.max(1, Math.min(100, +$('lvlB').value || 36)),
+  diff: $('diff').value,
+});
 $('btnPair').onclick = () => { send({ t: 'pair', a: state.sel[0], b: state.sel[1] }); state.sel = []; };
-$('btnTrain').onclick = () => { send({ t: 'train', id: state.sel[0] }); state.sel = []; };
+$('btnTrain').onclick = () => {
+  send({
+    t: 'train',
+    id: state.sel[0],
+    botSpecies: $('trSp').value ? +$('trSp').value : null,
+    botLvl: +$('trLvl').value || null,
+    diff: $('trDiff').value,
+  });
+  state.sel = [];
+};
 boot();
 </script>
 </body>

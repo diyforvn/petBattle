@@ -137,10 +137,6 @@ node tools/validate.js
 node --test server/test/battle.test.js server/test/integration.test.js
 ```
 
-*Trạng thái kiểm tra gần nhất:*
-- `node tools/validate.js`: **1737 đạt, 0 lỗi**
-- `server/test/*.test.js`: **16/16 đạt, 0 lỗi**
-
 ---
 
 ## 📚 Tài liệu liên quan
