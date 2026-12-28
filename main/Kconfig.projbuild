@@ -1,4 +1,10 @@
 menu "Linh Thu"
+  config LT_ADMIN_PET_SELECT
+    bool "Admin"
+    default n
+    help
+      Hiện nút Admin trong menu Linh Thú để tạo thú trực tiếp, phục vụ thử nghiệm.
+
   menu "Mạng & Server mặc định (có thể đổi qua AP mode)"
     config LT_WIFI_SSID
       string "WiFi SSID"

@@ -412,6 +412,7 @@ bool release_pet(MultiPetSave& mp, int index) {
   if (mp.pets[index].phase == PH_NONE) return false;
   uint32_t seed = mp.pets[index].rng ? mp.pets[index].rng : (uint32_t)(index + 1);
   new_game(mp.pets[index], seed);
+  mp.admin_pet_mask &= (uint8_t)~(1u << index);
   if (mp.active_pet == index) {
     mp.active_pet = -1;
     for (int i = 0; i < kMaxPets; i++) {

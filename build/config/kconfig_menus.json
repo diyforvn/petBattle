@@ -6241,6 +6241,16 @@
     {
         "children": [
             {
+                "children": [],
+                "depends_on": null,
+                "help": "Hi\u1ec7n n\u00fat Admin trong menu Linh Th\u00fa \u0111\u1ec3 t\u1ea1o th\u00fa tr\u1ef1c ti\u1ebfp, ph\u1ee5c v\u1ee5 th\u1eed nghi\u1ec7m.",
+                "id": "LT_ADMIN_PET_SELECT",
+                "name": "LT_ADMIN_PET_SELECT",
+                "range": null,
+                "title": "Admin",
+                "type": "bool"
+            },
+            {
                 "children": [
                     {
                         "children": [],
@@ -6274,7 +6284,7 @@
                     }
                 ],
                 "depends_on": null,
-                "id": "linh-thu-m\u1ea1ng-server-m\u1eb7c-\u0111\u1ecbnh-c\u00f3-th\u1ec3-\u0111\u1ed5i-qua-ap-mode--F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-main-Kconfig.projbuild-2",
+                "id": "linh-thu-m\u1ea1ng-server-m\u1eb7c-\u0111\u1ecbnh-c\u00f3-th\u1ec3-\u0111\u1ed5i-qua-ap-mode--F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-main-Kconfig.projbuild-8",
                 "title": "M\u1ea1ng & Server m\u1eb7c \u0111\u1ecbnh (c\u00f3 th\u1ec3 \u0111\u1ed5i qua AP mode)",
                 "type": "menu"
             },
@@ -6355,7 +6365,7 @@
                         ],
                         "depends_on": null,
                         "help": "Ch\u1ecdn c\u1ea5u h\u00ecnh board c\u00f3 s\u1eb5n ho\u1eb7c ch\u1ecdn 'Custom' \u0111\u1ec3 t\u1ef1 khai b\u00e1o to\u00e0n b\u1ed9 ch\u00e2n GPIO,\ndriver LCD, \u0111\u1ed9 ph\u00e2n gi\u1ea3i, touch v\u00e0 I2S loa cho m\u1ecdi d\u00f2ng chip ESP32/S2/S3/C3/C6.",
-                        "id": "linh-thu-ph\u1ea7n-c\u1ee9ng-board-h\u1ed7-tr\u1ee3-\u0111a-chip-esp32-lcd--ch\u1ecdn-lo\u1ea1i-board-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-main-Kconfig.projbuild-15",
+                        "id": "linh-thu-ph\u1ea7n-c\u1ee9ng-board-h\u1ed7-tr\u1ee3-\u0111a-chip-esp32-lcd--ch\u1ecdn-lo\u1ea1i-board-F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-main-Kconfig.projbuild-21",
                         "name": "LT_BOARD_SELECT",
                         "title": "Ch\u1ecdn lo\u1ea1i Board",
                         "type": "choice"
@@ -6554,7 +6564,7 @@
                             }
                         ],
                         "depends_on": "LT_BOARD_CUSTOM",
-                        "id": "linh-thu-ph\u1ea7n-c\u1ee9ng-board-h\u1ed7-tr\u1ee3-\u0111a-chip-esp32-lcd--ch\u00e2n-gpio-lcd-custom--F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-main-Kconfig.projbuild-102",
+                        "id": "linh-thu-ph\u1ea7n-c\u1ee9ng-board-h\u1ed7-tr\u1ee3-\u0111a-chip-esp32-lcd--ch\u00e2n-gpio-lcd-custom--F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-main-Kconfig.projbuild-108",
                         "title": "Ch\u00e2n GPIO LCD (Custom)",
                         "type": "menu"
                     },
@@ -6612,7 +6622,7 @@
                             }
                         ],
                         "depends_on": "LT_BOARD_CUSTOM",
-                        "id": "linh-thu-ph\u1ea7n-c\u1ee9ng-board-h\u1ed7-tr\u1ee3-\u0111a-chip-esp32-lcd--\u00e2m-thanh-i2s-custom--F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-main-Kconfig.projbuild-127",
+                        "id": "linh-thu-ph\u1ea7n-c\u1ee9ng-board-h\u1ed7-tr\u1ee3-\u0111a-chip-esp32-lcd--\u00e2m-thanh-i2s-custom--F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-main-Kconfig.projbuild-133",
                         "title": "\u00c2m thanh I2S (Custom)",
                         "type": "menu"
                     },
@@ -6640,7 +6650,7 @@
                             }
                         ],
                         "depends_on": "LT_BOARD_CUSTOM",
-                        "id": "linh-thu-ph\u1ea7n-c\u1ee9ng-board-h\u1ed7-tr\u1ee3-\u0111a-chip-esp32-lcd--n\u00fat-b\u1ea5m-led-custom--F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-main-Kconfig.projbuild-146",
+                        "id": "linh-thu-ph\u1ea7n-c\u1ee9ng-board-h\u1ed7-tr\u1ee3-\u0111a-chip-esp32-lcd--n\u00fat-b\u1ea5m-led-custom--F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-main-Kconfig.projbuild-152",
                         "title": "N\u00fat b\u1ea5m & LED (Custom)",
                         "type": "menu"
                     },
@@ -6748,13 +6758,13 @@
                             }
                         ],
                         "depends_on": null,
-                        "id": "linh-thu-ph\u1ea7n-c\u1ee9ng-board-h\u1ed7-tr\u1ee3-\u0111a-chip-esp32-lcd--touch-xpt2046-\u0111\u1ec3-cs-1-n\u1ebfu-board-kh\u00f4ng-c\u00f3-c\u1ea3m-\u1ee9ng--F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-main-Kconfig.projbuild-156",
+                        "id": "linh-thu-ph\u1ea7n-c\u1ee9ng-board-h\u1ed7-tr\u1ee3-\u0111a-chip-esp32-lcd--touch-xpt2046-\u0111\u1ec3-cs-1-n\u1ebfu-board-kh\u00f4ng-c\u00f3-c\u1ea3m-\u1ee9ng--F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-main-Kconfig.projbuild-162",
                         "title": "Touch XPT2046 (\u0111\u1ec3 CS = -1 n\u1ebfu board kh\u00f4ng c\u00f3 c\u1ea3m \u1ee9ng)",
                         "type": "menu"
                     }
                 ],
                 "depends_on": null,
-                "id": "linh-thu-ph\u1ea7n-c\u1ee9ng-board-h\u1ed7-tr\u1ee3-\u0111a-chip-esp32-lcd--F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-main-Kconfig.projbuild-14",
+                "id": "linh-thu-ph\u1ea7n-c\u1ee9ng-board-h\u1ed7-tr\u1ee3-\u0111a-chip-esp32-lcd--F:-project-youtube-project-2027-gameEsp32-tamagotchi-linhthu-firmware-main-Kconfig.projbuild-20",
                 "title": "Ph\u1ea7n c\u1ee9ng & Board (h\u1ed7 tr\u1ee3 \u0111a chip ESP32 & LCD)",
                 "type": "menu"
             }

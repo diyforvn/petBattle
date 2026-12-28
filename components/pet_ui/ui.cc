@@ -1076,12 +1076,14 @@ static void select_pet_menu_locked() {
       audio::play(audio::Sfx::Tap);
       show_pokedex(-1, false, 0);
     }, nullptr, 0x2f4b78, 0x6ee7ff);
+#if CONFIG_LT_ADMIN_PET_SELECT
     button(o, g_W - 166, 4, 50, 24, "Admin", [](lv_event_t*) {
       audio::play(audio::Sfx::Tap);
       int slot = (MP && MP->active_pet >= 0 && MP->active_pet < kMaxPets) ? MP->active_pet : 0;
       for (int i = 0; i < kMaxPets; i++) if (MP && MP->pets[i].phase == PH_NONE) { slot = i; break; }
       show_pokedex(-1, true, slot);
     }, nullptr, 0x6b2f5a, 0xff8ae0);
+#endif
     button(o, g_W - 112, 4, 48, 24, "C.đặt", [](lv_event_t*) {
       audio::play(audio::Sfx::Tap);
       show_settings();

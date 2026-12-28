@@ -54,6 +54,7 @@ struct MultiPetSave {
   int8_t active_pet;            // Index của con đang hoạt động (-1 = chưa có)
   uint32_t coins;               // Tinh Quang chung
   uint8_t inv[kItemCount + 1];  // Kho vật phẩm chung
+  uint8_t admin_pet_mask;       // Bit i = slot i được tạo bằng chức năng Admin (dùng padding cũ)
 };
 constexpr uint16_t kSaveVer = 4;
 constexpr uint16_t kMultiSaveVer = 5;

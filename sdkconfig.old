@@ -935,7 +935,7 @@ CONFIG_LT_BOARD_DIYFOR_XZ_M=y
 # CONFIG_LT_BOARD_ST7789_320X170 is not set
 # default:
 # CONFIG_LT_BOARD_CUSTOM is not set
-CONFIG_LT_LCD_ST7789=y
+# CONFIG_LT_LCD_ST7789 is not set
 
 #
 # Touch XPT2046 (để CS = -1 nếu board không có cảm ứng)

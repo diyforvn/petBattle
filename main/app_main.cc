@@ -106,8 +106,15 @@ static void sync_pet_to_shared(const PetSave& p) {
 static void sync_ui_shared() {
   g_ui_save.coins = g_save.coins;
   memcpy(g_ui_save.inv, g_save.inv, sizeof g_save.inv);
+  g_ui_save.admin_pet_mask = g_save.admin_pet_mask;
   g_ui_save.active_pet = g_active_pet;
   for (int i = 0; i < kMaxPets; i++) g_ui_save.pets[i] = g_save.pets[i];
+}
+
+static bool active_pet_is_admin_created() {
+  Lock l;
+  return g_active_pet >= 0 && g_active_pet < kMaxPets &&
+         (g_save.admin_pet_mask & (1u << g_active_pet)) != 0;
 }
 
 static void save(bool force = false) {
@@ -220,6 +227,11 @@ static void trigger_p2p_seek() {
     p2p::stop_search();
     return;
   }
+  if (active_pet_is_admin_created()) {
+    ui::toast("Thú Admin không thể đấu PvP!");
+    audio::play(audio::Sfx::Error);
+    return;
+  }
   BattlePetData bp;
   const char* err = nullptr;
   if (!get_ready_battle_pet(bp, &err)) {
@@ -301,6 +313,11 @@ static const ui::Actions kActions = {
   /*battle*/ [](const char* mode) {
     if (!strcmp(mode, "p2p")) {
       trigger_p2p_seek();
+      return;
+    }
+    if (!strcmp(mode, "pvp") && active_pet_is_admin_created()) {
+      ui::toast("Thú Admin không thể đấu PvP!");
+      audio::play(audio::Sfx::Error);
       return;
     }
     if (!net::ws_up()) {
@@ -458,6 +475,7 @@ static const ui::Actions kActions = {
       Lock l;
       ok = admin_spawn_pet(g_save.pets[slot], species_id, lvl, time(nullptr));
       if (ok) {
+        g_save.admin_pet_mask |= (uint8_t)(1u << slot);
         g_save.active_pet = (int8_t)slot;
         g_active_pet = slot;
         sync_ui_shared();
@@ -484,6 +502,12 @@ static const ui::Actions kActions = {
     p2p::stop_search();
   },
   /*battle_rematch*/ []() {
+    if (active_pet_is_admin_created() &&
+        (g_battle_is_p2p || !strcmp(g_last_server_mode, "pvp"))) {
+      ui::toast("Thú Admin không thể đấu PvP!");
+      audio::play(audio::Sfx::Error);
+      return;
+    }
     if (g_battle_is_p2p) {
       BattlePetData bp;
       const char* err = nullptr;
