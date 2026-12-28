@@ -35,6 +35,7 @@ constexpr float kChart[7][7] = {
 };
 
 constexpr SkillDef kStruggle = {0, kNeutral, 0, 50, 100, 1, 0, 0, "Vùng Vẫy"};
+constexpr SkillDef kBasicAtk = {0, kNeutral, 0, 40, 100, 99, 0, 0, "Đánh Thường"};
 
 static double stage_mult(int s) { return s >= 0 ? (2.0 + s) / 2.0 : 2.0 / (2.0 - s); }
 static double type_mult(int atk, int def) {
@@ -198,13 +199,15 @@ void BattleEngine::init(const BattlePetData& a, const BattlePetData& b, uint32_t
   turn_ = 0;
   over_ = false;
   winner_ = -1;
-  act_[0] = act_[1] = -2;
+  act_[0] = act_[1] = kSlotPending;
   const BattlePetData* ps[2] = {&a, &b};
   for (int i = 0; i < 2; i++) {
     memset(&c_[i], 0, sizeof c_[i]);
     c_[i].pet = *ps[i];
     const SpeciesDef* sp = species_def(ps[i]->species);
     c_[i].type = sp ? sp->type : 0;
+    c_[i].max_sp = 100;
+    c_[i].sp = (uint8_t)init_sp_for_species(ps[i]->species);
     calc_battle_stats(*ps[i], c_[i].st);
     c_[i].max_hp = c_[i].hp = c_[i].st[0];
     for (int s = 0; s < ps[i]->nskills; s++) {
@@ -215,12 +218,84 @@ void BattleEngine::init(const BattlePetData& a, const BattlePetData& b, uint32_t
 }
 
 bool BattleEngine::submit(int side, int slot) {
-  if (side < 0 || side > 1 || over_ || act_[side] != -2) return false;
-  if (slot == -1) { act_[side] = -1; return true; }
+  if (side < 0 || side > 1 || over_ || act_[side] != kSlotPending) return false;
+  if (slot == kSlotStruggle || slot == kSlotBasic) { act_[side] = slot; return true; }
   if (slot < 0 || slot >= c_[side].pet.nskills) return false;
   if (c_[side].pp[slot] <= 0) return false;
+  const SkillDef* sk = skill_def(c_[side].pet.skills[slot].id);
+  if (c_[side].sp < skill_sp_cost(sk)) return false;
   act_[side] = slot;
   return true;
+}
+
+int BattleEngine::ai_state(int side) const {
+  const BattleCombatant& me = c_[side];
+  const BattleCombatant& foe = c_[1 - side];
+  int hp_low = (me.hp * 2 <= me.max_hp) ? 1 : 0;
+  int sp_hi  = (me.sp >= 45) ? 1 : 0;
+  double tm = type_mult(me.type, foe.type);
+  int matchup = (tm > 1.05) ? 2 : (tm < 0.95) ? 0 : 1;
+  return hp_low * 6 + sp_hi * 3 + matchup;  // 0..11
+}
+
+int BattleEngine::ai_action_for_slot(int slot, const BattlePetData& pet) {
+  if (slot == kSlotBasic || slot == kSlotStruggle) return 0;  // basic
+  if (slot < 0 || slot >= pet.nskills) return 0;
+  const SkillDef* sk = skill_def(pet.skills[slot].id);
+  if (!sk) return 0;
+  if (sk->cat != 2) return 1;  // dmg
+  for (int i = 0; i < kSkillEffectCount; i++) {
+    if (kSkillEffects[i].skill_id == sk->id && kSkillEffects[i].kind == EFF_HEAL) return 3;  // heal
+  }
+  return 2;  // status / buff / debuff
+}
+
+int BattleEngine::auto_pick(int side, const int8_t q_table[12][4]) const {
+  const BattleCombatant& me = c_[side];
+  const BattleCombatant& foe = c_[1 - side];
+  int st = ai_state(side);
+  auto q_bonus = [&](int act) { return q_table ? (double)q_table[st][act] * 0.6 : 0.0; };
+
+  // Mặc định luôn có lựa chọn đánh thường tích Nộ
+  int best = kSlotBasic;
+  double best_score = 18.0 + (me.sp < 45 ? 16.0 : 0.0) + q_bonus(0);
+
+  for (int i = 0; i < me.pet.nskills; i++) {
+    if (me.pp[i] <= 0) continue;
+    const SkillDef* sk = skill_def(me.pet.skills[i].id);
+    if (!sk) continue;
+    if (me.sp < skill_sp_cost(sk)) continue;
+
+    double score = 0.0;
+    int act = ai_action_for_slot(i, me.pet);
+    if (sk->cat == 2) {
+      if (act == 3) score = (me.hp * 100 / me.max_hp < 45) ? 75.0 : 4.0;
+      else score = (turn_ <= 2) ? 28.0 : 12.0;
+    } else {
+      bool phys = (sk->cat == 0);
+      double A = phys ? me.st[1] : me.st[3];
+      double D = phys ? foe.st[2] : foe.st[4];
+      if (D < 1.0) D = 1.0;
+      double tm = type_mult(sk->type, foe.type);
+      double stab = (sk->type != kNeutral && sk->type == me.type) ? kStab : 1.0;
+      double mast = 1.0 + kMasteryBonus * me.pet.skills[i].m;
+      score = sk->power * (A / D) * tm * stab * (sk->acc / 100.0) * mast;
+      if (foe.hp * 100 / foe.max_hp < 35) score *= 1.3;  // ưu tiên kết liễu
+    }
+    score += q_bonus(act);
+    if (score > best_score) { best_score = score; best = i; }
+  }
+  return best;
+}
+
+void BattleEngine::gain_sp(int side, int amt, char* buf, size_t& pos, size_t cap) {
+  BattleCombatant& me = c_[side];
+  int nw = (int)me.sp + amt;
+  if (nw > me.max_sp) nw = me.max_sp;
+  if (nw < 0) nw = 0;
+  if (nw == me.sp) return;
+  me.sp = (uint8_t)nw;
+  append(buf, pos, cap, "{\"e\":\"sp\",\"side\":%d,\"sp\":%d}", side, me.sp);
 }
 
 void BattleEngine::get_pp(int side, int out[4]) const {
@@ -238,11 +313,11 @@ size_t BattleEngine::info_json(char* buf, size_t cap) const {
   for (int i = 0; i < 2 && n > 0 && (size_t)n < cap; i++) {
     const char* st = status_str(c_[i].status);
     if (st) {
-      n += snprintf(buf + n, cap - n, "%s{\"name\":\"%s\",\"species\":%d,\"lvl\":%d,\"hp\":%d,\"max\":%d,\"status\":\"%s\"}",
-                    i ? "," : "", c_[i].pet.name, c_[i].pet.species, c_[i].pet.lvl, c_[i].hp, c_[i].max_hp, st);
+      n += snprintf(buf + n, cap - n, "%s{\"name\":\"%s\",\"species\":%d,\"lvl\":%d,\"hp\":%d,\"max\":%d,\"sp\":%d,\"status\":\"%s\"}",
+                    i ? "," : "", c_[i].pet.name, c_[i].pet.species, c_[i].pet.lvl, c_[i].hp, c_[i].max_hp, c_[i].sp, st);
     } else {
-      n += snprintf(buf + n, cap - n, "%s{\"name\":\"%s\",\"species\":%d,\"lvl\":%d,\"hp\":%d,\"max\":%d,\"status\":null}",
-                    i ? "," : "", c_[i].pet.name, c_[i].pet.species, c_[i].pet.lvl, c_[i].hp, c_[i].max_hp);
+      n += snprintf(buf + n, cap - n, "%s{\"name\":\"%s\",\"species\":%d,\"lvl\":%d,\"hp\":%d,\"max\":%d,\"sp\":%d,\"status\":null}",
+                    i ? "," : "", c_[i].pet.name, c_[i].pet.species, c_[i].pet.lvl, c_[i].hp, c_[i].max_hp, c_[i].sp);
     }
   }
   if (n > 0 && (size_t)n < cap) n += snprintf(buf + n, cap - n, "]");
@@ -310,6 +385,7 @@ int BattleEngine::strike(int side, const SkillDef& sk, int mastery, char* buf, s
   foe.hp = (int16_t)(foe.hp - dmg);
   append(buf, pos, cap, "{\"e\":\"hit\",\"side\":%d,\"dmg\":%d,\"hp\":%d,\"max\":%d,\"eff\":%.1f,\"crit\":%s}",
          1 - side, dmg, foe.hp, foe.max_hp, tm, crit ? "true" : "false");
+  if (foe.hp > 0) gain_sp(1 - side, kHitSpGain, buf, pos, cap);
   return dmg;
 }
 
@@ -343,11 +419,17 @@ void BattleEngine::apply_drain_recoil(int side, int skill_id, int dealt, char* b
 void BattleEngine::use_skill(int side, int slot, char* buf, size_t& pos, size_t cap) {
   BattleCombatant& me = c_[side];
   BattleCombatant& foe = c_[1 - side];
-  const SkillDef* skp = (slot == -1) ? &kStruggle : skill_def(me.pet.skills[slot].id);
+  bool is_basic = (slot == kSlotBasic);
+  bool is_struggle = (slot == kSlotStruggle);
+  const SkillDef* skp = is_basic ? &kBasicAtk : is_struggle ? &kStruggle : skill_def(me.pet.skills[slot].id);
   const SkillDef& sk = skp ? *skp : kStruggle;
   int mastery = (slot >= 0) ? me.pet.skills[slot].m : 0;
   if (slot >= 0 && me.pp[slot] > 0) me.pp[slot]--;
-  append(buf, pos, cap, "{\"e\":\"use\",\"side\":%d,\"skill\":%d}", side, sk.id);
+  if (slot >= 0) {
+    int cost = skill_sp_cost(&sk);
+    gain_sp(side, -cost, buf, pos, cap);
+  }
+  append(buf, pos, cap, "{\"e\":\"use\",\"side\":%d,\"skill\":%d%s}", side, sk.id, is_basic ? ",\"basic\":true" : "");
   if (sk.acc < 100 && rand01() * 100.0 >= sk.acc) {
     append(buf, pos, cap, "{\"e\":\"miss\",\"side\":%d}", side);
     return;
@@ -355,13 +437,23 @@ void BattleEngine::use_skill(int side, int slot, char* buf, size_t& pos, size_t 
   int dealt = 0;
   if (sk.cat != 2) {
     int hits = 1;
-    for (int i = 0; i < kSkillEffectCount; i++) {
-      if (kSkillEffects[i].skill_id == sk.id && kSkillEffects[i].kind == EFF_MULTI) {
-        hits = rand_int(kSkillEffects[i].a, kSkillEffects[i].b);
-        break;
+    if (!is_basic && !is_struggle) {
+      for (int i = 0; i < kSkillEffectCount; i++) {
+        if (kSkillEffects[i].skill_id == sk.id && kSkillEffects[i].kind == EFF_MULTI) {
+          hits = rand_int(kSkillEffects[i].a, kSkillEffects[i].b);
+          break;
+        }
       }
     }
     for (int h = 0; h < hits && foe.hp > 0; h++) dealt += strike(side, sk, mastery, buf, pos, cap);
+  }
+  if (is_basic) {
+    gain_sp(side, kBasicSpGain, buf, pos, cap);
+    return;
+  }
+  if (is_struggle) {
+    apply_drain_recoil(side, sk.id, dealt, buf, pos, cap);
+    return;
   }
   if (foe.hp <= 0 && sk.cat != 2) {
     apply_drain_recoil(side, sk.id, dealt, buf, pos, cap);
@@ -407,9 +499,9 @@ size_t BattleEngine::resolve_turn_json(char* ev_buf, size_t cap) {
   append(ev_buf, pos, cap, "{\"e\":\"turn\",\"n\":%d}", turn_);
 
   int s0 = act_[0], s1 = act_[1];
-  act_[0] = act_[1] = -2;
-  const SkillDef* k0 = s0 == -1 ? &kStruggle : skill_def(c_[0].pet.skills[s0].id);
-  const SkillDef* k1 = s1 == -1 ? &kStruggle : skill_def(c_[1].pet.skills[s1].id);
+  act_[0] = act_[1] = kSlotPending;
+  const SkillDef* k0 = (s0 == kSlotBasic) ? &kBasicAtk : (s0 == kSlotStruggle) ? &kStruggle : skill_def(c_[0].pet.skills[s0].id);
+  const SkillDef* k1 = (s1 == kSlotBasic) ? &kBasicAtk : (s1 == kSlotStruggle) ? &kStruggle : skill_def(c_[1].pet.skills[s1].id);
   int p0 = k0 ? k0->prio : 0, p1 = k1 ? k1->prio : 0;
   int order[2] = {0, 1};
   if (p1 > p0 || (p1 == p0 && (eff_spd(1) > eff_spd(0) || (eff_spd(1) == eff_spd(0) && rand01() >= 0.5)))) {

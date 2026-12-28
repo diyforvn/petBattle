@@ -5,6 +5,7 @@
 #include "board.h"
 #include "skill_fx.h"
 #include "pet_core.h"
+#include "battle_engine.h"
 #include <cJSON.h>
 #include <deque>
 #include <stdio.h>
@@ -109,17 +110,21 @@ struct Battle {
   bool on = false;
   bool post = false;
   bool is_p2p = false;
+  bool auto_on = false;
   int id = 0, side = 0;
-  int species[2] = {1, 1}, max_hp[2] = {100, 100}, cur_hp[2] = {100, 100};
+  int species[2] = {1, 1}, max_hp[2] = {100, 100}, cur_hp[2] = {100, 100}, cur_sp[2] = {20, 20};
   int arena_h = 154, console_h = 86;
   int spr_scale[2] = {384, 352};
   int spr_px[2] = {96, 88};
   int base_x[2] = {28, 200}, base_y[2] = {58, 16};
   lv_obj_t *root = nullptr, *fx_layer = nullptr, *shadow[2] = {}, *img[2] = {};
-  lv_obj_t *hud[2] = {}, *hp[2] = {}, *hp_txt[2] = {}, *nm[2] = {}, *st[2] = {};
-  lv_obj_t *console = nullptr, *log = nullptr, *skills[4] = {}, *flt[2] = {};
+  lv_obj_t *hud[2] = {}, *hp[2] = {}, *sp_bar[2] = {}, *hp_txt[2] = {}, *nm[2] = {}, *st[2] = {};
+  lv_obj_t *console = nullptr, *log = nullptr, *skills[5] = {}, *flt[2] = {}, *auto_btn = nullptr, *auto_lbl = nullptr;
   lv_obj_t *end_box = nullptr, *peer_note = nullptr;
   lv_timer_t* t = nullptr;
+  lv_timer_t* auto_t = nullptr;
+  int pending_pp[4] = {0, 0, 0, 0};
+  int pending_sp = 0;
   bool pending_end = false;
   bool end_won = false;
   int end_xp = 0, end_coins = 0;
@@ -554,13 +559,15 @@ static void show_pet_detail(int idx) {
   set_pose(im, pet.species, "idle0", 240);
   lv_obj_set_pos(im, 2, 1);
 
-  char line1[64], line2[64], line3[64];
+  char line1[64], line2[64], line3[64], line4[64];
   snprintf(line1, sizeof line1, "Hệ: %s · %s", kLineNames[sp->type], species_rarity_name(sp->rarity));
   snprintf(line2, sizeof line2, "IV: %s (%d/90)", rarity_name(pet.rarity), iv_sum(pet));
   snprintf(line3, sizeof line3, "Gắn kết: %d/255 · %uW/%uL", pet.bond, pet.wins, pet.losses);
-  label(top, 70, 4, line1, species_rarity_color(sp->rarity));
-  label(top, 70, 22, line2, 0xfff0b0);
-  label(top, 70, 40, line3, 0xc9bff0);
+  snprintf(line4, sizeof line4, "AI IQ: %d/100 (%u trận) · Nộ đầu: %d", ai_iq(pet), pet.ai_battles, init_sp_for_species(pet.species));
+  label(top, 70, 2, line1, species_rarity_color(sp->rarity));
+  label(top, 70, 18, line2, 0xfff0b0);
+  label(top, 70, 34, line3, 0xc9bff0);
+  label(top, 70, 50, line4, 0x6ee7ff);
 
   label(body, 0, 0, kNatureNames[pet.nature % 7], 0x9be0d8);
 
@@ -921,39 +928,55 @@ static void show_settings() {
 
   // --- Các công tắc màn hình & âm thanh (áp dụng ngay) ---
   {
-    lv_obj_t* row = box(list, 0, 0, iw, 58, 0x241747, LV_OPA_COVER, 6);
+    lv_obj_t* row = box(list, 0, 0, iw, 86, 0x241747, LV_OPA_COVER, 6);
     int bw = (iw - 16) / 3;
-    make_toggle_btn(row, 4, 4, bw, 23, g_edit_cfg.muted ? "Mute: ON" : "Mute: OFF", g_edit_cfg.muted != 0, [](lv_event_t*) {
-      pull_textareas_to_cfg();
-      g_edit_cfg.muted = g_edit_cfg.muted ? 0 : 1;
-      audio::set_mute(g_edit_cfg.muted != 0);
-      show_settings();
-    });
-    make_toggle_btn(row, 8 + bw, 4, bw, 23, g_edit_cfg.rot180 ? "Xoay180: ON" : "Xoay180: OFF", g_edit_cfg.rot180 != 0, [](lv_event_t*) {
+    // Hàng 1: hiển thị LCD
+    make_toggle_btn(row, 4, 4, bw, 23, g_edit_cfg.rot180 ? "Xoay180: ON" : "Xoay180: OFF", g_edit_cfg.rot180 != 0, [](lv_event_t*) {
       pull_textareas_to_cfg();
       g_edit_cfg.rot180 = g_edit_cfg.rot180 ? 0 : 1;
       hal::set_rotation_180(g_edit_cfg.rot180 != 0);
       show_settings();
     });
-    make_toggle_btn(row, 12 + bw * 2, 4, bw, 23, g_edit_cfg.invert_color ? "Đảo màu: ON" : "Đảo màu: OFF", g_edit_cfg.invert_color != 0, [](lv_event_t*) {
+    make_toggle_btn(row, 8 + bw, 4, bw, 23, g_edit_cfg.lcd_flip_x ? "Gương X: ON" : "Gương X: OFF", g_edit_cfg.lcd_flip_x != 0, [](lv_event_t*) {
+      pull_textareas_to_cfg();
+      g_edit_cfg.lcd_flip_x = g_edit_cfg.lcd_flip_x ? 0 : 1;
+      hal::set_lcd_mirror(g_edit_cfg.lcd_flip_x != 0, g_edit_cfg.lcd_flip_y != 0);
+      show_settings();
+    });
+    make_toggle_btn(row, 12 + bw * 2, 4, bw, 23, g_edit_cfg.lcd_flip_y ? "Gương Y: ON" : "Gương Y: OFF", g_edit_cfg.lcd_flip_y != 0, [](lv_event_t*) {
+      pull_textareas_to_cfg();
+      g_edit_cfg.lcd_flip_y = g_edit_cfg.lcd_flip_y ? 0 : 1;
+      hal::set_lcd_mirror(g_edit_cfg.lcd_flip_x != 0, g_edit_cfg.lcd_flip_y != 0);
+      show_settings();
+    });
+    // Hàng 2: màu sắc & cảm ứng
+    make_toggle_btn(row, 4, 31, bw, 23, g_edit_cfg.invert_color ? "Đảo màu: ON" : "Đảo màu: OFF", g_edit_cfg.invert_color != 0, [](lv_event_t*) {
       pull_textareas_to_cfg();
       g_edit_cfg.invert_color = g_edit_cfg.invert_color ? 0 : 1;
       hal::set_invert_color(g_edit_cfg.invert_color != 0);
       show_settings();
     });
-    make_toggle_btn(row, 4, 31, bw, 23, g_edit_cfg.touch_flip_x ? "Lật X: ON" : "Lật X: OFF", g_edit_cfg.touch_flip_x != 0, [](lv_event_t*) {
+    make_toggle_btn(row, 8 + bw, 31, bw, 23, g_edit_cfg.touch_flip_x ? "C.ứng X: ON" : "C.ứng X: OFF", g_edit_cfg.touch_flip_x != 0, [](lv_event_t*) {
       pull_textareas_to_cfg();
       g_edit_cfg.touch_flip_x = g_edit_cfg.touch_flip_x ? 0 : 1;
       hal::set_touch_flip(g_edit_cfg.touch_flip_x != 0, g_edit_cfg.touch_flip_y != 0);
       show_settings();
     });
-    make_toggle_btn(row, 8 + bw, 31, bw, 23, g_edit_cfg.touch_flip_y ? "Lật Y: ON" : "Lật Y: OFF", g_edit_cfg.touch_flip_y != 0, [](lv_event_t*) {
+    make_toggle_btn(row, 12 + bw * 2, 31, bw, 23, g_edit_cfg.touch_flip_y ? "C.ứng Y: ON" : "C.ứng Y: OFF", g_edit_cfg.touch_flip_y != 0, [](lv_event_t*) {
       pull_textareas_to_cfg();
       g_edit_cfg.touch_flip_y = g_edit_cfg.touch_flip_y ? 0 : 1;
       hal::set_touch_flip(g_edit_cfg.touch_flip_x != 0, g_edit_cfg.touch_flip_y != 0);
       show_settings();
     });
-    make_toggle_btn(row, 12 + bw * 2, 31, bw, 23, g_edit_cfg.sleep_mute ? "Im ngủ: ON" : "Im ngủ: OFF", g_edit_cfg.sleep_mute != 0, [](lv_event_t*) {
+    // Hàng 3: âm thanh
+    int bw2 = (iw - 12) / 2;
+    make_toggle_btn(row, 4, 58, bw2, 23, g_edit_cfg.muted ? "Mute: ON" : "Mute: OFF", g_edit_cfg.muted != 0, [](lv_event_t*) {
+      pull_textareas_to_cfg();
+      g_edit_cfg.muted = g_edit_cfg.muted ? 0 : 1;
+      audio::set_mute(g_edit_cfg.muted != 0);
+      show_settings();
+    });
+    make_toggle_btn(row, 8 + bw2, 58, bw2, 23, g_edit_cfg.sleep_mute ? "Im ngủ: ON" : "Im ngủ: OFF", g_edit_cfg.sleep_mute != 0, [](lv_event_t*) {
       pull_textareas_to_cfg();
       g_edit_cfg.sleep_mute = g_edit_cfg.sleep_mute ? 0 : 1;
       show_settings();
@@ -1682,6 +1705,26 @@ static void bt_update_hp(int sc, int hp) {
   }
 }
 
+static void bt_update_sp(int sc, int sp) {
+  if (sp < 0) sp = 0;
+  if (sp > 100) sp = 100;
+  bt.cur_sp[sc] = sp;
+  if (bt.sp_bar[sc]) {
+    lv_bar_set_value(bt.sp_bar[sc], sp, LV_ANIM_ON);
+    uint32_t col = (sp >= 70) ? 0x6ee7ff : (sp >= 45) ? 0xffd83a : 0x5b7cfa;
+    lv_obj_set_style_bg_color(bt.sp_bar[sc], lv_color_hex(col), LV_PART_INDICATOR);
+  }
+}
+
+static bool g_auto_battle = false;
+
+static void bt_sync_auto_btn() {
+  if (!bt.auto_btn || !bt.auto_lbl) return;
+  lv_label_set_text(bt.auto_lbl, g_auto_battle ? "Tự:ON" : "Tự:OFF");
+  lv_obj_set_style_bg_color(bt.auto_btn, lv_color_hex(g_auto_battle ? 0x1c7a5c : 0x3a2e68), 0);
+  lv_obj_set_style_border_color(bt.auto_btn, lv_color_hex(g_auto_battle ? 0x6ee7a0 : 0x8d72e8), 0);
+}
+
 static void bt_text(const char* t) {
   if (bt.log) lv_label_set_text(bt.log, t);
 }
@@ -1698,7 +1741,7 @@ static void bt_float(int sc, const char* txt, uint32_t col) {
 }
 
 static void bt_clear_skills() {
-  for (int i = 0; i < 4; i++) {
+  for (int i = 0; i < 5; i++) {
     if (bt.skills[i]) { lv_obj_delete(bt.skills[i]); bt.skills[i] = nullptr; }
   }
 }
@@ -1788,6 +1831,9 @@ static void bt_step(lv_timer_t*) {
     skill_fx::play_impact(bt.fx_layer, bt.root, g_W, bt.arena_h, cx(sc), cy(sc), (e.c & 1) != 0, (e.c & 2) != 0);
     audio::play((e.c & 1) ? audio::Sfx::Crit : audio::Sfx::Hit);
   }
+  else if (!strcmp(e.e, "sp")) {
+    bt_update_sp(sc, e.a);
+  }
   else if (!strcmp(e.e, "miss")) {
     bt_text("Đòn đánh trượt!");
     bt_float(1 - sc, "TRƯỢT!", 0xc8c8d8);
@@ -1861,11 +1907,14 @@ static void bt_step(lv_timer_t*) {
 
 void battle_close() {
   lvgl_port_lock(0);
+  if (bt.auto_t) { lv_timer_delete(bt.auto_t); bt.auto_t = nullptr; }
   if (bt.t) { lv_timer_delete(bt.t); bt.t = nullptr; }
   if (bt.root) { lv_obj_delete(bt.root); bt.root = nullptr; }
   bt.fx_layer = nullptr;
   skill_fx::reset();
   memset(bt.skills, 0, sizeof bt.skills);
+  bt.auto_btn = nullptr;
+  bt.auto_lbl = nullptr;
   bt.end_box = nullptr;
   bt.peer_note = nullptr;
   bt.on = false;
@@ -1883,6 +1932,7 @@ void battle_begin(int id, int side, cJSON* info, const char* opp, bool is_p2p) {
   if (p2p_anim_timer) { lv_timer_delete(p2p_anim_timer); p2p_anim_timer = nullptr; }
   if (p2p_ovl) { lv_obj_delete(p2p_ovl); p2p_ovl = nullptr; p2p_lbl = nullptr; p2p_ring = nullptr; }
 
+  if (bt.auto_t) { lv_timer_delete(bt.auto_t); bt.auto_t = nullptr; }
   if (bt.t) { lv_timer_delete(bt.t); bt.t = nullptr; }
   if (bt.root) { lv_obj_delete(bt.root); bt.root = nullptr; }
   bt.fx_layer = nullptr;
@@ -1891,6 +1941,7 @@ void battle_begin(int id, int side, cJSON* info, const char* opp, bool is_p2p) {
   bt = Battle{};
   bt.on = true;
   bt.is_p2p = is_p2p;
+  bt.auto_on = g_auto_battle;
   bt.id = id;
   bt.side = side;
   bt.console_h = clamp_ui(sy(86), 64, 100);
@@ -1956,16 +2007,27 @@ void battle_begin(int id, int side, cJSON* info, const char* opp, bool is_p2p) {
     lv_obj_add_flag(bt.st[sc], LV_OBJ_FLAG_HIDDEN);
 
     bt.hp[sc] = lv_bar_create(bt.hud[sc]);
-    lv_obj_set_pos(bt.hp[sc], 5, hud_h - 20);
-    lv_obj_set_size(bt.hp[sc], hud_w - 12, 7);
+    lv_obj_set_pos(bt.hp[sc], 5, hud_h - 22);
+    lv_obj_set_size(bt.hp[sc], hud_w - 12, 6);
     lv_bar_set_range(bt.hp[sc], 0, bt.max_hp[sc] > 0 ? bt.max_hp[sc] : 1);
     lv_obj_set_style_radius(bt.hp[sc], 3, LV_PART_MAIN);
     lv_obj_set_style_radius(bt.hp[sc], 3, LV_PART_INDICATOR);
     lv_obj_set_style_bg_color(bt.hp[sc], lv_color_hex(0x2b2048), LV_PART_MAIN);
     lv_obj_set_style_bg_opa(bt.hp[sc], LV_OPA_COVER, LV_PART_MAIN);
 
-    bt.hp_txt[sc] = label(bt.hud[sc], hud_w - 64, hud_h - 14, "", 0xd8d0f0);
+    bt.sp_bar[sc] = lv_bar_create(bt.hud[sc]);
+    lv_obj_set_pos(bt.sp_bar[sc], 5, hud_h - 14);
+    lv_obj_set_size(bt.sp_bar[sc], hud_w - 68, 4);
+    lv_bar_set_range(bt.sp_bar[sc], 0, 100);
+    lv_obj_set_style_radius(bt.sp_bar[sc], 2, LV_PART_MAIN);
+    lv_obj_set_style_radius(bt.sp_bar[sc], 2, LV_PART_INDICATOR);
+    lv_obj_set_style_bg_color(bt.sp_bar[sc], lv_color_hex(0x1f1938), LV_PART_MAIN);
+    lv_obj_set_style_bg_opa(bt.sp_bar[sc], LV_OPA_COVER, LV_PART_MAIN);
+
+    bt.hp_txt[sc] = label(bt.hud[sc], hud_w - 60, hud_h - 16, "", 0xd8d0f0);
     bt_update_hp(sc, bt.cur_hp[sc]);
+    int init_sp = item && cJSON_GetObjectItem(item, "sp") ? cJSON_GetObjectItem(item, "sp")->valueint : init_sp_for_species(bt.species[sc]);
+    bt_update_sp(sc, init_sp);
 
     bt.flt[sc] = label(bt.root, bt.base_x[sc] + 12, bt.base_y[sc], "", 0xffd83a);
     lv_obj_add_flag(bt.flt[sc], LV_OBJ_FLAG_HIDDEN);
@@ -1988,6 +2050,25 @@ void battle_begin(int id, int side, cJSON* info, const char* opp, bool is_p2p) {
 
   bt.log = label(bt.console, 6, 2, is_p2p ? "Đấu LAN P2P bắt đầu!" : "Trận đấu bắt đầu!", 0xffd86a);
 
+  bt.auto_btn = box(bt.console, g_W - 60, 2, 54, 17, g_auto_battle ? 0x1c7a5c : 0x3a2e68, LV_OPA_COVER, 4);
+  lv_obj_set_style_border_width(bt.auto_btn, 1, 0);
+  lv_obj_set_style_border_color(bt.auto_btn, lv_color_hex(g_auto_battle ? 0x6ee7a0 : 0x8d72e8), 0);
+  lv_obj_add_flag(bt.auto_btn, LV_OBJ_FLAG_CLICKABLE);
+  bt.auto_lbl = label(bt.auto_btn, 0, 0, g_auto_battle ? "Tự:ON" : "Tự:OFF", 0xffffff);
+  lv_obj_center(bt.auto_lbl);
+  lv_obj_add_event_cb(bt.auto_btn, [](lv_event_t*) {
+    g_auto_battle = !g_auto_battle;
+    bt.auto_on = g_auto_battle;
+    bt_sync_auto_btn();
+    audio::play(audio::Sfx::Tap);
+    if (g_auto_battle && bt.on && !bt.post && bt.skills[0] != nullptr) {
+      int sl = A.auto_pick_slot ? A.auto_pick_slot(bt.pending_pp, bt.pending_sp) : -2;
+      bt_clear_skills();
+      bt_text(sl == -2 ? "Tự đấu: Đánh thường!" : "Tự đấu: Tung chiêu!");
+      if (A.pick_skill) A.pick_skill(sl);
+    }
+  }, LV_EVENT_CLICKED, nullptr);
+
   bt.t = lv_timer_create(bt_step, 560, nullptr);
 
   audio::play(audio::Sfx::MatchFound);
@@ -1995,26 +2076,62 @@ void battle_begin(int id, int side, cJSON* info, const char* opp, bool is_p2p) {
   lvgl_port_unlock();
 }
 
-void battle_ask(const int pp[4]) {
+void set_auto_battle(bool on) {
+  lvgl_port_lock(0);
+  g_auto_battle = on;
+  bt.auto_on = on;
+  bt_sync_auto_btn();
+  lvgl_port_unlock();
+}
+
+bool is_auto_battle() { return g_auto_battle; }
+
+void battle_ask(const int pp[4], int my_sp, int opp_sp) {
   lvgl_port_lock(0);
   if (!bt.on || !bt.console) { lvgl_port_unlock(); return; }
   bt_clear_skills();
+  if (bt.auto_t) { lv_timer_delete(bt.auto_t); bt.auto_t = nullptr; }
+  bt_update_sp(0, my_sp);
+  bt_update_sp(1, opp_sp);
+  for (int i = 0; i < 4; i++) bt.pending_pp[i] = pp[i];
+  bt.pending_sp = my_sp;
+
   const PetSave* active = active_ptr();
   if (!active) { lvgl_port_unlock(); return; }
 
-  bool any = false;
-  int gap = 4;
-  int sw = (g_W - 8 - gap) / 2;
+  // Nếu bật chế độ Tự đấu: tự chọn chiêu sau 450ms (đủ nhìn animation)
+  if (g_auto_battle) {
+    bt_text("AI đang chọn đòn…");
+    bt.auto_t = lv_timer_create([](lv_timer_t* tm) {
+      bt.auto_t = nullptr;
+      lv_timer_delete(tm);
+      if (!bt.on || bt.post || !g_auto_battle) return;
+      int sl = A.auto_pick_slot ? A.auto_pick_slot(bt.pending_pp, bt.pending_sp) : -2;
+      bt_clear_skills();
+      bt_text(sl == -2 ? "Tự đấu: Đánh thường!" : "Tự đấu: Tung chiêu!");
+      if (A.pick_skill) A.pick_skill(sl);
+    }, 450, nullptr);
+    lvgl_port_unlock();
+    return;
+  }
+
+  int gap = 3;
+  int basic_w = clamp_ui(g_W * 24 / 100, 62, 86);
+  int area_w = g_W - basic_w - 10;
+  int sw = (area_w - gap) / 2;
   int sh = clamp_ui((bt.console_h - 24 - gap) / 2, 19, 32);
   int y0 = 20;
-  for (int i = 0; i < active->nslots; i++) if (pp[i] > 0) any = true;
+
   for (int i = 0; i < active->nslots; i++) {
     const SkillDef* s = skill_def(active->slots[i].id);
     if (!s) continue;
+    int cost = skill_sp_cost(s);
+    bool can_use = (pp[i] > 0 && my_sp >= cost);
     char t[48];
-    snprintf(t, sizeof t, "%s (%d)", s->name, pp[i]);
-    uint32_t bg = pp[i] > 0 ? 0x2f2066 : 0x333333;
-    uint32_t bd = pp[i] > 0 ? kTypeColors[s->type % 7] : 0x666666;
+    if (my_sp < cost) snprintf(t, sizeof t, "%s %dSP", s->name, cost);
+    else snprintf(t, sizeof t, "%s (%d)", s->name, pp[i]);
+    uint32_t bg = can_use ? 0x2f2066 : 0x252036;
+    uint32_t bd = can_use ? kTypeColors[s->type % 7] : 0x555066;
     bt.skills[i] = button(bt.console, 4 + (i % 2) * (sw + gap), y0 + (i / 2) * (sh + gap), sw, sh, t, [](lv_event_t* e) {
       int sl = (int)(intptr_t)lv_event_get_user_data(e);
       audio::play(audio::Sfx::Tap);
@@ -2022,15 +2139,15 @@ void battle_ask(const int pp[4]) {
       bt_text("Đang chờ đối thủ chọn đòn…");
       if (A.pick_skill) A.pick_skill(sl);
     }, (void*)(intptr_t)i, bg, bd);
+    if (!can_use) lv_obj_clear_flag(bt.skills[i], LV_OBJ_FLAG_CLICKABLE);
   }
-  if (!any) {
-    int vw = clamp_ui(g_W - 80, 140, 200);
-    bt.skills[0] = button(bt.console, (g_W - vw) / 2, y0 + sh / 2, vw, clamp_ui(sh + 4, 24, 34), "Vùng Vẫy", [](lv_event_t*) {
-      audio::play(audio::Sfx::Tap);
-      bt_clear_skills();
-      if (A.pick_skill) A.pick_skill(-1);
-    }, nullptr, 0x9c2d4a, 0xff7a7a);
-  }
+  // Nút Đánh thường luôn sẵn sàng (tích +30 Nộ)
+  bt.skills[4] = button(bt.console, 6 + area_w, y0, basic_w, sh * 2 + gap, "Đánh\n+30SP", [](lv_event_t*) {
+    audio::play(audio::Sfx::Tap);
+    bt_clear_skills();
+    bt_text("Đánh thường tích Nộ…");
+    if (A.pick_skill) A.pick_skill(kSlotBasic);
+  }, nullptr, 0x1c6b54, 0x6ee7a0);
   lvgl_port_unlock();
 }
 
@@ -2053,6 +2170,7 @@ void battle_events(cJSON* arr) {
       v.c = (cJSON_IsTrue(cJSON_GetObjectItem(evj, "crit")) ? 1 : 0) | (d > 1.05 ? 2 : d < 0.95 ? 4 : 0);
     }
     else if (!strcmp(t, "heal") || !strcmp(t, "recoil") || !strcmp(t, "dot")) v.b = num("hp");
+    else if (!strcmp(t, "sp")) v.a = num("sp");
     else if (!strcmp(t, "stat")) {
       v.a = num("n");
       const char* st = cJSON_GetStringValue(cJSON_GetObjectItem(evj, "stat"));

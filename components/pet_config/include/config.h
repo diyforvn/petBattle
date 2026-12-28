@@ -20,6 +20,8 @@ struct AppConfig {
     uint8_t muted;            // 1 = tắt tiếng
     uint8_t rot180;           // 1 = xoay màn hình 180 độ (đảo cả cảm ứng)
     uint8_t invert_color;     // 1 = đảo màu LCD
+    uint8_t lcd_flip_x;       // 1 = lật gương LCD trục X
+    uint8_t lcd_flip_y;       // 1 = lật gương LCD trục Y
     uint8_t touch_flip_x;     // 1 = lật cảm ứng trục X
     uint8_t touch_flip_y;     // 1 = lật cảm ứng trục Y
     uint8_t sleep_mute;       // 1 = tự tắt tiếng khi thú ngủ

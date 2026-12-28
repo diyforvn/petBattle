@@ -39,8 +39,23 @@ static bool g_bl_ready = false;
 static int g_bl_pct = 80;
 static esp_lcd_panel_handle_t g_panel = nullptr;
 static bool g_rot180 = false;
+static bool g_lcd_flip_x = false;
+static bool g_lcd_flip_y = false;
 static bool g_touch_flip_x = false;
 static bool g_touch_flip_y = false;
+
+static void apply_lcd_mirror() {
+  if (!g_panel) return;
+  const auto& lcd = board().lcd;
+  bool mx = lcd.mirror_x ^ g_rot180 ^ g_lcd_flip_x;
+  bool my = lcd.mirror_y ^ g_rot180 ^ g_lcd_flip_y;
+  esp_lcd_panel_mirror(g_panel, mx, my);
+  if (lvgl_port_lock(500)) {
+    lv_obj_invalidate(lv_screen_active());
+    lvgl_port_unlock();
+  }
+  ESP_LOGI(TAG, "Display mirror (mx=%d my=%d | rot180=%d lfx=%d lfy=%d)", mx, my, g_rot180, g_lcd_flip_x, g_lcd_flip_y);
+}
 
 int get_backlight() { return g_bl_pct; }
 
@@ -56,16 +71,13 @@ void set_backlight(int pct) {
 
 void set_rotation_180(bool on) {
   g_rot180 = on;
-  if (!g_panel) return;
-  const auto& lcd = board().lcd;
-  bool mx = lcd.mirror_x ^ on;
-  bool my = lcd.mirror_y ^ on;
-  esp_lcd_panel_mirror(g_panel, mx, my);
-  if (lvgl_port_lock(500)) {
-    lv_obj_invalidate(lv_screen_active());
-    lvgl_port_unlock();
-  }
-  ESP_LOGI(TAG, "Display rotation 180=%d (mx=%d my=%d)", on, mx, my);
+  apply_lcd_mirror();
+}
+
+void set_lcd_mirror(bool flip_x, bool flip_y) {
+  g_lcd_flip_x = flip_x;
+  g_lcd_flip_y = flip_y;
+  apply_lcd_mirror();
 }
 
 void set_invert_color(bool on) {
@@ -181,8 +193,8 @@ static void ts_read(lv_indev_t*, lv_indev_data_t* d) {
     int h = screen_h();
     int px = tc.swap_xy ? mapr(ry, tc.y_min, tc.y_max, w) : mapr(rx, tc.x_min, tc.x_max, w);
     int py = tc.swap_xy ? mapr(rx, tc.x_min, tc.x_max, h) : mapr(ry, tc.y_min, tc.y_max, h);
-    if (tc.mirror_x ^ g_rot180 ^ g_touch_flip_x) px = w - 1 - px;
-    if (tc.mirror_y ^ g_rot180 ^ g_touch_flip_y) py = h - 1 - py;
+    if (tc.mirror_x ^ g_rot180 ^ g_lcd_flip_x ^ g_touch_flip_x) px = w - 1 - px;
+    if (tc.mirror_y ^ g_rot180 ^ g_lcd_flip_y ^ g_touch_flip_y) py = h - 1 - py;
     g_lx = px;
     g_ly = py;
   }

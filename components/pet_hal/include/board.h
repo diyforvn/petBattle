@@ -97,6 +97,7 @@ void set_backlight(int percent);
 int get_backlight();
 void set_rotation_180(bool on);     // Xoay LCD 180 độ (tự đảo cả cảm ứng) ngay lập tức
 void set_invert_color(bool on);     // Đảo màu LCD ngay lập tức
+void set_lcd_mirror(bool flip_x, bool flip_y); // Lật gương hiển thị LCD X/Y ngay lập tức
 void set_touch_flip(bool flip_x, bool flip_y); // Lật cảm ứng X/Y ngay lập tức
 void init_boot_button();            // Khởi tạo nút tùy chọn (no-op nếu boot_btn < 0)
 bool boot_button_pressed();         // Trả true 1 lần mỗi khi nhấn (debounce)

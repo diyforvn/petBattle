@@ -7,6 +7,21 @@ const B = D.B.battle;
 const NEUTRAL = D.typeKey.indexOf('neutral');
 const STRUGGLE = { tid: NEUTRAL, id: 0, key: 'struggle', name: 'Vùng Vẫy', type: 'neutral', cat: 'phys', power: 50, acc: 100, pp: 1, prio: 0, crit: 0,
   effects: [{ k: 'recoil', frac: 0.25 }] };
+const BASIC_ATK = { tid: NEUTRAL, id: 0, key: 'basic_atk', name: 'Đánh Thường', type: 'neutral', cat: 'phys', power: 40, acc: 100, pp: 99, prio: 0, crit: 0,
+  effects: [] };
+function skillSpCost(sk) {
+  if (!sk) return 25;
+  if (sk.cat === 'status' || sk.power <= 45) return 25;
+  if (sk.power <= 80) return 45;
+  return 70;
+}
+function initSpForSpecies(speciesId) {
+  const sp = D.speciesById.get(speciesId);
+  if (!sp) return 30;
+  if (sp.rarity === 'cuc_hiem') return 55;
+  if (sp.rarity === 'hiem') return 40;
+  return 30;
+}
 
 function stageMult(s) { return s >= 0 ? (2 + s) / 2 : 2 / (2 - s); }
 function typeMult(atkType, defType) {
@@ -20,7 +35,7 @@ function makeCombatant(pet, sideIdx) {
   const sp = D.speciesById.get(pet.species);
   return {
     side: sideIdx, name: pet.name, species: pet.species, lvl: pet.lvl, type: sp.type, bond: pet.bond,
-    max: st.hp, hp: st.hp, st,
+    max: st.hp, hp: st.hp, sp: initSpForSpecies(pet.species), maxSp: 100, st,
     stages: { atk: 0, def: 0, mag: 0, res: 0, spd: 0 },
     status: null, sleepLeft: 0,
     skills: pet.skills.map(s => { const k = D.skillById.get(s.id); return { ...k, tid: D.typeKey.indexOf(k.type), m: s.m, pp: k.pp }; }),
@@ -40,16 +55,17 @@ class Battle {
     this.log = [];
   }
 
-  info() { return this.c.map(c => ({ name: c.name, species: c.species, lvl: c.lvl, hp: c.hp, max: c.max, status: c.status })); }
+  info() { return this.c.map(c => ({ name: c.name, species: c.species, lvl: c.lvl, hp: c.hp, max: c.max, sp: c.sp, status: c.status })); }
   needsAction(side) { return !this.over && this.actions[side] === null; }
   ready() { return !this.over && this.actions[0] !== null && this.actions[1] !== null; }
 
   submit(side, slot) {
     const c = this.c[side];
     if (this.over || this.actions[side] !== null) return false;
-    if (slot === -1) { this.actions[side] = -1; return true; }          // vùng vẫy
+    if (slot === -1 || slot === -2) { this.actions[side] = slot; return true; }          // -1 = vùng vẫy, -2 = đánh thường tích nộ
     if (!Number.isInteger(slot) || slot < 0 || slot >= c.skills.length) return false;
     if (c.skills[slot].pp <= 0) return false;
+    if (c.sp < skillSpCost(c.skills[slot])) return false;
     this.actions[side] = slot;
     return true;
   }
@@ -58,9 +74,9 @@ class Battle {
   autoPick(side) {
     const me = this.c[side], foe = this.c[1 - side];
     const r = rng(this.seed ^ (this.turn * 2654435761) ^ (side + 1));
-    let best = -1, bestScore = -1;
+    let best = -2, bestScore = 18 + (me.sp < 45 ? 16 : 0);
     me.skills.forEach((s, i) => {
-      if (s.pp <= 0) return;
+      if (s.pp <= 0 || me.sp < skillSpCost(s)) return;
       let score = 0;
       if (s.cat === 'status') {
         const heal = s.effects.find(e => e.k === 'heal');
@@ -97,7 +113,7 @@ class Battle {
     const ev = [{ e: 'turn', n: this.turn }];
     const moves = [0, 1].map(side => {
       const slot = this.actions[side];
-      const sk = slot === -1 ? STRUGGLE : this.c[side].skills[slot];
+      const sk = slot === -2 ? BASIC_ATK : slot === -1 ? STRUGGLE : this.c[side].skills[slot];
       return { side, slot, sk };
     });
     this.actions = [null, null];
@@ -148,10 +164,21 @@ class Battle {
     ev.push({ e: 'end', winner, turns: this.turn, reason });
   }
 
+  gainSp(side, amt, ev) {
+    const c = this.c[side];
+    const nw = Math.max(0, Math.min(c.maxSp || 100, c.sp + amt));
+    if (nw === c.sp) return;
+    c.sp = nw;
+    ev.push({ e: 'sp', side, sp: nw });
+  }
+
   useSkill(side, sk, slot, ev) {
     const me = this.c[side], foe = this.c[1 - side];
-    if (slot >= 0) me.skills[slot].pp--;
-    ev.push({ e: 'use', side, skill: sk.id });
+    if (slot >= 0) {
+      me.skills[slot].pp--;
+      this.gainSp(side, -skillSpCost(sk), ev);
+    }
+    ev.push({ e: 'use', side, skill: sk.id, ...(slot === -2 ? { basic: true } : {}) });
     if (sk.acc < 100 && this.rand() * 100 >= sk.acc) { ev.push({ e: 'miss', side }); return; }
 
     let dealt = 0;
@@ -160,6 +187,7 @@ class Battle {
       const hits = multi ? this.rand.int(multi.min, multi.max) : 1;
       for (let h = 0; h < hits && foe.hp > 0; h++) dealt += this.strike(side, sk, slot, ev);
     }
+    if (slot === -2) { this.gainSp(side, 30, ev); return; }
     if (foe.hp <= 0 && sk.cat !== 'status') { this.applyDrainRecoil(me, side, sk, dealt, ev); return; }
 
     for (const f of sk.effects) {
@@ -220,6 +248,7 @@ class Battle {
     d = Math.min(d, foe.hp);
     foe.hp -= d;
     ev.push({ e: 'hit', side: 1 - side, dmg: d, hp: foe.hp, max: foe.max, eff: tm, crit });
+    if (foe.hp > 0) this.gainSp(1 - side, 10, ev);
     return d;
   }
 }

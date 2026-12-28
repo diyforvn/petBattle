@@ -41,6 +41,7 @@ static int64_t g_last_save = 0;
 static void apply_runtime_settings(const AppConfig& c) {
   hal::set_backlight(c.brightness);
   hal::set_rotation_180(c.rot180 != 0);
+  hal::set_lcd_mirror(c.lcd_flip_x != 0, c.lcd_flip_y != 0);
   hal::set_invert_color(c.invert_color != 0);
   hal::set_touch_flip(c.touch_flip_x != 0, c.touch_flip_y != 0);
   audio::set_volume(c.volume);
@@ -51,6 +52,9 @@ int g_battle_id = 0;
 static int g_side = 0;
 static bool g_battle_is_p2p = false;
 static char g_last_server_mode[16] = "pvp";
+struct AiStep { uint8_t state, action; };
+static AiStep g_ai_log[24];
+static int g_ai_log_n = 0;
 
 struct Lock {
   Lock() { xSemaphoreTake(g_mx, portMAX_DELAY); }
@@ -69,6 +73,25 @@ static PetSave& active_pet() {
   g_active_pet = 0;
   g_save.active_pet = 0;
   return g_save.pets[0];
+}
+
+static void ai_record_choice(int slot) {
+  if (g_ai_log_n >= 24) return;
+  Lock l;
+  const PetSave& p = active_pet();
+  BattlePetData bp = BattleEngine::from_save(p);
+  int st = g_battle_is_p2p ? p2p::ai_state() : 0;
+  int act = BattleEngine::ai_action_for_slot(slot, bp);
+  g_ai_log[g_ai_log_n++] = {(uint8_t)st, (uint8_t)act};
+}
+
+static void ai_commit_battle(PetSave& p, bool won) {
+  int rw = won ? 3 : -2;
+  for (int i = 0; i < g_ai_log_n; i++) {
+    ai_update(p, g_ai_log[i].state, g_ai_log[i].action, rw);
+  }
+  ai_finish_battle(p, won);
+  g_ai_log_n = 0;
 }
 
 // Đồng bộ ví Tinh Quang & kho vật phẩm chung vào active_pet() trước khi gọi hàm pet_core
@@ -371,8 +394,28 @@ static const ui::Actions kActions = {
     }
   },
   /*pick_skill*/ [](int slot) {
+    ai_record_choice(slot);
     if (g_battle_is_p2p) p2p::send_action(slot);
     else net::send_action(g_battle_id, slot);
+  },
+  /*auto_pick_slot*/ [](const int pp[4], int my_sp) -> int {
+    int8_t q_copy[12][4] = {};
+    PetSave snap;
+    { Lock l; snap = active_pet(); memcpy(q_copy, snap.ai_q, sizeof q_copy); }
+    if (g_battle_is_p2p) return p2p::auto_pick(q_copy);
+    // Server battle fallback: chọn chiêu mạnh nhất đủ PP/SP theo Q-table
+    int best = kSlotBasic;
+    double best_s = 18.0 + (my_sp < 45 ? 16.0 : 0.0) + q_copy[0][0] * 0.5;
+    BattlePetData bp = BattleEngine::from_save(snap);
+    for (int i = 0; i < snap.nslots; i++) {
+      if (pp[i] <= 0) continue;
+      const SkillDef* sk = skill_def(snap.slots[i].id);
+      if (!sk || my_sp < skill_sp_cost(sk)) continue;
+      int act = BattleEngine::ai_action_for_slot(i, bp);
+      double s = (sk->cat == 2 ? 22.0 : sk->power * (1.0 + 0.08 * snap.slots[i].m)) + q_copy[0][act] * 0.5;
+      if (s > best_s) { best_s = s; best = i; }
+    }
+    return best;
   },
   /*pick_pet*/ [](int index) {
     if (index < 0 || index >= kMaxPets) return;
@@ -529,14 +572,15 @@ static const p2p::Callbacks kP2pCb = {
     g_battle_is_p2p = true;
     g_battle_id = bid;
     g_side = side;
+    g_ai_log_n = 0;
     cJSON* info = cJSON_Parse(info_json);
     if (info) {
       ui::battle_begin(bid, side, info, opp_name, true);
       cJSON_Delete(info);
     }
   },
-  /*on_turn_request*/ [](const int pp[4]) {
-    ui::battle_ask(pp);
+  /*on_turn_request*/ [](const int pp[4], int my_sp, int opp_sp) {
+    ui::battle_ask(pp, my_sp, opp_sp);
   },
   /*on_turn_result*/ [](const char* events_json) {
     cJSON* ev = cJSON_Parse(events_json);
@@ -552,6 +596,7 @@ static const p2p::Callbacks kP2pCb = {
       sync_shared_to_pet(p);
       TickResult tr;
       apply_battle_result(p, xp, coins, won, &tr);
+      ai_commit_battle(p, won);
       sync_pet_to_shared(p);
       sync_ui_shared();
       g_dirty = true;
@@ -577,6 +622,7 @@ static void on_msg(const char* data, int len) {
     if (ok && cJSON_IsFalse(ok)) ui::toast("Dữ liệu game lệch server!");
   } else if (!strcmp(t, "match_found")) {
     g_battle_is_p2p = false;
+    g_ai_log_n = 0;
     g_battle_id = cJSON_GetObjectItem(m, "battle")->valueint;
     g_side = cJSON_GetObjectItem(m, "side")->valueint;
     const char* opp = cJSON_GetStringValue(cJSON_GetObjectItem(m, "oppName"));
@@ -585,7 +631,13 @@ static void on_msg(const char* data, int len) {
     int pp[4] = {0, 0, 0, 0};
     cJSON* a = cJSON_GetObjectItem(m, "pp");
     for (int i = 0; i < 4 && a && i < cJSON_GetArraySize(a); i++) pp[i] = cJSON_GetArrayItem(a, i)->valueint;
-    ui::battle_ask(pp);
+    int my_sp = 100, opp_sp = 100;
+    cJSON* spj = cJSON_GetObjectItem(m, "sp");
+    if (spj && cJSON_GetArraySize(spj) >= 2) {
+      my_sp = cJSON_GetArrayItem(spj, g_side)->valueint;
+      opp_sp = cJSON_GetArrayItem(spj, 1 - g_side)->valueint;
+    }
+    ui::battle_ask(pp, my_sp, opp_sp);
   } else if (!strcmp(t, "turn_result")) {
     ui::battle_events(cJSON_GetObjectItem(m, "events"));
   } else if (!strcmp(t, "battle_end")) {
@@ -599,6 +651,7 @@ static void on_msg(const char* data, int len) {
       sync_shared_to_pet(p);
       TickResult tr;
       apply_battle_result(p, xp, c, won, &tr);
+      ai_commit_battle(p, won);
       sync_pet_to_shared(p);
       sync_ui_shared();
       g_dirty = true;

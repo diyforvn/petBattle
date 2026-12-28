@@ -29,8 +29,13 @@ const BoardProfile& diyfor_xz_m() {
   p.lcd.offset_x = 0;
   p.lcd.offset_y = 0;
   p.lcd.swap_xy = true;
+#if CONFIG_LT_LCD_ST7789
+  p.lcd.mirror_x = true;   // ST7789 khi swap_xy=true cần lật X để không bị đối xứng gương
+  p.lcd.mirror_y = false;
+#else
   p.lcd.mirror_x = false;
   p.lcd.mirror_y = false;
+#endif
   p.lcd.invert_color = false;
   p.lcd.swap_bytes = true;
   p.lcd.spi_host = default_spi3_or_2();
@@ -55,8 +60,13 @@ const BoardProfile& diyfor_xz_m() {
   p.touch.y_min = CONFIG_LT_TOUCH_Y_MIN;
   p.touch.y_max = CONFIG_LT_TOUCH_Y_MAX;
   p.touch.swap_xy = CONFIG_LT_TOUCH_SWAP_XY;
+#if CONFIG_LT_LCD_ST7789
+  p.touch.mirror_x = !CONFIG_LT_TOUCH_MIRROR_X;  // đồng bộ chiều cảm ứng với ST7789
+  p.touch.mirror_y = !CONFIG_LT_TOUCH_MIRROR_Y;
+#else
   p.touch.mirror_x = CONFIG_LT_TOUCH_MIRROR_X;
   p.touch.mirror_y = CONFIG_LT_TOUCH_MIRROR_Y;
+#endif
 
   p.audio = {true, 11, 12, 13, 14};
   p.btn = {0, true, 48};

@@ -1,7 +1,7 @@
 {
     "version":            "1.3",
     "project_name":       "linhthu",
-    "project_version":    "d8cd7cf-dirty",
+    "project_version":    "b1167b2-dirty",
     "project_path":       "F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware",
     "idf_path":           "F:/esp_idf_6-1/.espressif/v6.1.1/esp-idf",
     "build_dir":          "F:/project/youtube/project/2027/gameEsp32/tamagotchi/linhthu/firmware/build",

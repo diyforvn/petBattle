@@ -15,7 +15,8 @@ struct Actions {
   void (*sleep_toggle)();
   void (*pick_egg)(int type);
   void (*knock_egg)();                               // gõ trứng để nứt nhanh
-  void (*pick_skill)(int slot);                      // trong trận (server hoặc P2P)
+  void (*pick_skill)(int slot);                      // trong trận (0..3=skill, -1=Vùng Vẫy, -2=Đánh thường +30 SP)
+  int (*auto_pick_slot)(const int pp[4], int my_sp); // gợi ý đòn tự đấu (từ AI Q-Learning)
   void (*pick_pet)(int index);                       // chọn con ra trận / nuôi (0-5)
   void (*delete_pet)(int index);                     // xoá/thả thú trong slot 0-5
   void (*admin_spawn)(int slot, int species_id, int lvl); // nhánh admin: tạo thẳng thú không cần ấp
@@ -44,7 +45,9 @@ void update_p2p_status(const char* msg);
 
 // Battle UI (hỗ trợ cả Server lẫn LAN P2P)
 void battle_begin(int battle_id, int side, cJSON* info, const char* opp_name, bool is_p2p = false);
-void battle_ask(const int pp[4]);
+void battle_ask(const int pp[4], int my_sp = 100, int opp_sp = 100);
+void set_auto_battle(bool on);
+bool is_auto_battle();
 void battle_events(cJSON* events);
 void battle_end(bool won, int xp, int coins, bool is_p2p = false);
 void battle_close();

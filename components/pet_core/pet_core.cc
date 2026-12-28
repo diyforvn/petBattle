@@ -60,6 +60,43 @@ int hatch_chance_pct(int species_id) {
   int tier_w = (sp->rarity == 2) ? kHatchWeightCucHiem : (sp->rarity == 1) ? kHatchWeightHiem : kHatchWeightThuong;
   return (tier_w * 100) / (total_w * n);
 }
+
+int skill_sp_cost(const SkillDef* sk) {
+  if (!sk) return 25;
+  if (sk->cat == 2 || sk->power <= 45) return 25;
+  if (sk->power <= 80) return 45;
+  return 70;
+}
+
+int init_sp_for_species(int species_id) {
+  const SpeciesDef* sp = species_def(species_id);
+  if (!sp) return 30;
+  if (sp->rarity >= 2) return 55;
+  if (sp->rarity == 1) return 40;
+  return 30;
+}
+
+int ai_iq(const PetSave& p) {
+  int pos_sum = 0;
+  for (int s = 0; s < 12; s++) {
+    for (int a = 0; a < 4; a++) {
+      if (p.ai_q[s][a] > 0) pos_sum += p.ai_q[s][a];
+    }
+  }
+  int iq = 10 + (int)p.ai_battles * 2 + pos_sum / 12;
+  return clampv<int>(iq, 0, 100);
+}
+
+void ai_update(PetSave& p, int state, int action, int reward) {
+  if (state < 0 || state >= 12 || action < 0 || action >= 4) return;
+  int v = (int)p.ai_q[state][action] + reward;
+  p.ai_q[state][action] = (int8_t)clampv<int>(v, -60, 60);
+}
+
+void ai_finish_battle(PetSave& p, bool won) {
+  if (p.ai_battles < 65000) p.ai_battles++;
+  (void)won;
+}
 int calc_egg_crack(const PetSave& p) {
   if (p.phase != PH_EGG) return 0;
   int total = p.hatch_total_s ? p.hatch_total_s : kHatchSeconds;

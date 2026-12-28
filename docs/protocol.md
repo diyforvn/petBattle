@@ -58,6 +58,7 @@ Mã lỗi: `bad_version`, `bad_json`, `bad_id`, `bad_pet`, `busy`, `data_mismatc
 | `stat` | `side`, `stat`, `n`, `now` | ▲/▼ |
 | `heal` | `side`, `amt`, `hp` | |
 | `recoil` / `dot` | `side`, `amt`, `hp` (`dot` có `why:"burn"`) | |
+| `sp` | `side`, `sp` | cập nhật thanh Nộ/Nội năng `0..100` (dùng skill tốn SP; đánh thường `slot:-2` hồi `+30 SP`, bị đánh hồi `+10 SP`) |
 | `nofx` | `side` | "không có tác dụng" |
 | `faint` | `side` | mờ dần |
 | `end` | `winner`, `turns`, `reason: ko\|timeout` | pose `win` |

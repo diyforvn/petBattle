@@ -40,6 +40,9 @@ struct PetSave {
   uint16_t egg_taps;            // số lần gõ trứng để nứt nhanh
   uint8_t egg_crack;            // 0=nguyên, 1=rạn nhẹ, 2=nứt vừa, 3=sắp nở
   uint8_t rarity;               // 0=Thường, 1=Khá, 2=Đặc Biệt, 3=Huyền Thoại
+  // ---- AI chiến đấu tự học (Q-Learning gọn nhẹ, kSaveVer >= 4) ----
+  uint16_t ai_battles;          // số trận đã học
+  int8_t ai_q[12][4];           // [state: hp(2)*sp(2)*matchup(3)][action: basic/dmg/status/heal] (-60..+60)
 };
 
 // Cấu trúc lưu nhiều con thú (tối đa 6 - 1 cho mỗi hệ)
@@ -52,8 +55,8 @@ struct MultiPetSave {
   uint32_t coins;               // Tinh Quang chung
   uint8_t inv[kItemCount + 1];  // Kho vật phẩm chung
 };
-constexpr uint16_t kSaveVer = 3;
-constexpr uint16_t kMultiSaveVer = 4;
+constexpr uint16_t kSaveVer = 4;
+constexpr uint16_t kMultiSaveVer = 5;
 
 struct TickResult {
   bool offline_gap = false, hatched = false, leveled = false, evolved = false, fell_asleep = false, woke = false, got_sick = false;
@@ -78,6 +81,11 @@ const char* rarity_name(int rarity);
 const char* species_rarity_name(int rarity);
 int calc_egg_crack(const PetSave& p);
 int hatch_chance_pct(int species_id);   // % nở ra đúng loài này khi ấp trứng cùng hệ
+int skill_sp_cost(const SkillDef* sk);  // chi phí Nộ (SP) để ra skill
+int init_sp_for_species(int species_id);// lượng Nộ ban đầu theo độ hiếm loài
+int ai_iq(const PetSave& p);            // chỉ số thông minh chiến đấu 0..100
+void ai_update(PetSave& p, int state, int action, int reward);
+void ai_finish_battle(PetSave& p, bool won);
 
 // ---- vòng đời ----
 void new_game(PetSave& p, uint32_t seed);

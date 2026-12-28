@@ -12,7 +12,7 @@ struct Callbacks {
   // Được gọi từ task p2p (UI tự khóa LVGL, không giữ mutex game khi gọi UI)
   void (*on_state)(State st, const char* msg);
   void (*on_match_found)(int battle_id, int side, const char* info_json, const char* opp_name);
-  void (*on_turn_request)(const int pp[4]);
+  void (*on_turn_request)(const int pp[4], int my_sp, int opp_sp);
   void (*on_turn_result)(const char* events_json);
   void (*on_battle_end)(bool won, int xp, int coins, bool is_p2p);
   void (*on_peer_status)(const char* msg);
@@ -33,6 +33,9 @@ void cancel();
 
 // Trong trận P2P
 void send_action(int slot);
+int get_my_sp();
+int auto_pick(const int8_t q_table[12][4]); // dùng AI trên Host (Guest chọn nhanh từ pp/sp)
+int ai_state();
 
 // Sau trận P2P: Đấu lại (hoặc đổi sang linh thú khác rồi sẵn sàng đấu lại)
 void request_rematch(const BattlePetData& my_pet);

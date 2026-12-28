@@ -19,6 +19,8 @@ static const char* KEY_VOLUME = "volume";
 static const char* KEY_MUTED = "muted";
 static const char* KEY_ROT180 = "rot180";
 static const char* KEY_INVERT = "invert_col";
+static const char* KEY_LFLIP_X = "lflip_x";
+static const char* KEY_LFLIP_Y = "lflip_y";
 static const char* KEY_TFLIP_X = "tflip_x";
 static const char* KEY_TFLIP_Y = "tflip_y";
 static const char* KEY_SLEEP_MUTE = "sleep_mute";
@@ -41,6 +43,8 @@ void init_default(AppConfig* cfg) {
     cfg->muted = 0;
     cfg->rot180 = 0;
     cfg->invert_color = 0;
+    cfg->lcd_flip_x = 0;
+    cfg->lcd_flip_y = 0;
     cfg->touch_flip_x = 0;
     cfg->touch_flip_y = 0;
     cfg->sleep_mute = 1;
@@ -82,6 +86,8 @@ bool load(AppConfig* cfg) {
     if (nvs_get_u8(handle, KEY_MUTED, &u) == ESP_OK) cfg->muted = u ? 1 : 0;
     if (nvs_get_u8(handle, KEY_ROT180, &u) == ESP_OK) cfg->rot180 = u ? 1 : 0;
     if (nvs_get_u8(handle, KEY_INVERT, &u) == ESP_OK) cfg->invert_color = u ? 1 : 0;
+    if (nvs_get_u8(handle, KEY_LFLIP_X, &u) == ESP_OK) cfg->lcd_flip_x = u ? 1 : 0;
+    if (nvs_get_u8(handle, KEY_LFLIP_Y, &u) == ESP_OK) cfg->lcd_flip_y = u ? 1 : 0;
     if (nvs_get_u8(handle, KEY_TFLIP_X, &u) == ESP_OK) cfg->touch_flip_x = u ? 1 : 0;
     if (nvs_get_u8(handle, KEY_TFLIP_Y, &u) == ESP_OK) cfg->touch_flip_y = u ? 1 : 0;
     if (nvs_get_u8(handle, KEY_SLEEP_MUTE, &u) == ESP_OK) cfg->sleep_mute = u ? 1 : 0;
@@ -113,6 +119,8 @@ bool save(const AppConfig* cfg) {
         nvs_set_u8(handle, KEY_MUTED, cfg->muted ? 1 : 0) != ESP_OK ||
         nvs_set_u8(handle, KEY_ROT180, cfg->rot180 ? 1 : 0) != ESP_OK ||
         nvs_set_u8(handle, KEY_INVERT, cfg->invert_color ? 1 : 0) != ESP_OK ||
+        nvs_set_u8(handle, KEY_LFLIP_X, cfg->lcd_flip_x ? 1 : 0) != ESP_OK ||
+        nvs_set_u8(handle, KEY_LFLIP_Y, cfg->lcd_flip_y ? 1 : 0) != ESP_OK ||
         nvs_set_u8(handle, KEY_TFLIP_X, cfg->touch_flip_x ? 1 : 0) != ESP_OK ||
         nvs_set_u8(handle, KEY_TFLIP_Y, cfg->touch_flip_y ? 1 : 0) != ESP_OK ||
         nvs_set_u8(handle, KEY_SLEEP_MUTE, cfg->sleep_mute ? 1 : 0) != ESP_OK ||

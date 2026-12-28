@@ -54,7 +54,7 @@ function requestTurn(ctx) {
   ctx.sides.forEach((s, i) => {
     if (!s.client) { b.submit(i, b.autoPick(i)); }
     else send(s.client, { t: 'turn_request', battle: ctx.id, turn: b.turn + 1, timeout_ms: D.B.battle.turn_timeout_ms,
-      pp: b.c[i].skills.map(k => k.pp), hp: b.c.map(c => c.hp) });
+      pp: b.c[i].skills.map(k => k.pp), hp: b.c.map(c => c.hp), sp: b.c.map(c => c.sp) });
   });
   clearTimeout(ctx.timer);
   ctx.timer = setTimeout(() => {                                     // quá hạn => AI chọn thay (AFK)

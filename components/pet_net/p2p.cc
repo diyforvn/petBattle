@@ -49,13 +49,14 @@ BattleEngine g_engine;
 bool g_my_rematch = false;
 bool g_peer_rematch = false;
 bool g_guest_move_sent = false;
-int g_guest_move_slot = -2;
+int g_guest_move_slot = kSlotPending;
 int g_guest_move_turn = -1;
+int g_guest_sp[2] = {20, 20};
 
 char g_last_start_pkt[1024] = "";
 char g_last_res_pkt[1400] = "";
 char g_last_end_pkt[256] = "";
-char g_last_req_pkt[160] = "";
+char g_last_req_pkt[220] = "";
 int g_last_req_turn = -1;
 bool g_got_start_ack = false;
 bool g_got_res_ack = false;
@@ -151,10 +152,10 @@ static void host_begin_battle() {
   g_engine.get_pp(1, pp1);
   g_last_req_turn = 1;
   snprintf(g_last_req_pkt, sizeof g_last_req_pkt,
-           "{\"p\":\"lt\",\"t\":\"req\",\"bid\":%d,\"turn\":1,\"pp\":[%d,%d,%d,%d],\"hp\":[%d,%d]}",
-           g_bid, pp1[0], pp1[1], pp1[2], pp1[3], g_engine.get_hp(0), g_engine.get_hp(1));
+           "{\"p\":\"lt\",\"t\":\"req\",\"bid\":%d,\"turn\":1,\"pp\":[%d,%d,%d,%d],\"hp\":[%d,%d],\"sp\":[%d,%d]}",
+           g_bid, pp1[0], pp1[1], pp1[2], pp1[3], g_engine.get_hp(0), g_engine.get_hp(1), g_engine.get_sp(0), g_engine.get_sp(1));
   send_peer(g_last_req_pkt);
-  if (g_cb.on_turn_request) g_cb.on_turn_request(pp0);
+  if (g_cb.on_turn_request) g_cb.on_turn_request(pp0, g_engine.get_sp(0), g_engine.get_sp(1));
 }
 
 static void host_resolve_if_ready() {
@@ -192,10 +193,10 @@ static void host_resolve_if_ready() {
     g_engine.get_pp(1, pp1);
     g_last_req_turn = t + 1;
     snprintf(g_last_req_pkt, sizeof g_last_req_pkt,
-             "{\"p\":\"lt\",\"t\":\"req\",\"bid\":%d,\"turn\":%d,\"pp\":[%d,%d,%d,%d],\"hp\":[%d,%d]}",
-             g_bid, t + 1, pp1[0], pp1[1], pp1[2], pp1[3], g_engine.get_hp(0), g_engine.get_hp(1));
+             "{\"p\":\"lt\",\"t\":\"req\",\"bid\":%d,\"turn\":%d,\"pp\":[%d,%d,%d,%d],\"hp\":[%d,%d],\"sp\":[%d,%d]}",
+             g_bid, t + 1, pp1[0], pp1[1], pp1[2], pp1[3], g_engine.get_hp(0), g_engine.get_hp(1), g_engine.get_sp(0), g_engine.get_sp(1));
     send_peer(g_last_req_pkt);
-    if (g_cb.on_turn_request) g_cb.on_turn_request(pp0);
+    if (g_cb.on_turn_request) g_cb.on_turn_request(pp0, g_engine.get_sp(0), g_engine.get_sp(1));
   }
 }
 
@@ -290,7 +291,9 @@ static void handle_packet(const char* raw, const struct sockaddr_in& from) {
     g_peer_addr.sin_port = htons(kPort);
     g_guest_last_res_turn = 0;
     g_guest_move_sent = false;
-    g_guest_move_slot = -2;
+    g_guest_move_slot = kSlotPending;
+    g_guest_sp[0] = init_sp_for_species(g_peer_pet.species);
+    g_guest_sp[1] = init_sp_for_species(g_my_pet.species);
     g_my_rematch = g_peer_rematch = false;
     g_last_rx_ms = now_ms();
     const char* opp = cJSON_GetStringValue(cJSON_GetObjectItem(m, "opp"));
@@ -321,11 +324,16 @@ static void handle_packet(const char* raw, const struct sockaddr_in& from) {
     if (turn != g_guest_move_turn) {
       g_guest_move_turn = turn;
       g_guest_move_sent = false;
-      g_guest_move_slot = -2;
+      g_guest_move_slot = kSlotPending;
       int pp[4] = {0, 0, 0, 0};
       cJSON* a = cJSON_GetObjectItem(m, "pp");
       for (int i = 0; i < 4 && a && i < cJSON_GetArraySize(a); i++) pp[i] = cJSON_GetArrayItem(a, i)->valueint;
-      if (g_cb.on_turn_request) g_cb.on_turn_request(pp);
+      cJSON* spj = cJSON_GetObjectItem(m, "sp");
+      if (spj && cJSON_GetArraySize(spj) >= 2) {
+        g_guest_sp[0] = cJSON_GetArrayItem(spj, 0)->valueint;
+        g_guest_sp[1] = cJSON_GetArrayItem(spj, 1)->valueint;
+      }
+      if (g_cb.on_turn_request) g_cb.on_turn_request(pp, g_guest_sp[1], g_guest_sp[0]);
     }
   }
   else if (!strcmp(t, "move")) {
@@ -563,6 +571,35 @@ void send_action(int slot) {
              g_bid, g_guest_move_turn, slot);
     send_peer(mv);
   }
+}
+
+int get_my_sp() {
+  if (g_st != State::InBattle) return 0;
+  return g_is_host ? g_engine.get_sp(0) : g_guest_sp[1];
+}
+
+int ai_state() {
+  if (g_st != State::InBattle) return 0;
+  if (g_is_host) return g_engine.ai_state(0);
+  return 0;
+}
+
+int auto_pick(const int8_t q_table[12][4]) {
+  if (g_st != State::InBattle) return kSlotBasic;
+  if (g_is_host) return g_engine.auto_pick(0, q_table);
+  // Guest không giữ full BattleEngine -> chọn thông minh theo SP & Q-table
+  int sp = g_guest_sp[1];
+  int best = kSlotBasic;
+  double best_s = 18.0 + (sp < 45 ? 16.0 : 0.0) + (q_table ? q_table[0][0] * 0.5 : 0.0);
+  for (int i = 0; i < g_my_pet.nskills; i++) {
+    const SkillDef* sk = skill_def(g_my_pet.skills[i].id);
+    if (!sk || sp < skill_sp_cost(sk)) continue;
+    int act = BattleEngine::ai_action_for_slot(i, g_my_pet);
+    double s = (sk->cat == 2 ? 22.0 : sk->power * (1.0 + 0.08 * g_my_pet.skills[i].m)) +
+               (q_table ? q_table[0][act] * 0.5 : 0.0);
+    if (s > best_s) { best_s = s; best = i; }
+  }
+  return best;
 }
 
 void request_rematch(const BattlePetData& my_pet) {

@@ -421,6 +421,7 @@ async function play(v, e, show) {
       }
       await w(380); break;
     }
+    case 'sp': break; // thanh Nộ cập nhật trên board/engine
     case 'nofx': if (show) log('Không có tác dụng.', 'sys'); break;
     case 'faint': S[e.side].hp = 0; S[e.side].pose = 'hurt'; if (show) log(`${nm(v, e.side)} gục ngã!`, 'bad'); await w(300); for (let i = 0; i < 10; i++) { S[e.side].fade = 1 - i / 10; await w(60); } S[e.side].fade = 0; break;
     case 'end': break;
