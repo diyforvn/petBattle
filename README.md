@@ -1,5 +1,7 @@
 # Linh Thú — ESP32 Tamagotchi & Auto-Battler
 
+![Linh Thú Hero Banner](docs/images/hero_banner.png)
+
 ![Platform](https://img.shields.io/badge/Platform-ESP32--S3%20%7C%20ESP32%20%7C%20C3%20%7C%20C6-blue)
 ![Framework](https://img.shields.io/badge/ESP--IDF-6.x-red)
 ![UI](https://img.shields.io/badge/UI-LVGL%209-brightgreen)
@@ -7,6 +9,22 @@
 ![Assets](https://img.shields.io/badge/Assets-876%20sprites%20%2F%205.14MB-orange)
 
 **Linh Thú** là trò chơi nuôi thú ảo kết hợp chiến đấu theo lượt (lấy cảm hứng từ **Tamagotchi** & **Pokémon**) chạy trực tiếp trên **ESP32-S3 + LCD màu (320×240)**, hỗ trợ **đấu P2P LAN không cần server**, **đấu PvP qua WebSocket Server local**, chế độ **Tự đấu (Auto-Battle)** với **AI Q-Learning tự học lưu NVS**.
+
+---
+
+## 🖼️ Hình ảnh giới thiệu
+
+### Giao diện Sàn đấu (HP + Nộ SP + Hiệu ứng chiêu + Tự đấu AI)
+![Battle Arena Preview](docs/images/arena_battle_preview.png)
+
+### 6 Dòng hệ cơ bản & 4 giai đoạn tiến hóa (`Lv1 → Lv16 → Lv36 → Thần Hóa Lv70`)
+![Starters Evolution](docs/images/starters_evolution.png)
+
+### 24 Dòng Thần Thú Hiếm (`15%`) & Cực Hiếm (`5%`) — Dạng Thần Hóa
+![Legends Gallery](docs/images/legends_gallery.png)
+
+### Bối cảnh ngày/đêm theo giờ thực & 6 loại Trứng nguyên tố
+![Scenes and Eggs Preview](docs/images/scenes_preview.png)
 
 ---
 
@@ -151,6 +169,9 @@ node --test server/test/battle.test.js server/test/integration.test.js
 - [USAGE.md](USAGE.md) — Hướng dẫn chi tiết AP mode & xử lý lỗi LCD/Touch.
 
 ---
+Video Demo:
+https://youtu.be/AGFIk626-Eo
+
 
 ## 🗺️ Lộ trình tiếp theo (Roadmap)
 - [ ] Kích hoạt hiệu ứng thực tế cho các nội tại (`passive`) trong chiến đấu.
