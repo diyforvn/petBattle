@@ -168,6 +168,10 @@ node --test server/test/battle.test.js server/test/integration.test.js
 - [docs/IDF6.md](docs/IDF6.md) — Lưu ý tương thích ESP-IDF 6.x.
 - [USAGE.md](USAGE.md) — Hướng dẫn chi tiết AP mode & xử lý lỗi LCD/Touch.
 
+## Video Demo:
+
+https://youtu.be/AGFIk626-Eo
+
 ---
 Video Demo:
 https://youtu.be/AGFIk626-Eo
